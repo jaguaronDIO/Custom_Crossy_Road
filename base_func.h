@@ -1,0 +1,15 @@
+void generate_forest(char *line);
+void generate_waterlily(char *line);
+void create_print_static(char* stati, char* print_line);
+void generate_road(int speed, int car_size, int car_number, char direction, int gap, char *line);
+void place_cars(char *road, char* print_line);
+void create_print_road(char *road, char* print_line);
+void update_road(char* road);
+void generate_river(int speed, char direction, char* line);
+void place_trunk(char* river, char* print_line);
+void create_print_river(char* river, char* print_line);
+void update_river(char* river);
+void generate_train(char* line, char direction, int speed);
+void place_train(char* train, char* print_line);
+void create_print_train(char* train, char* print_line);
+void update_train(char* train);
