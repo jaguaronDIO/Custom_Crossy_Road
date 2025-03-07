@@ -2,7 +2,10 @@
 # include <stdlib.h>
 # include <time.h>
 # include <unistd.h>
-# include "base_func.h"
+
+# include "generate.h"
+# include "update.h"
+# include "create_print.h"
 
 int usleep(__useconds_t microseconds);  
 
