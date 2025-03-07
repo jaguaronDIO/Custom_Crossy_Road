@@ -135,3 +135,23 @@ void create_print_train(char* train, char* print_line){
     place_train(train, print_line);
 
 }
+
+void print_game_state(int xlength, int ylength, char game_state[xlength][ylength], char print_matrix[xlength][xlength]){
+    // crée la matrice à afficher (print_matrix) à partir du game_state
+    for (int i = 0; i < xlength; i++){
+        if (game_state[i][0] == 's'){
+            create_print_static(game_state[i], print_matrix[i]);
+        }
+        else {
+            if (game_state[i][1] == 'r'){
+                create_print_road(game_state[i], print_matrix[i]);
+            }
+            else if (game_state[i][1] == 'e') {
+                create_print_river(game_state[i], print_matrix[i]);
+            }
+            else {
+                create_print_train(game_state[i], print_matrix[i]);
+            }
+        }
+    }
+}

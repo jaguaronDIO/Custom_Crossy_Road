@@ -89,3 +89,20 @@ void update_train(char* train){
         train[3] = train[3] - 1;
     }
 }
+
+void update_game_state(int xlength, int ylength, char game_state[xlength][ylength]){
+    // met à jour l'entiereté du game_state
+    for (int i = 0; i < xlength; i++){
+        if (game_state[i][0] == 'd'){
+            if (game_state[i][1] == 'r'){
+                update_road(game_state[i]);
+            }
+            else if (game_state[i][1] == 'e') {
+                update_river(game_state[i]);
+            }
+            else {
+                update_train(game_state[i]);
+            }
+        }
+    }
+}
