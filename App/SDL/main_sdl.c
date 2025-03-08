@@ -13,13 +13,15 @@ int main(void) {
     struct Game game = {  // Initialisation de la structure
         .window = NULL,
         .renderer = NULL,
-        .herbe = NULL,
+
+
+        .tileset = NULL,
+
+
         .text_font = NULL,
         .text_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
         .text_rect = {100, 10, 0, 0},  // rectangle pour le texte x, y, largeur, hauteur
         .text_image = NULL,
-        .text_xvel = 3,
-        .text_yvel = 3,
         .sprite_image = NULL,
         .sprite_rect = {0, 0, 0, 0},
         .sprite_vel = 5,
@@ -49,39 +51,6 @@ int main(void) {
                         case SDL_SCANCODE_ESCAPE:
                             game_cleanup(&game, EXIT_SUCCESS);
                             break;
-                        case SDL_SCANCODE_SPACE:
-                            game.text_color.r = (Uint8)rand() % 256;
-                            game.text_color.g = (Uint8)rand() % 256;
-                            game.text_color.b = (Uint8)rand() % 256;
-
-                            // Libérer l'ancienne texture du texte
-                            SDL_DestroyTexture(game.text_image);
-
-                            // Créer une nouvelle surface avec la nouvelle couleur
-                            SDL_Surface *surface = TTF_RenderText_Blended(game.text_font, "Crossy Road", game.text_color);
-                            if (!surface) {
-                                fprintf(stderr, "Error creating/loading Surface: %s\n", SDL_GetError());
-                                game_cleanup(&game, EXIT_FAILURE);
-                            }
-
-                            // Créer une nouvelle texture à partir de cette surface
-                            game.text_image = SDL_CreateTextureFromSurface(game.renderer, surface);
-                            SDL_FreeSurface(surface);
-                            if (!game.text_image) {
-                                fprintf(stderr, "Error creating/loading TextTexture: %s\n", SDL_GetError());
-                                game_cleanup(&game, EXIT_FAILURE);
-                            }
-
-                            break;
-                        
-                            case SDL_SCANCODE_P:
-                                if (Mix_PausedMusic()) {
-                                    Mix_ResumeMusic();
-                                }
-                                else {
-                                    Mix_PauseMusic();
-                                }
-                            break;
                         default:
                             break;
                     }
@@ -92,12 +61,24 @@ int main(void) {
             }
         }
 
-        text_update(&game);
         sprite_update(&game);
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----
 
 
-        SDL_RenderCopy(game.renderer, game.herbe, NULL, NULL);  // game renderer, texture à afficher, rectangle source, rectangle destination : NULL pour tout prendre (taille maxi iamge, taille maxi fenêtre)
+        int tiles[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                        2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        };        
+        
+        render_tiles(&game, tiles);  // Affiche les tuiles
+        
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
         SDL_RenderCopy(game.renderer, game.sprite_image, NULL, &game.sprite_rect);
 
@@ -115,7 +96,7 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->sprite_image);
     TTF_CloseFont(game->text_font);
     SDL_DestroyTexture(game->text_image);
-    SDL_DestroyTexture(game->herbe);
+    SDL_DestroyTexture(game->tileset);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
@@ -134,19 +115,6 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
 }
 
 
-
-void text_update(struct Game *game) {
-    game->text_rect.x += game->text_xvel;
-    game->text_rect.y += game->text_yvel;
-
-    if (game->text_rect.x < 0 || game->text_rect.x + game->text_rect.w > SCREEN_WIDTH) {
-        game->text_xvel = -game->text_xvel;  // change la direction x en inversant la vitesse
-    }
-    if (game->text_rect.y < 0 || game->text_rect.y + game->text_rect.h > SCREEN_HEIGHT) {
-        game->text_yvel = -game->text_yvel;
-    }
-}
-
 void sprite_update(struct Game *game) {
 
     // mode QWERTY ...
@@ -161,6 +129,40 @@ void sprite_update(struct Game *game) {
     }
     if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D]) && game->sprite_rect.x + game->sprite_rect.w < SCREEN_WIDTH) {
         game->sprite_rect.x += game->sprite_vel;
+    }
+}
+
+void render_tiles(struct Game *game, int *tiles) {
+    SDL_Rect src_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH};  // Rectangle source pour les tuiles
+    SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles
+
+    int total_tile_width = MATRIX_WIDTH * TILE_WIDTH;  // largeur totale des tuiles
+    int total_tile_height = MATRIX_HEIGHT * TILE_HEIGHT;  // hauteur totale des tuiles
+    int offset_x = (SCREEN_WIDTH - total_tile_width) / 2;  // décalage pour centrer les tuiles
+    int offset_y = (SCREEN_HEIGHT - total_tile_height) / 2;
+
+    for (int i = 0; i < MATRIX_HEIGHT; ++i) {
+        for (int j = 0; j < MATRIX_WIDTH; ++j) {
+            int tile_index = i * MATRIX_WIDTH + j;
+            switch (tiles[tile_index]) {
+                case 0: // Herbe
+                    src_rect.x = 0;
+                    break;
+                case 1: // Route
+                    src_rect.x = TILE_WIDTH;
+                    break;
+                case 2: // Eau
+                    src_rect.x = TILE_WIDTH * 2;
+                    break;
+                default:
+                    continue; // Ignorer
+            }
+
+            dest_rect.x = offset_x + j * TILE_WIDTH;
+            dest_rect.y = offset_y + i * TILE_HEIGHT;
+
+            SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
+        }
     }
 }
 
@@ -226,8 +228,8 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
 }
 
 bool load_media(struct Game *game) {
-    game->herbe = IMG_LoadTexture(game->renderer, "images/herbe.png");
-    if (!game->herbe) {
+    game->tileset = IMG_LoadTexture(game->renderer, TILESET_PATH);
+    if (!game->tileset) {
         fprintf(stderr, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }

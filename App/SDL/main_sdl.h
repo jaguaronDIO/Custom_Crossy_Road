@@ -5,6 +5,12 @@ int SCREEN_WIDTH = 1000;
 int SCREEN_HEIGHT = 800;
 
 // Valeurs par défaut pour les images, sons et polices
+#define TILESET_PATH "images/tileset.png"
+#define TILE_HEIGHT 64
+#define TILE_WIDTH 64
+// matrice du jeu (cases)
+#define MATRIX_WIDTH 10
+#define MATRIX_HEIGHT 10
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
 #define TEXT_SIZE 78
 #define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
@@ -12,16 +18,19 @@ int SCREEN_HEIGHT = 800;
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
     SDL_Window *window;
     SDL_Renderer *renderer;
-    SDL_Texture *herbe;
+
+    SDL_Texture *tileset;
+
     TTF_Font *text_font;
     SDL_Color text_color;
     SDL_Rect text_rect;
     SDL_Texture *text_image;
-    int text_xvel;
-    int text_yvel;
+
+
     SDL_Texture *sprite_image;
     SDL_Rect sprite_rect;
     int sprite_vel;
+
     const Uint8* keystate;
 };
 
@@ -31,6 +40,7 @@ bool load_media(struct Game *game);
 bool sdl_initialize(struct Game *game);
 void initialize_screen_resolution(void);
 
+void render_tiles(struct Game *game, int *tiles);
+
 void game_cleanup(struct Game *game, int exit_status);
-void text_update(struct Game *game);
 void sprite_update(struct Game *game);
