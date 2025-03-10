@@ -36,11 +36,15 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
 
 // Déclaration des fonctions
+// initialisation
 bool load_media(struct Game *game);
 bool sdl_initialize(struct Game *game);
 void initialize_screen_resolution(void);
 
+// à chaque boucle de jeu
 void render_tiles(struct Game *game, int *tiles);
-
-void game_cleanup(struct Game *game, int exit_status);
 void sprite_update(struct Game *game);
+
+// fin du jeu
+void game_cleanup(struct Game *game, int exit_status);
+

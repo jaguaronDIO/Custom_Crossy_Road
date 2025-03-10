@@ -14,14 +14,16 @@ int main(void) {
         .window = NULL,
         .renderer = NULL,
 
-
+        // graphiques principaux
         .tileset = NULL,
 
-
+        // pour le texte crossy road
         .text_font = NULL,
         .text_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
         .text_rect = {100, 10, 0, 0},  // rectangle pour le texte x, y, largeur, hauteur
         .text_image = NULL,
+
+        // pour le personnage
         .sprite_image = NULL,
         .sprite_rect = {0, 0, 0, 0},
         .sprite_vel = 5,
@@ -64,7 +66,7 @@ int main(void) {
         sprite_update(&game);
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----
 
-
+        // test
         int tiles[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                         1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                         1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -133,39 +135,53 @@ void sprite_update(struct Game *game) {
 }
 
 void render_tiles(struct Game *game, int *tiles) {
-    SDL_Rect src_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH};  // Rectangle source pour les tuiles
-    SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles
 
-    int total_tile_width = MATRIX_WIDTH * TILE_WIDTH;  // largeur totale des tuiles
-    int total_tile_height = MATRIX_HEIGHT * TILE_HEIGHT;  // hauteur totale des tuiles
-    int offset_x = (SCREEN_WIDTH - total_tile_width) / 2;  // décalage pour centrer les tuiles
-    int offset_y = (SCREEN_HEIGHT - total_tile_height) / 2;
+    // Création d'une texture intermédiaire pour les tuiles du sol
+    SDL_Texture *tile_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_WIDTH, MATRIX_HEIGHT * TILE_HEIGHT);
+    if (!tile_texture) {
+        fprintf(stderr, "Error creating tile texture: %s\n", SDL_GetError());
+        return;
+    }
+
+    SDL_SetRenderTarget(game->renderer, tile_texture);
+
+    SDL_Rect src_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH};  // Rectangle source pour les tuiles
+    SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
 
     for (int i = 0; i < MATRIX_HEIGHT; ++i) {
         for (int j = 0; j < MATRIX_WIDTH; ++j) {
-            int tile_index = i * MATRIX_WIDTH + j;
-            switch (tiles[tile_index]) {
-                case 0: // Herbe
-                    src_rect.x = 0;
-                    break;
-                case 1: // Route
-                    src_rect.x = TILE_WIDTH;
-                    break;
-                case 2: // Eau
-                    src_rect.x = TILE_WIDTH * 2;
-                    break;
-                default:
-                    continue; // Ignorer
-            }
+            int tile_index = i * MATRIX_WIDTH + j;  // à changer si changement de structure de données
 
-            dest_rect.x = offset_x + j * TILE_WIDTH;
-            dest_rect.y = offset_y + i * TILE_HEIGHT;
-
+            // déplacement du rectangle source en fonction du type de tuile voulu
+            src_rect.x = TILE_WIDTH * tiles[tile_index];
+                 
+            // déplacement du rectangle destination au fur et à mesure du placement
+            dest_rect.x = j * TILE_WIDTH;
+            dest_rect.y = i * TILE_HEIGHT;
+            
+            // applique la texture sur le rendu temporaire
             SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
         }
     }
+
+    // on va appliquer le sol final sur le rendu principal
+    SDL_SetRenderTarget(game->renderer, NULL);
+
+    SDL_Rect dest_rect_final = {  // centrage
+        (SCREEN_WIDTH - MATRIX_WIDTH * TILE_WIDTH) / 2,
+        (SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_HEIGHT) / 2,
+        MATRIX_WIDTH * TILE_WIDTH,
+        MATRIX_HEIGHT * TILE_HEIGHT
+    };
+
+    // tourner les tuiles de x degrés
+    SDL_RenderCopyEx(game->renderer, tile_texture, NULL, &dest_rect_final, 0.0, NULL, SDL_FLIP_NONE);
+    // libérer la texture temporaire
+    SDL_DestroyTexture(tile_texture);
 }
 
+// ----------------- Fonctions d'initialisation --------------------------------------------------------------------
+// -----------------------------------------------------------------------------------------------------------------
 bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sdl
     if (SDL_Init(SDL_INIT_EVERYTHING)) {
         fprintf(stderr, "Error initializing SDL: %s\n", SDL_GetError());
@@ -278,6 +294,7 @@ void initialize_screen_resolution(void) {
         SCREEN_HEIGHT = DM.h - 100;  // à cause de la barre des tâches
     }
 }
+// -----------------------------------------------------------------------------------------------------------------
 
 
 
