@@ -38,6 +38,26 @@ int main(void) {
     }
 
 
+    // test -------------------------
+
+    char game_state[10][11] = {
+        {'d', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r'},
+        {'d', 't', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o'},
+        {'d', 'e', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u'},
+        {'~', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
+        {'~', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
+        {'~', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
+        {'~', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
+        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
+    };
+
+    int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
+
+    // ------------------------------
+
+
     while (true) {
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
@@ -67,17 +87,17 @@ int main(void) {
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----
 
         // test
-        int tiles[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                        2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-        };        
+        // int tiles[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        //                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        //                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        //                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        //                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        //                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        //                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        //                 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+        //                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        //                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        // };        
         
         render_tiles(&game, tiles);  // Affiche les tuiles
         
@@ -134,6 +154,43 @@ void sprite_update(struct Game *game) {
     }
 }
 
+// Conversion du game_state en matrice de nombres
+int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
+    static int ground_matrix[MATRIX_HEIGHT][MATRIX_WIDTH];
+    
+    for (int i = 0; i < MATRIX_HEIGHT; i++) {  // pour chaque ligne du game_state on va la convertir en texture de sol
+        if (game_state[i][1] == 'r'){  // si la ligne est une route
+            for (int j = 0; j < MATRIX_WIDTH; j++) {
+                ground_matrix[i][j] = ROAD;
+            }
+        }
+        else if (game_state[i][1] == 'e') {  // une rivière
+            for (int j = 0; j < MATRIX_WIDTH; j++) {
+                ground_matrix[i][j] = WATER;
+            }
+        }
+        else if (game_state[i][1] == 't') {  // une voie ferrée
+            for (int j = 0; j < MATRIX_WIDTH; j++) {
+                ground_matrix[i][j] = ROAD; // a changer par voie ferrée
+            }
+        }
+        else {  // parcourir pour lignes non dynamiques
+                if (game_state[i][1] == 'o' || game_state[i][1] == '|' || game_state[i][1] == '#') {
+                    for (int j = 0; j < MATRIX_WIDTH; j++) {
+                        ground_matrix[i][j] = GRASS;
+                    }
+                }
+                else if (game_state[i][1] == 'u' || game_state[i][1] == '~') {
+                    for (int j = 0; j < MATRIX_WIDTH; j++) {
+                        ground_matrix[i][j] = WATER;
+                    }
+                }
+        }
+    }
+    return (int*)ground_matrix;
+}
+
+
 void render_tiles(struct Game *game, int *tiles) {
 
     // Création d'une texture intermédiaire pour les tuiles du sol
@@ -175,7 +232,7 @@ void render_tiles(struct Game *game, int *tiles) {
     };
 
     // tourner les tuiles de x degrés
-    SDL_RenderCopyEx(game->renderer, tile_texture, NULL, &dest_rect_final, 0.0, NULL, SDL_FLIP_NONE);
+    SDL_RenderCopyEx(game->renderer, tile_texture, NULL, &dest_rect_final, ROTATION, NULL, SDL_FLIP_NONE);
     // libérer la texture temporaire
     SDL_DestroyTexture(tile_texture);
 }

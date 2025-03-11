@@ -15,6 +15,15 @@ int SCREEN_HEIGHT = 800;
 #define TEXT_SIZE 78
 #define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
 
+// valeurs pour les types de données
+#define GS_WIDTH 11
+#define GRASS 0
+#define ROAD 1
+#define WATER 2
+
+// rotation du sol
+#define ROTATION 0.0
+
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
     SDL_Window *window;
     SDL_Renderer *renderer;
@@ -44,7 +53,7 @@ void initialize_screen_resolution(void);
 // à chaque boucle de jeu
 void render_tiles(struct Game *game, int *tiles);
 void sprite_update(struct Game *game);
+int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]);
 
 // fin du jeu
 void game_cleanup(struct Game *game, int exit_status);
-
