@@ -1,0 +1,57 @@
+#include <stdio.h>
+#include "array.h"
+
+void test_print_array() {
+    printf("\nTest de print_array:\n");
+    char array[] = {'a', 'b', 'c'};
+    printf("Résultat attendu : a b c\n");
+    printf("Résultat obtenu : ");
+    print_array(3, array);
+}
+
+void test_print_matrix() {
+    printf("\nTest de print_matrix:\n");
+    char matrix[2][2] = {
+        {'1', '2'},
+        {'3', '4'}
+    };
+    printf("Résultat attendu :\n");
+    printf("1 2\n");
+    printf("3 4\n");
+    printf("Résultat obtenu : \n");
+    print_matrix(2, 2, matrix);
+}
+
+void test_print_array_digits() {
+    printf("\nTest de print_array_digits:\n");
+    char digits[] = {1, 2, 3};
+    printf("Résultat attendu : 1 2 3\n");
+    printf("Résultat obtenu : ");
+    print_array_digits(3, digits);
+}
+
+void test_copy_array() {
+    printf("\nTest de copy_array:\n");
+    char source[] = {'x', 'y', 'z'};
+    char dest[3];
+    
+    printf("Tableau à copier : ");
+    print_array(3, source);
+    
+    copy_array(3, source, dest);
+    
+    printf("Tableau copié : ");
+    print_array(3, dest);
+}
+
+int main() {
+    printf("\nLancement de test_array \n");
+    
+    test_print_array();
+    test_print_matrix();
+    test_print_array_digits();
+    test_copy_array();
+    
+    printf("\nFin de test_array\n");
+    return 0;
+}

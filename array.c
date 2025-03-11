@@ -1,5 +1,7 @@
 # include <stdio.h>
 
+// fonctions pour manipuler des tableaux/matrices.
+
 void print_array(int length, char array[length]){
     // affiche un tableau de caractères
     for (int i = 0; i < length; i++) {

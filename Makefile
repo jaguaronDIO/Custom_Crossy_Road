@@ -24,5 +24,17 @@ array.o : array.c array.h
 run: main
 	./main
 
+
+
+
+test: test_array
+	./test_array
+
+test_array: test_array.o array.o
+	$(CC) -o test_array $(LDFLAGS) test_array.o array.o $(LIBS)
+
+test_array.o: test_array.c array.h
+	$(CC) -c test_array.c $(CFLAGS)
+
 clean:
-	rm -f main *.o
+	rm -f main test_array *.o
