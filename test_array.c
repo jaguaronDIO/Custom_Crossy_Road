@@ -44,6 +44,16 @@ void test_copy_array() {
     print_array(3, dest);
 }
 
+void test_is_equal() {
+    printf("- Test de is_equal:\n");
+    char array1[] = {'a', 'b', 'c'};
+    char array2[] = {'a', 'b', 'c'};
+    char array3[] = {'a', 'b', 'd'};
+    
+    printf("Résultat attendu : 1 0\n");
+    printf("Résultat obtenu : %d %d\n", is_equal(array1, array2, 3), is_equal(array1, array3, 3));
+}
+
 int main() {
     printf("\nLancement de test_array...\n");
     
@@ -51,6 +61,7 @@ int main() {
     test_print_matrix();
     test_print_array_digits();
     test_copy_array();
+    test_is_equal();
     
     printf("...Fin de test_array\n\n");
     return 0;

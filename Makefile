@@ -34,8 +34,8 @@ test_array: test_array.o array.o
 test_array.o: test_array.c array.h
 	$(CC) -c test_array.c $(CFLAGS)
 
-test_generate: test_generate.o generate.o
-	$(CC) -o test_generate $(LDFLAGS) test_generate.o generate.o $(LIBS)
+test_generate: test_generate.o generate.o array.o
+	$(CC) -o test_generate $(LDFLAGS) test_generate.o generate.o array.o $(LIBS)
 
 test_generate.o: test_generate.c generate.h
 	$(CC) -c test_generate.c $(CFLAGS)

@@ -31,3 +31,13 @@ void copy_array(int length, char array1[length], char array2[length]){
         array2[i] = array1[i];
     }
 }
+
+int is_equal(char array1[], char array2[], int length){
+    // compare deux tableaux de caractères
+    for (int i = 0; i < length; i++) {
+        if (array1[i] != array2[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}

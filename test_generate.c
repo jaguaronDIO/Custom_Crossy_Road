@@ -1,5 +1,6 @@
 #include "generate.h"
 #include <stdio.h>
+#include "array.h"
 
 void test_generate_forest() {
   char line[11];
@@ -124,14 +125,15 @@ void test_generate_start_board() {
   char game_state[xlength][ylength];
 
   generate_start_board(xlength, ylength, game_state);
+  char first_line[] = {'s', '|', '#', '#', '#', '#', '#', '#', '#', '#', '|'};
 
-  for (int i = 1; i<11; i++) {
+  for (int i = 0; i<10; i++) {
     if (i < 4) {
       printf("Ligne %d : ", i);
       test_generate_line(game_state[i]);
     }
     else {
-      if (game_state[i] == {'s', '|', '#', '#', '#', '#', '#', '#', '#', '#', '|'}) {
+      if (is_equal(game_state[i], first_line, 11)) {
         printf("Ligne %d : ", i);
         printf("OK\n");
       }
@@ -148,23 +150,23 @@ void test_generate_start_board() {
 int main() {
   printf("\nLancement de test_generate...\n");
 
-  printf("- Test de generate_forest:\n");
+  printf("- Test de generate_forest : ");
   test_generate_forest();
-  printf("- Test de generate_waterlily:\n");
+  printf("- Test de generate_waterlily : ");
   test_generate_waterlily();
-  printf("- Test de generate_road:\n");
+  printf("- Test de generate_road : ");
   test_generate_road();
-  printf("- Test de generate_river:\n");
+  printf("- Test de generate_river : ");
   test_generate_river();
-  printf("- Test de generate_train:\n");
+  printf("- Test de generate_train : ");
   test_generate_train();
-  printf("- Test de generate_line:\n");
+  printf("- Test de generate_line : ");
   char line[11];
   generate_line(line, 20, 20, 20, 20);
   test_generate_line(line);
-  printf("- Test de generate_new_line:\n");
+  printf("- Test de generate_new_line : ");
   test_generate_new_line();
-  printf("- Test de generate_start_board:\n");
+  printf("- Test de generate_start_board :\n");
   test_generate_start_board();
 
   printf("...Fin de test_generate\n\n");
