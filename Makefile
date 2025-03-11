@@ -24,9 +24,10 @@ array.o: array.c array.h
 run: main
 	./main
 
-test: test_array test_generate
+test: test_array test_generate test_update
 	./test_array
 	./test_generate
+	./test_update
 
 test_array: test_array.o array.o
 	$(CC) -o test_array $(LDFLAGS) test_array.o array.o $(LIBS)
@@ -40,5 +41,11 @@ test_generate: test_generate.o generate.o array.o
 test_generate.o: test_generate.c generate.h
 	$(CC) -c test_generate.c $(CFLAGS)
 
+test_update: test_update.o update.o
+	$(CC) -o test_update $(LDFLAGS) test_update.o update.o $(LIBS)
+
+test_update.o: test_update.c update.h
+	$(CC) -c test_update.c $(CFLAGS)
+
 clean:
-	rm -f main test_array test_generate *.o
+	rm -f main test_array test_generate test_update *.o
