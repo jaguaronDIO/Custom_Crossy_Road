@@ -4,26 +4,33 @@
 void test_generate_forest() {
   char line[11];
   generate_forest(line);
-  printf("- Test de generate_forest:" );
-  if (line[0] != 's') {
-    printf("ERREUR1\n");
-  } else {
-    for (int i = 1; i < 11; i++) {
-      if (line[i] != '|' && line[i] != '#' && line[i] != 'o') {
-        printf("ERREUR2\n");
-        break;
-      }
+
+  int valid = 1;
+  if (line[0] != 's')
+    valid = 0;
+  for (int i = 1; i < 11; i++) {
+    if (line[i] != '|' && line[i] != '#' && line[i] != 'o') {
+      valid = 0;
+      break;
     }
-    printf("OK\n");
   }
+  printf("%s\n", valid ? "OK" : "ERREUR");
 }
 
 void test_generate_waterlily() {
   char line[11];
   generate_waterlily(line);
-  printf("- Test de generate_waterlily: %s\n",
-         (line[0] == 's' && (line[1] == '~' || line[1] == 'u')) ? "OK"
-                                                                : "ERREUR");
+
+  int valid = 1;
+  if (line[0] != 's')
+    valid = 0;
+  for (int i = 1; i < 11; i++) {
+    if (line[i] != '~' && line[i] != 'u') {
+      valid = 0;
+      break;
+    }
+  }
+  printf("%s\n", valid ? "OK" : "ERREUR");
 }
 
 void test_generate_road() {
@@ -35,12 +42,13 @@ void test_generate_road() {
   int gap = 2;
 
   generate_road(speed, car_size, car_number, direction, gap, line);
-  printf("- Test de generate_road: %s\n",
-         (line[0] == 'd' && line[1] == 'r' && line[2] == speed &&
-          line[3] == car_size && line[4] == car_number &&
-          line[5] == direction && line[6] == gap)
-             ? "OK"
-             : "ERREUR");
+
+  int valid = (line[0] == 'd' && line[1] == 'r' && line[2] == speed &&
+               line[3] == car_size && line[4] == car_number &&
+               line[5] == direction && line[6] == gap && line[7] >= 0 &&
+               line[7] <= 9); // Position première voiture valide
+
+  printf("%s\n", valid ? "OK" : "ERREUR");
 }
 
 void test_generate_river() {
@@ -49,11 +57,27 @@ void test_generate_river() {
   char direction = 'd';
 
   generate_river(speed, direction, line);
-  printf("- Test de generate_river: %s\n",
-         (line[0] == 'd' && line[1] == 'e' && line[2] == speed &&
-          line[3] == direction && (line[4] == 2 || line[4] == 3))
-             ? "OK"
-             : "ERREUR");
+
+  int valid = (line[0] == 'd' && line[1] == 'e' && line[2] == speed &&
+               line[3] == direction);
+
+  if (line[4] == 2) {
+    valid = valid && (line[5] >= 0 && line[5] <= 9) && // Position premier tronc
+            (line[6] >= 1 && line[6] <= 4) &&          // Taille premier tronc
+            (line[7] >= 0 && line[7] <= 9) && // Position deuxième tronc
+            (line[8] >= 1 && line[8] <= 4);   // Taille deuxième tronc
+  } else if (line[4] == 3) {
+    valid = valid && (line[5] == 0) &&        // Position premier tronc
+            (line[6] >= 1 && line[6] <= 2) && // Taille premier tronc
+            (line[7] == 3) &&                 // Position deuxième tronc
+            (line[8] >= 1 && line[8] <= 2) && // Taille deuxième tronc
+            (line[9] == 6) &&                 // Position troisième tronc
+            (line[10] >= 1 && line[10] <= 2); // Taille troisième tronc
+  } else {
+    valid = 0;
+  }
+
+  printf("%s\n", valid ? "OK" : "ERREUR");
 }
 
 void test_generate_train() {
@@ -62,55 +86,87 @@ void test_generate_train() {
   int speed = 3;
 
   generate_train(line, direction, speed);
-  printf("- Test de generate_train: %s\n",
-         (line[0] == 'd' && line[1] == 't' && line[2] == direction &&
-          line[3] >= 0 && line[3] <= 20 && line[4] == -1 && line[5] == speed)
-             ? "OK"
-             : "ERREUR");
+
+  int valid = (line[0] == 'd' && line[1] == 't' && line[2] == direction &&
+               line[3] >= 0 && line[3] <= 20 && // Timer valide
+               line[4] == -1 &&                 // Position initiale
+               line[5] == speed);               // Vitesse
+
+  printf("%s\n", valid ? "OK" : "ERREUR");
 }
 
-void test_generate_line() {
-  char line[11];
-  generate_line(line, 25, 25, 25, 25);
-  printf("- Test de generate_line: %s\n",
-         (line[0] == 'd' || line[0] == 's') ? "OK" : "ERREUR");
+void test_generate_line(char line[11]) {
+
+  if (line[1] == '#' || line[1] == '|' || line[1] == 'o') {
+    test_generate_forest();
+  } else if (line[1] == '~' || line[1] == 'u') {
+    test_generate_waterlily();
+  } else if (line[1] == 'r') {
+    test_generate_road();
+  } else if (line[1] == 'e') {
+    test_generate_river();
+  } else if (line[1] == 't') {
+    test_generate_train();
+  }
 }
 
 void test_generate_new_line() {
-  char under_line[11] = {'s', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'};
+  char under_line[11];
+  generate_line(under_line, 20, 20, 20, 20);
   char line[11];
-
   generate_new_line(under_line, line);
-  printf("- Test de generate_new_line: %s\n",
-         (line[0] == 'd' || line[0] == 's') ? "OK" : "ERREUR");
+  test_generate_line(line);
 }
 
 void test_generate_start_board() {
-  int xlength = 6;
+  int xlength = 10;
   int ylength = 11;
   char game_state[xlength][ylength];
 
   generate_start_board(xlength, ylength, game_state);
-  printf("- Test de generate_start_board: %s\n",
-         (game_state[4][0] == 's' && game_state[5][0] == 's' &&
-          game_state[4][1] == '|' && game_state[4][10] == '|' &&
-          game_state[5][1] == '|' && game_state[5][10] == '|')
-             ? "OK"
-             : "ERREUR");
+
+  for (int i = 1; i<11; i++) {
+    if (i < 4) {
+      printf("Ligne %d : ", i);
+      test_generate_line(game_state[i]);
+    }
+    else {
+      if (game_state[i] == {'s', '|', '#', '#', '#', '#', '#', '#', '#', '#', '|'}) {
+        printf("Ligne %d : ", i);
+        printf("OK\n");
+      }
+      else {
+        printf("Ligne %d : ", i);
+        printf("ERREUR\n");
+      
+      }
+    }
+  }
+  
 }
 
 int main() {
-  printf("\nLancement de test_generate \n\n");
+  printf("\nLancement de test_generate...\n");
 
+  printf("- Test de generate_forest:\n");
   test_generate_forest();
+  printf("- Test de generate_waterlily:\n");
   test_generate_waterlily();
+  printf("- Test de generate_road:\n");
   test_generate_road();
+  printf("- Test de generate_river:\n");
   test_generate_river();
+  printf("- Test de generate_train:\n");
   test_generate_train();
-  test_generate_line();
+  printf("- Test de generate_line:\n");
+  char line[11];
+  generate_line(line, 20, 20, 20, 20);
+  test_generate_line(line);
+  printf("- Test de generate_new_line:\n");
   test_generate_new_line();
+  printf("- Test de generate_start_board:\n");
   test_generate_start_board();
 
-  printf("\nFin de test_generate\n");
+  printf("...Fin de test_generate\n\n");
   return 0;
 }
