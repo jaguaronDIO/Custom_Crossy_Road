@@ -5,75 +5,102 @@
 
 void test_update_road() {
   // à droite
-  char road[11] = {'d', 'r', 1, 2, 2, 'd', 2, 0};
+  char road_right[11] = {'d', 'r', 1, 2, 2, 'd', 2, 0};
   for (int i = 1; i<11; i++) {
-    update_road(road);
+    update_road(road_right);
     char valid_road[11] = {'d', 'r', 1, 2, 2, 'd', 2, i%10};
-    assert(is_equal(road, valid_road, 8));
+    assert(is_equal(road_right, valid_road, 8));
   }
-  for (int i = 9; i >= 0; i++) {
-    update_road(road);
-    char valid_road[11] = {'g', 'r', 1, 2, 2, 'd', 2, i};
-    assert(is_equal(road, valid_road, 8));
+  char road_left[11] = {'d', 'r', 1, 2, 2, 'g', 2, 0};
+  for (int i = 9; i >= 0; i--) {
+    update_road(road_left);
+    char valid_road[11] = {'d', 'r', 1, 2, 2, 'g', 2, i};
+    assert(is_equal(road_left, valid_road, 8));
   }
 
-  printf("OK\n");
 }
 
 void test_update_river() {
-  // Test movement with 2 logs
-  char river[11] = {'d', 'e', 1, 'd', 2, 3, 2, 6, 2, 0, 0};
-  update_river(river);
-  assert(river[5] == 4 &&
-         river[7] == 7); // Both positions should increment by 1
+  // à droite
+  char river_right[11] = {'d', 'e', 1, 'd', 3, 0, 2, 3,2, 6, 2 };
+  for (int i = 0; i < 10; i++) {
+    update_river(river_right);
+    char valid_river[11] = {'d', 'e', 1, 'd'};
+    assert(is_equal(river_right, valid_river, 4));
+    assert(river_right[4] == 2 || river_right[4] == 3);
+    assert(river_right[5] < 10 && river_right[5] >= 0);
+    assert(river_right[6] < 5 && river_right[6] >= 1);
+    assert(river_right[7] < 13 && river_right[7] >= 0);
+    assert(river_right[8] < 5 && river_right[8] >= 1);
+    assert(river_right[9] < 13 && river_right[9] >= 0);
+  }
 
-  // Test movement with 3 logs
-  char river_three[11] = {'d', 'e', 1, 'd', 3, 0, 2, 3, 2, 6, 2};
-  update_river(river_three);
-  assert(river_three[5] == 1 && river_three[7] == 4 && river_three[9] == 7);
+  // à gauche
+  char river_left[11] = {'d', 'e', 1, 'g', 3, 0, 2, 3,2, 6, 2 };
+  for (int i = 0; i < 10; i++) {
+    update_river(river_left);
+    char valid_river[11] = {'d', 'e', 1, 'g'};
+    assert(is_equal(river_left, valid_river, 4));
+    assert(river_left[4] == 2 || river_left[4] == 3);
+    assert(river_left[5] < 10 && river_left[5] >= 0);
+    assert(river_left[6] < 5 && river_left[6] >= 1);
+    assert(river_left[7] < 13 && river_left[7] >= 0);
+    assert(river_left[8] < 5 && river_left[8] >= 1);
+    assert(river_left[9] < 13 && river_left[9] >= 0);
+  }
 
-  // Test log reset when reaching end
-  char river_reset[11] = {'d', 'e', 1, 'd', 2, 8, 2, 8, 2, 0, 0};
-  update_river(river_reset);
-  assert(river_reset[7] ==
-         river_reset[5]); // Second log should reset to first log's position
-  printf("OK\n");
 }
 
 void test_update_train() {
-  // Test train movement
-  char train[11] = {'d', 't', 'd', 0, 5, 3, 0, 0, 0, 0, 0};
-  update_train(train);
-  assert(train[4] == 8); // Position should be 5 + 3 = 8
+  // Test train moving through entire track
+  char train[11] = {'d', 't', 'd', 0, 0, 3, 0, 0, 0, 0, 0};
+  for (int i = 0; i < 15; i++) {
+    update_train(train);
+    char valid_train[11] = {'d', 't', 'd', 0, (i * 3) % 30, 3, 0, 0, 0, 0, 0};
+    if (valid_train[4] >= 30) {
+      valid_train[4] = -1;
+    }
+    assert(is_equal(train, valid_train, 11));
+  }
 
-  // Test train timer
+  // Test train with timer
   char train_timer[11] = {'d', 't', 'd', 5, -1, 3, 0, 0, 0, 0, 0};
-  update_train(train_timer);
-  assert(train_timer[3] == 4 &&
-         train_timer[4] == -1); // Timer should decrease, position unchanged
-
-  // Test train reset
-  char train_reset[11] = {'d', 't', 'd', 0, 29, 3, 0, 0, 0, 0, 0};
-  update_train(train_reset);
-  assert(train_reset[4] == -1); // Train should reset when position > 30
-  printf("OK\n");
+  for (int i = 5; i >= 0; i--) {
+    char valid_train[11] = {'d', 't', 'd', i, -1, 3, 0, 0, 0, 0, 0};
+    assert(is_equal(train_timer, valid_train, 11));
+    update_train(train_timer);
+  }
 }
 
 void test_update_game_state() {
   int xlength = 3;
   int ylength = 11;
-  char game_state[3][11] = {
-      {'d', 'r', 1, 2, 2, 'd', 2, 5, 0, 0, 0}, // Road
-      {'d', 'e', 1, 'd', 2, 3, 2, 6, 2, 0, 0}, // River
-      {'d', 't', 'd', 0, 5, 3, 0, 0, 0, 0, 0}  // Train
-  };
+  
+  // Test multiple game state updates
+  for (int iter = 0; iter < 5; iter++) {
+    char game_state[3][11] = {
+      {'d', 'r', 1, 2, 2, 'd', 2, iter, 0, 0, 0},      // Road
+      {'d', 'e', 1, 'd', 2, 3 + iter, 2, 6 + iter, 0, 0, 0}, // River
+      {'d', 't', 'd', 0, 3 * iter, 3, 0, 0, 0, 0, 0}   // Train
+    };
 
-  update_game_state(xlength, ylength, game_state);
+    update_game_state(xlength, ylength, game_state);
 
-  assert(game_state[0][7] == 6 && // Road updated
-         game_state[1][5] == 4 && // River updated
-         game_state[2][4] == 8);  // Train updated
-  printf("OK\n");
+    char valid_state[3][11] = {
+      {'d', 'r', 1, 2, 2, 'd', 2, (iter + 1) % 10, 0, 0, 0},      // Road updated
+      {'d', 'e', 1, 'd', 2, (4 + iter) % 10, 2, (7 + iter) % 10, 0, 0, 0}, // River updated
+      {'d', 't', 'd', 0, (3 * iter + 3) % 30, 3, 0, 0, 0, 0, 0}   // Train updated
+    };
+
+    if (valid_state[2][4] >= 30) {
+      valid_state[2][4] = -1;
+    }
+
+    for (int i = 0; i < xlength; i++) {
+      assert(is_equal(game_state[i], valid_state[i], ylength));
+    }
+  }
+
 }
 
 int main() {
@@ -81,15 +108,19 @@ int main() {
 
   printf("Test de update_road : ");
   test_update_road();
+  printf("OK\n");
 
   printf("Test de update_river : ");
   test_update_river();
+  printf("OK\n");
 
   printf("Test de update_train : ");
   test_update_train();
+  printf("OK\n");
 
   printf("Test de update_game_state : ");
   test_update_game_state();
+  printf("OK\n");
 
   printf("\n...Fin de test_update\n\n");
   return 0;

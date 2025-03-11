@@ -38,13 +38,13 @@ test_array.o: test_array.c array.h
 test_generate: test_generate.o generate.o array.o
 	$(CC) -o test_generate $(LDFLAGS) test_generate.o generate.o array.o $(LIBS)
 
-test_generate.o: test_generate.c generate.h
+test_generate.o: test_generate.c generate.h array.h
 	$(CC) -c test_generate.c $(CFLAGS)
 
-test_update: test_update.o update.o
-	$(CC) -o test_update $(LDFLAGS) test_update.o update.o $(LIBS)
+test_update: test_update.o update.o array.o
+	$(CC) -o test_update $(LDFLAGS) test_update.o update.o array.o $(LIBS)
 
-test_update.o: test_update.c update.h
+test_update.o: test_update.c update.h array.h
 	$(CC) -c test_update.c $(CFLAGS)
 
 clean:
