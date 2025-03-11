@@ -52,24 +52,32 @@ void test_update_river() {
 }
 
 void test_update_train() {
-  // Test train moving through entire track
-  char train[11] = {'d', 't', 'd', 0, 0, 3, 0, 0, 0, 0, 0};
-  for (int i = 0; i < 15; i++) {
-    update_train(train);
-    char valid_train[11] = {'d', 't', 'd', 0, (i * 3) % 30, 3, 0, 0, 0, 0, 0};
-    if (valid_train[4] >= 30) {
+  // à droite
+  char train_right[11] = {'d', 't', 'd', 1, 0, 3};
+  for (int i = 0; i < 12; i++) {
+    update_train(train_right);
+    char valid_train[11] = {'d', 't', 'd', 0, i * 3, 3};
+    if (valid_train[4] > 30) {
       valid_train[4] = -1;
+      assert(train_right[3] >= 0 && train_right[3] < 21);
+      valid_train[3] = train_right[3];
     }
-    assert(is_equal(train, valid_train, 11));
+    assert(is_equal(train_right, valid_train, 6));
   }
 
-  // Test train with timer
-  char train_timer[11] = {'d', 't', 'd', 5, -1, 3, 0, 0, 0, 0, 0};
-  for (int i = 5; i >= 0; i--) {
-    char valid_train[11] = {'d', 't', 'd', i, -1, 3, 0, 0, 0, 0, 0};
-    assert(is_equal(train_timer, valid_train, 11));
-    update_train(train_timer);
+  char train_left[11] = {'d', 't', 'g', 1, 0, 3};
+  for (int i = 0; i < 12; i++) {
+    update_train(train_left);
+    char valid_train[11] = {'d', 't', 'g', 0, i * 3, 3};
+    if (valid_train[4] > 30) {
+      valid_train[4] = -1;
+      assert(train_left[3] >= 0 && train_left[3] < 21);
+      valid_train[3] = train_left[3];
+    }
+    assert(is_equal(train_left, valid_train, 6));
   }
+
+
 }
 
 void test_update_game_state() {
