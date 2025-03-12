@@ -23,11 +23,11 @@ void move_window(int xlength, int ylength, char game_state[xlength][ylength]){
 void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength]){
 
     // s'occupe de mettre à jour et afficher le jeu
+    clear();
     update_game_state(xlength, ylength, game_state);
     print_game_state(xlength, ylength, game_state, p_matrix);
     printw("\n");
     print_matrix(xlength, xlength,  p_matrix);
-    refresh();
 }
 
 
@@ -72,15 +72,31 @@ int main(void){
 
         ch = getch();
         switch (ch) {                                     // récupère le caractère préssé
-            case 's': if (y > 0) y--; printf("x=%d,y=%d\n",x,y) ;break;
-            case 'z': if (y < SIZE - 1) y++; printf("x=%d,y=%d\n",x,y); break;
-            case 'q': if (x > 0) x--;printf("x=%d,y=%d\n",x,y);  break;
-            case 'd': if (x < SIZE - 1) x++;printf("x=%d,y=%d\n",x,y);  break;
+            case 's': if (y > 0) y--; 
+            clear();
+            print_game_state(10, 11, game_state, p_matrix);
+            p_matrix[x][y]='X';
+            print_matrix(10,10,p_matrix);
+            break;
+            case 'z': if (y < SIZE - 1) y++; 
+            clear();
+            print_game_state(10, 11, game_state, p_matrix);
+            p_matrix[x][y]='X';
+            print_matrix(10,10,p_matrix);
+            break;
+            case 'q': if (x > 0) x--;
+            clear();
+            print_game_state(10, 11, game_state, p_matrix);
+            p_matrix[x][y]='X';
+            print_matrix(10,10,p_matrix);
+            break;
+            case 'd': if (x < SIZE - 1) x++;
+            clear();
+            print_game_state(10, 11, game_state, p_matrix);
+            p_matrix[x][y]='X';
+            print_matrix(10,10,p_matrix);
+            break;
             case 'x': endwin(); return 0;   
-
-            
-            //p_matrix[x][y]='X';
-            //print_matrix(10,10,p_matrix);
 
         }
 
@@ -92,6 +108,7 @@ int main(void){
               
 
         if (time%500000 == 0) {
+            printw("saucisse");
 
             rewrite(10, 11, game_state, p_matrix);
 

@@ -159,4 +159,3 @@ void print_game_state(int xlength, int ylength, char game_state[xlength][ylength
 
 
 
-
