@@ -167,6 +167,8 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
                 game_state[i][j] = '#';
             }
             game_state[i][10] = '|';
+            
+
         }
         else {
             generate_new_line(game_state[i+1], game_state[i]);
