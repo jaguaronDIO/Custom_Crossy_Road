@@ -76,25 +76,25 @@ int main(void){
 
         ch = getch();
         switch (ch) {                                     // récupère le caractère préssé
-            case 's': if (y > 0) y--; 
+            case 'q': if (y > 0) y--; 
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
             print_matrix(10,10,p_matrix);
             break;
-            case 'z': if (y < SIZE - 1) y++; 
+            case 'd': if (y < SIZE - 1) y++; 
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
             print_matrix(10,10,p_matrix);
             break;
-            case 'q': if (x > 0) x--;
+            case 'z': if (x > 0) x--;
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
             print_matrix(10,10,p_matrix);
             break;
-            case 'd': if (x < SIZE - 1) x++;
+            case 's': if (x < SIZE - 1) x++;
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
@@ -109,15 +109,20 @@ int main(void){
 
         if (time%500000 == 0) {
 
-            rewrite(10, 11, game_state, p_matrix, x, y);
-
             if (i == 10) {
                 i = 0;
+                if (x == 9) {
+                    x = 9;
+                }
+                else {
+                    x++;
+                }
                 move_window(10, 11, game_state);
             }
             else {
                 i++;
             }
+            rewrite(10, 11, game_state, p_matrix, x, y);
         }
     }
     endwin(); 
