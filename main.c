@@ -20,14 +20,16 @@ void move_window(int xlength, int ylength, char game_state[xlength][ylength]){
     generate_new_line(game_state[1], game_state[0]);
 }
 
-void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength]){
+void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength],int x , int y){
 
     // s'occupe de mettre à jour et afficher le jeu
     clear();
     update_game_state(xlength, ylength, game_state);
     print_game_state(xlength, ylength, game_state, p_matrix);
-    printw("\n");
+    p_matrix[x][y]='X';
+    // printw("\n");
     print_matrix(xlength, xlength,  p_matrix);
+
 }
 
 
@@ -56,6 +58,8 @@ int main(void){
     noecho();                                               // cache ce qui se passe dans le terminal
     curs_set(0);                                            // chache la souris
     keypad(stdscr, TRUE);                                   // autorise les touches spéciales
+    nodelay(stdscr, TRUE); // Non-blocking getch
+
 
 
     generate_start_board(10, 11, game_state);
@@ -101,16 +105,11 @@ int main(void){
         }
 
 
-        
-
-
-
               
 
         if (time%500000 == 0) {
-            printw("saucisse");
 
-            rewrite(10, 11, game_state, p_matrix);
+            rewrite(10, 11, game_state, p_matrix, x, y);
 
             if (i == 10) {
                 i = 0;
