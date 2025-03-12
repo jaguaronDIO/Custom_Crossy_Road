@@ -1,0 +1,37 @@
+# include <stdio.h>
+#include <ncurses.h>
+
+void print_array(int length, char array[length]){
+    // affiche un tableau de caractères
+    for (int i = 0; i < length; i++) {
+        printw("%c ", array[i]);
+    }
+    printw("\n");
+}
+
+void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]){
+    // affiche une matrice de caractères
+    for (int i = 0; i < xlength; i++) {
+        print_array(ylength, matrix[i]);
+    }
+}
+
+void print_array_digits(int length, char array[length]){
+    // affiche un tableau de nombres
+    for (int i = 0; i < length; i++) {
+        printw("%d ", array[i]);
+    }
+    printw("\n");
+}
+
+void copy_array(int length, char array1[length], char array2[length]){
+    // copie l'array1 dans l'array2
+    for (int i = 0; i < length; i++) {
+        array2[i] = array1[i];
+    }
+}
+
+
+
+
+
