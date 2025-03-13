@@ -1,4 +1,3 @@
-# include <stdio.h>
 #include <ncurses.h>
 
 void print_array(int length, char array[length]){
