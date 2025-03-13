@@ -1,13 +1,14 @@
 # include <stdio.h>
+#include <ncurses.h>
 
 // fonctions pour manipuler des tableaux/matrices.
 
 void print_array(int length, char array[length]){
     // affiche un tableau de caractères
     for (int i = 0; i < length; i++) {
-        printf("%c ", array[i]);
+        printw("%c ", array[i]);
     }
-    printf("\n");
+    printw("\n");
 }
 
 void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]){
@@ -20,9 +21,9 @@ void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]){
 void print_array_digits(int length, char array[length]){
     // affiche un tableau de nombres
     for (int i = 0; i < length; i++) {
-        printf("%d ", array[i]);
+        printw("%d ", array[i]);
     }
-    printf("\n");
+    printw("\n");
 }
 
 void copy_array(int length, char array1[length], char array2[length]){

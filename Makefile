@@ -3,8 +3,8 @@ LDFLAGS = -fsanitize=address
 LIBS =
 CC = clang
 
-main: main.o create_print.o update.o generate.o array.o
-	$(CC) -o main $(LDFLAGS) main.o create_print.o update.o generate.o array.o $(LIBS)
+main: main.o base_func.o
+	$(CC) -o main $(LDFLAGS) main.o base_func.o $(LIBS)
 
 main.o: main.c create_print.h update.h generate.h array.h
 	$(CC) -c main.c $(CFLAGS)
