@@ -4,26 +4,27 @@
 #include <stdio.h>
 
 void test_create_print_static() {
-    char static_line[11] = {'s', '*', 'x', 'x', '-', '~', 'v', 't', 'b', '*', '*'};
+    char static_line[11] = {'s', '|', '#', '~', 'u', 'o', '#', '#', '#', '#', '#'};
     char print_line[10];
     create_print_static(static_line, print_line);
-    char expected[10] = {'*', 'x', 'x', '-', '~', 'v', 't', 'b', '*', '*'};
+    char expected[10] = {'|', '#', '~', 'u', 'o', '#', '#', '#', '#', '#'};
     assert(is_equal(print_line, expected, 10));
+
     printf("OK\n");
 }
 
 void test_place_cars() {
     printf("Test place_cars right direction: ");
-    // Test right direction
+    // à droite
     char road_right[11] = {'d', 'r', 1, 2, 2, 'd', 2, 3}; // 2 cars of length 2, spacing 2, starting at position 3
     char print_line[10] = {'-', '-', '-', '-', '-', '-', '-', '-', '-', '-'};
     place_cars(road_right, print_line);
-    char expected_right[10] = {'-', '-', '-', 'v', 'v', '-', '-', 'v', 'v', '-'};
+    char expected_right[10] = {'-', '-', 'v', 'v', '-', '-', '-', 'v', 'v', '-'};
     assert(is_equal(print_line, expected_right, 10));
     printf("OK\n");
 
     printf("Test place_cars left direction: ");
-    // Test left direction
+    // à droite
     char road_left[11] = {'d', 'r', 1, 2, 2, 'g', 2, 3}; // 2 cars of length 2, spacing 2, starting at position 3
     char print_line_left[10] = {'-', '-', '-', '-', '-', '-', '-', '-', '-', '-'};
     place_cars(road_left, print_line_left);
