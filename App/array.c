@@ -1,4 +1,3 @@
-# include <stdio.h>
 #include <ncurses.h>
 
 // fonctions pour manipuler des tableaux/matrices.
