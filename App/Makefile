@@ -1,7 +1,10 @@
 CFLAGS = -std=c99 -Wall -Wextra -pedantic -g3 -fsanitize=address
-LDFLAGS = -fsanitize=address -lncurses
-LIBS =
+LDFLAGS = -fsanitize=address
+LIBS = -lncurses
 CC = clang
+
+main: main.o create_print.o update.o generate.o array.o
+	$(CC) -o main $(LDFLAGS) main.o create_print.o update.o generate.o array.o $(LIBS)
 
 main.o: main.c create_print.h update.h generate.h array.h
 	$(CC) -c main.c $(CFLAGS)
