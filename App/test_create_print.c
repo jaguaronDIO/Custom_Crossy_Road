@@ -9,8 +9,6 @@ void test_create_print_static() {
     create_print_static(static_line, print_line);
     char expected[10] = {'|', '#', '~', 'u', 'o', '#', '#', '#', '#', '#'};
     assert(is_equal(print_line, expected, 10));
-
-    printf("OK\n");
 }
 
 void test_place_cars() {
@@ -27,7 +25,6 @@ void test_place_cars() {
     place_cars(road_left, print_line_left);
     char expected_left[10] = {'-', '-', '-', 'v', 'v', '-', '-', 'v', 'v', '-'};
     assert(is_equal(print_line_left, expected_left, 10));
-    printf("OK\n");
 }
 
 void test_create_print_road() {
@@ -36,7 +33,6 @@ void test_create_print_road() {
     create_print_road(road, print_line);
     char expected[10] = {'-', '-', 'v', 'v', '-', '-', '-', '-', '-', '-'};
     assert(is_equal(print_line, expected, 10));
-    printf("OK\n");
 }
 
 void test_place_trunk() {
@@ -51,7 +47,6 @@ void test_place_trunk() {
     place_trunk(river_left, print_line_left);
     char expected_left[10] = {'~', 'b', 'b', 'b', '~', '~', 'b', 'b', '~', '~'};
     assert(is_equal(print_line_left, expected_left, 10));
-    printf("OK\n");
 }
 
 void test_create_print_river() {
@@ -60,7 +55,6 @@ void test_create_print_river() {
     create_print_river(river, print_line);
     char expected[10] = {'b', 'b', '~', 'b', 'b', '~', '~', 'b', 'b', '~'};
     assert(is_equal(print_line, expected, 10));
-    printf("OK\n");
 }
 
 void test_place_train() {
@@ -84,7 +78,6 @@ void test_place_train() {
     place_train(train_full, print_line_full);
     char expected_full[10] = {'t', 't', 't', 't', 't', 't', 't', 't', 't', 't'};
     assert(is_equal(print_line_full, expected_full, 10));
-    printf("OK\n");
 }
 
 void test_create_print_train() {
@@ -93,7 +86,6 @@ void test_create_print_train() {
     create_print_train(train, print_line);
     char expected[10] = {'t', 't', 't', 't', '=', '=', '=', '=', '=', '='};
     assert(is_equal(print_line, expected, 10));
-    printf("OK\n");
 }
 
 int main() {
@@ -101,24 +93,31 @@ int main() {
 
     printf("Test de create_print_static : ");
     test_create_print_static();
+    printf("OK\n");
 
     printf("Test de place_cars : ");
     test_place_cars();
+    printf("OK\n");
 
     printf("Test de create_print_road : ");
     test_create_print_road();
+    printf("OK\n");
 
     printf("Test de place_trunk : ");
     test_place_trunk();
+    printf("OK\n");
 
     printf("Test de create_print_river : ");
     test_create_print_river();
+    printf("OK\n");
 
     printf("Test de place_train : ");
     test_place_train();
+    printf("OK\n");
 
     printf("Test de create_print_train : ");
     test_create_print_train();
+    printf("OK\n");
 
 
     printf("\n...Fin de test_create_print\n\n");
