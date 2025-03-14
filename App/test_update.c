@@ -82,7 +82,7 @@ void test_update_train() {
 }
 
 int main() {
-  printf("\nLancement de test_update...\n\n");
+  printf("\nLancement de test_update...\n");
 
   printf("Test de update_road : ");
   test_update_road();
@@ -96,6 +96,6 @@ int main() {
   test_update_train();
   printf("OK\n");
 
-  printf("\n...Fin de test_update\n\n");
+  printf("...Fin de test_update\n\n");
   return 0;
 }

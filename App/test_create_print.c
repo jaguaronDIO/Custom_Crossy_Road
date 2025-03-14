@@ -89,7 +89,7 @@ void test_create_print_train() {
 }
 
 int main() {
-    printf("\nLancement de test_create_print...\n\n");
+    printf("\nLancement de test_create_print...\n");
 
     printf("Test de create_print_static : ");
     test_create_print_static();
@@ -120,6 +120,6 @@ int main() {
     printf("OK\n");
 
 
-    printf("\n...Fin de test_create_print\n\n");
+    printf("...Fin de test_create_print\n\n");
     return 0;
 }
