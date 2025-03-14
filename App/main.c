@@ -28,7 +28,7 @@ void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p
     print_game_state(xlength, ylength, game_state, p_matrix);
     p_matrix[x][y]='X';
     // printw("\n");
-    print_matrix(xlength, xlength,  p_matrix);
+    print_matrixw(xlength, xlength,  p_matrix);
 
 }
 
@@ -66,7 +66,7 @@ int main(void){
     print_game_state(10, 11, game_state, p_matrix);
 
     p_matrix[x][y]='X';
-    print_matrix(10,10,p_matrix);
+    print_matrixw(10,10,p_matrix);
 
 
     int i = 0;
@@ -80,25 +80,25 @@ int main(void){
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
-            print_matrix(10,10,p_matrix);
+            print_matrixw(10,10,p_matrix);
             break;
             case 'd': if (y < SIZE - 1) y++; 
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
-            print_matrix(10,10,p_matrix);
+            print_matrixw(10,10,p_matrix);
             break;
             case 'z': if (x > 0) x--;
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
-            print_matrix(10,10,p_matrix);
+            print_matrixw(10,10,p_matrix);
             break;
             case 's': if (x < SIZE - 1) x++;
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
-            print_matrix(10,10,p_matrix);
+            print_matrixw(10,10,p_matrix);
             break;
             case 'x': endwin(); return 0;   
 

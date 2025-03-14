@@ -2,12 +2,28 @@
 
 // fonctions pour manipuler des tableaux/matrices.
 
-void print_array(int length, char array[length]){
+void print_arrayw(int length, char array[length]){
     // affiche un tableau de caractères
     for (int i = 0; i < length; i++) {
         printw("%c ", array[i]);
     }
     printw("\n");
+};
+
+void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength]){
+    // affiche une matrice de caractères
+    for (int i = 0; i < xlength; i++) {
+        print_arrayw(ylength, matrix[i]);
+    }
+};
+
+
+void print_array(int length, char array[length]){
+    // affiche un tableau de caractères
+    for (int i = 0; i < length; i++) {
+        printf("%c ", array[i]);
+    }
+    printf("\n");
 }
 
 void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]){
@@ -20,9 +36,9 @@ void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]){
 void print_array_digits(int length, char array[length]){
     // affiche un tableau de nombres
     for (int i = 0; i < length; i++) {
-        printw("%d ", array[i]);
+        printf("%d ", array[i]);
     }
-    printw("\n");
+    printf("\n");
 }
 
 void copy_array(int length, char array1[length], char array2[length]){
