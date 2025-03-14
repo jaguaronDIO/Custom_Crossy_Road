@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+// fonctions pour générer le game_state
+
 void generate_forest(char *line){
     // génère une ligne statique pour le game_state avec des arbres, de l'herbe et des pierres
 
