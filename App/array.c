@@ -8,14 +8,14 @@ void print_arrayw(int length, char array[length]){
         printw("%c ", array[i]);
     }
     printw("\n");
-};
+}
 
 void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength]){
     // affiche une matrice de caractères
     for (int i = 0; i < xlength; i++) {
         print_arrayw(ylength, matrix[i]);
     }
-};
+}
 
 
 void print_array(int length, char array[length]){
