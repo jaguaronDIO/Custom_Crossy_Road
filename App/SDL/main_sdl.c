@@ -65,7 +65,6 @@ int main(void) {
             {
                 case SDL_QUIT:  // action de fermer la fenêtre
                     game_cleanup(&game, EXIT_SUCCESS);
-                    break;  // toujours mettre break dans un switch
                 
                 case SDL_KEYDOWN:
                     switch (event.key.keysym.scancode)
@@ -183,7 +182,7 @@ void render_tiles(struct Game *game, int *tiles) {
     // Création d'une texture intermédiaire pour les tuiles du sol
     SDL_Texture *tile_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_WIDTH, MATRIX_HEIGHT * TILE_HEIGHT);
     if (!tile_texture) {
-        fprintf(stderr, "Error creating tile texture: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating tile texture: %s\n", SDL_GetError());
         return;
     }
 
@@ -228,19 +227,19 @@ void render_tiles(struct Game *game, int *tiles) {
 // -----------------------------------------------------------------------------------------------------------------
 bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sdl
     if (SDL_Init(SDL_INIT_EVERYTHING)) {
-        fprintf(stderr, "Error initializing SDL: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL: %s\n", SDL_GetError());
         return true;
     }
 
     int img_init = IMG_Init(IMAGE_FLAGS);  // retourne un nombre binaire qui indique les formats d'images supportés
     if ((img_init & IMAGE_FLAGS) != IMAGE_FLAGS) {  // il faut que les bits de img_init activés soient les mêmes que ceux voulus (png ici)
-        fprintf(stderr, "Error initializing SDL_Image: %s\n", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_Image: %s\n", IMG_GetError());
         return true;
     }
 
     // initialisation texte
     if (TTF_Init()) {
-        fprintf(stderr, "Error initializing SDL_TTF: %s\n", TTF_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_TTF: %s\n", TTF_GetError());
         return true;
     }
 
@@ -252,20 +251,20 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
                                     SDL_WINDOWPOS_CENTERED, SCREEN_WIDTH,
                                     SCREEN_HEIGHT, 0);
     if (!game->window) {
-        fprintf(stderr, "Error creating window: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating window: %s\n", SDL_GetError());
         return true;
     }
 
     game->renderer = SDL_CreateRenderer(game->window, -1, 0);
     if (!game->renderer) {
-        fprintf(stderr, "Error creating renderer: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating renderer: %s\n", SDL_GetError());
         return true;
     }
 
     // pour l'icone (surface locale pour l'image)
     SDL_Surface *icon_surf = IMG_Load("images/chick.png");
     if (!icon_surf) {
-        fprintf(stderr, "Error initializing Surface (icone): %s\n", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing Surface (icone): %s\n", IMG_GetError());
         return true;
     }
     SDL_SetWindowIcon(game->window, icon_surf);
@@ -275,12 +274,12 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
 
     int mix_init = Mix_Init(MIXER_FLAGS);  // retourne un nombre binaire qui indique les formats d'images supportés
     if ((mix_init & MIXER_FLAGS) != MIXER_FLAGS) {  // il faut que les bits de img_init activés soient les mêmes que ceux voulus (png ici)
-        fprintf(stderr, "Error initializing SDL_Mixer: %s\n", Mix_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_Mixer: %s\n", Mix_GetError());
         return true;
     }
 
     if (Mix_OpenAudio(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024)) { 
-        fprintf(stderr, "Error initializing SDL_Mixer : OpenAudio: %s\n", Mix_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_Mixer : OpenAudio: %s\n", Mix_GetError());
         return true;
     }
 
@@ -290,30 +289,30 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
 bool load_media(struct Game *game) {
     game->tileset = IMG_LoadTexture(game->renderer, TILESET_PATH);
     if (!game->tileset) {
-        fprintf(stderr, "Error creating/loading Texture: %s\n", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }
 
     game->sprite_image = IMG_LoadTexture(game->renderer, "images/chick.png");
     if (!game->sprite_image) {
-        fprintf(stderr, "Error creating/loading Texture: %s\n", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }
     // il faut un rectangle sinon la texture sera affichée sur tout l'écran
     if (SDL_QueryTexture(game->sprite_image, NULL, NULL, &game->sprite_rect.w, &game->sprite_rect.h)) {  // références du rectangle et non pas valeur
-        fprintf(stderr, "Error querying texture: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error querying texture: %s\n", SDL_GetError());
         return true;
     }
 
     game->text_font = TTF_OpenFont("fonts/Micro5.ttf", TEXT_SIZE);
     if (!game->text_font) {
-        fprintf(stderr, "Error creating/loading Font: %s\n", TTF_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Font: %s\n", TTF_GetError());
         return true;
     }
 
     SDL_Surface *surface = TTF_RenderText_Blended(game->text_font, "Crossy Road", game->text_color);  // pour afficher du texte, fonction renvoie une surface
     if (!surface) {
-        fprintf(stderr, "Error creating/loading Surface: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Surface: %s\n", SDL_GetError());
         return true;
     }
     game->text_rect.w = surface->w;  // récupère la largeur de la surface pour l'appliquer au rectangle qui nous servira à afficher le texte au bon endroit
@@ -321,7 +320,7 @@ bool load_media(struct Game *game) {
     game->text_image = SDL_CreateTextureFromSurface(game->renderer, surface);  // crée une texture à partir de la surface
     SDL_FreeSurface(surface);  // libère la surface qui n'est plus utile
     if (!game->text_image) {
-        fprintf(stderr, "Error creating/loading TextTexture: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading TextTexture: %s\n", SDL_GetError());
         return true;
     }
 
