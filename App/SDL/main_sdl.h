@@ -6,20 +6,25 @@ int SCREEN_HEIGHT = 800;
 
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "images/tileset.png"
+#define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
+#define TEXT_SIZE 78
+#define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
+
+// ---------------------------------------------------
+// Valeurs pour la structure du jeu
 #define TILE_HEIGHT 64
 #define TILE_WIDTH 64
 // matrice du jeu (cases)
 #define MATRIX_WIDTH 10
 #define MATRIX_HEIGHT 10
-#define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
-#define TEXT_SIZE 78
-#define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
 
-// valeurs pour les types de données
-#define GS_WIDTH 11
+// Valeurs pour les types de données
+#define GS_WIDTH 11  // = Game State Width
 #define GRASS 0
 #define ROAD 1
 #define WATER 2
+#define TRACK 3
+#define DEFAULT 0
 
 // rotation du sol
 #define ROTATION 0.0
@@ -42,6 +47,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     const Uint8* keystate;
 };
+// ---------------------------------------------------
 
 
 // Déclaration des fonctions

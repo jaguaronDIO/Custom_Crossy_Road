@@ -41,17 +41,17 @@ int main(void) {
     // test -------------------------
 
     char game_state[10][11] = {
-        {'d', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r'},
-        {'d', 't', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o'},
-        {'d', 'e', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u'},
-        {'s', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
-        {'s', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
-        {'s', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
-        {'s', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
-        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
-    };
+        { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
+        { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
+        { 's', '~', 'u', '~', 'u', '~', '~', '~', 'u', '~', '~' }, 
+        {'d', 'r', 1, 2, 2, 'd', 2, 3, '*', '*', '*'},
+        {'d', 'r', 1, 2, 2, 'g', 2, 3, '*', '*', '*'},
+        {'d', 'e', 1, 'd', 2, 3, 2, 8, 3, '*', '*'},
+        {'d', 'e', 1, 'g', 2, 3, 2, 8, 3, '*', '*'}, 
+        {'d', 't', 'd', 1, 3, 3, '*', '*', '*', '*', '*'},
+        {'d', 't', 'g', 1, 3, 3, '*', '*', '*', '*', '*'},
+        {'d', 't', 'd', 1, 15, 3, '*', '*', '*', '*', '*'},
+        };
 
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
 
@@ -157,7 +157,7 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
         }
         else if (game_state[i][1] == 't') {  // une voie ferrée
             for (int j = 0; j < MATRIX_WIDTH; j++) {
-                ground_matrix[i][j] = ROAD; // a changer par voie ferrée
+                ground_matrix[i][j] = TRACK;
             }
         }
         else {  // parcourir pour lignes non dynamiques
@@ -169,6 +169,11 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
                 else if (game_state[i][1] == 'u' || game_state[i][1] == '~') {
                     for (int j = 0; j < MATRIX_WIDTH; j++) {
                         ground_matrix[i][j] = WATER;
+                    }
+                }
+                else {  // si on ne trouve pas de correspondance, on met la texture par défaut
+                    for (int j = 0; j < MATRIX_WIDTH; j++) {
+                        ground_matrix[i][j] = DEFAULT;
                     }
                 }
         }
