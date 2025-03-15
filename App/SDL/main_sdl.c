@@ -144,6 +144,8 @@ void sprite_update(struct Game *game) {
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
     static int ground_matrix[MATRIX_HEIGHT][MATRIX_WIDTH];
     
+    int grass_modulo = 0;  // pour alterner les textures de l'herbe
+
     for (int i = 0; i < MATRIX_HEIGHT; i++) {  // pour chaque ligne du game_state on va la convertir en texture de sol
         if (game_state[i][1] == 'r'){  // si la ligne est une route
             for (int j = 0; j < MATRIX_WIDTH; j++) {
@@ -161,12 +163,18 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
             }
         }
         else {  // parcourir pour lignes non dynamiques
-                if (game_state[i][1] == 'o' || game_state[i][1] == '|' || game_state[i][1] == '#') {
+                if (game_state[i][1] == 'o' || game_state[i][1] == '|' || game_state[i][1] == '#') {  // pour l'herbe
                     for (int j = 0; j < MATRIX_WIDTH; j++) {
-                        ground_matrix[i][j] = GRASS;
+                        if (grass_modulo == 0) {
+                            ground_matrix[i][j] = GRASS;
+                            
+                        }
+                        else {
+                            ground_matrix[i][j] = GRASS_bis;
+                        }
                     }
                 }
-                else if (game_state[i][1] == 'u' || game_state[i][1] == '~') {
+                else if (game_state[i][1] == 'u' || game_state[i][1] == '~') {  // pour les rivières statiques
                     for (int j = 0; j < MATRIX_WIDTH; j++) {
                         ground_matrix[i][j] = WATER;
                     }
@@ -176,6 +184,7 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
                         ground_matrix[i][j] = DEFAULT;
                     }
                 }
+                grass_modulo = (grass_modulo + 1) % 2;  // on alterne les textures de l'herbe
         }
     }
     return (int*)ground_matrix;

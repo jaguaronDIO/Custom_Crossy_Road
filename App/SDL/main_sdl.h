@@ -15,16 +15,19 @@ int SCREEN_HEIGHT = 800;
 #define TILE_HEIGHT 64
 #define TILE_WIDTH 64
 // matrice du jeu (cases)
-#define MATRIX_WIDTH 10
+#define MATRIX_WIDTH 20
 #define MATRIX_HEIGHT 10
 
 // Valeurs pour les types de données
 #define GS_WIDTH 11  // = Game State Width
 #define GRASS 0
-#define ROAD 1
-#define WATER 2
-#define TRACK 3
+#define GRASS_bis 1
+#define ROAD 2
+#define WATER 3
+#define TRACK 4
 #define DEFAULT 0
+
+// ---------------------------------------------------
 
 // rotation du sol
 #define ROTATION 0.0
@@ -47,7 +50,6 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     const Uint8* keystate;
 };
-// ---------------------------------------------------
 
 
 // Déclaration des fonctions
