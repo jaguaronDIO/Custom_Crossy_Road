@@ -22,15 +22,16 @@ int SCREEN_HEIGHT = 800;
 #define GS_WIDTH 11  // = Game State Width
 #define GRASS 0
 #define GRASS_bis 1
-#define ROAD 2
-#define WATER 3
-#define TRACK 4
+#define ROAD_1 2
+#define ROAD_2 3
+#define WATER 4
+#define TRACK 5
 #define DEFAULT 0
 
 // ---------------------------------------------------
 
 // rotation du sol
-#define ROTATION 0.0
+#define ROTATION 0.0  // selon des expérimentations, il faut mettre 12.0
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
     SDL_Window *window;

@@ -145,11 +145,20 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
     static int ground_matrix[MATRIX_HEIGHT][MATRIX_WIDTH];
     
     int grass_modulo = 0;  // pour alterner les textures de l'herbe
+    int road_modulo = 0;  // pour alterner les textures de la route
 
     for (int i = 0; i < MATRIX_HEIGHT; i++) {  // pour chaque ligne du game_state on va la convertir en texture de sol
         if (game_state[i][1] == 'r'){  // si la ligne est une route
             for (int j = 0; j < MATRIX_WIDTH; j++) {
-                ground_matrix[i][j] = ROAD;
+                if (road_modulo == 0) {
+                    ground_matrix[i][j] = ROAD_1;
+                }
+                else {
+                    ground_matrix[i][j] = ROAD_2;
+                    road_modulo = 0;
+                }
+                road_modulo ++;
+                
             }
         }
         else if (game_state[i][1] == 'e') {  // une rivière
@@ -186,6 +195,7 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
                 }
                 grass_modulo = (grass_modulo + 1) % 2;  // on alterne les textures de l'herbe
         }
+        road_modulo = 0; // on réinitialise le modulo pour les routes sinon bug graphique à la prochaine ligne de route
     }
     return (int*)ground_matrix;
 }
