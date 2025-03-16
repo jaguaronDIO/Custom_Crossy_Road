@@ -32,14 +32,32 @@ void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p
 
 }
 
+int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xlength][xlength]){
 
+    // vérifie si le mouvement est dans le terrain
+    if (new_x < 0 || new_x >= xlength || new_y < 0 || new_y >= ylength) {
+        return 0;
+    }
 
-typedef struct _game_board{
-    int x;
-    int y;
-    char **game_state[10][10];
-}game_board;
+    //Si c'est un arbre (|), un rocher (o), une voiture (v), un train (t) ou de l'eau (~) on ne peut pas se déplacer
+    if (p_matrix[new_x][new_y] == '|') {
+        return 0;
+    }
+    if (p_matrix[new_x][new_y] == 'v') {
+        return 0;
+    }
+    if (p_matrix[new_x][new_y] == 'o') {
+        return 0;
+    }
+        if (p_matrix[new_x][new_y] == 't') {
+        return 0;
+    }
+        if (p_matrix[new_x][new_y] == '~') {
+        return 0;
+    }
 
+    return 1;
+}
 
 
 
@@ -58,7 +76,7 @@ int main(void){
     noecho();                                               // cache ce qui se passe dans le terminal
     curs_set(0);                                            // chache la souris
     keypad(stdscr, TRUE);                                   // autorise les touches spéciales
-    nodelay(stdscr, TRUE); // Non-blocking getch
+    nodelay(stdscr, TRUE);                                  // Non-blocking getch
 
 
 
@@ -76,25 +94,45 @@ int main(void){
 
         ch = getch();
         switch (ch) {                                     // récupère le caractère préssé
-            case 'q': if (y > 0) y--; 
+
+            // GAUCHE
+            case 'q': if (y > 0) 
+                if (valid_move(x, y-1, 10, 10, p_matrix)) {
+                    y--;
+                }
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
             print_matrixw(10,10,p_matrix);
             break;
-            case 'd': if (y < SIZE - 1) y++; 
+
+            // DROITE
+            case 'd': if (y < SIZE - 1) 
+                if (valid_move(x, y+1, 10, 10, p_matrix)) {
+                    y++;
+                }
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
             print_matrixw(10,10,p_matrix);
             break;
-            case 'z': if (x > 0) x--;
+
+            // HAUT
+            case 'z': if (x > 0) 
+                if (valid_move(x-1, y, 10, 10, p_matrix)) {
+                    x--;
+                }
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
             print_matrixw(10,10,p_matrix);
             break;
-            case 's': if (x < SIZE - 1) x++;
+
+            // BAS
+            case 's': if (x < SIZE - 1) 
+                if (valid_move(x+1, y, 10, 10, p_matrix)) {
+                    x++;
+                }
             clear();
             print_game_state(10, 11, game_state, p_matrix);
             p_matrix[x][y]='X';
