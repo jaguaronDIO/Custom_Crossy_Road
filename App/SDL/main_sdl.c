@@ -50,7 +50,6 @@ int main(void) {
     int y_offset = 0;
     int x_offset = 0;
 
-
     // test -------------------------
 
     char game_state[10][11] = {
@@ -109,9 +108,10 @@ int main(void) {
 
         // Incrémente le décalage vertical
         y_offset += 1;
-        if (y_offset % 5 == 0) {
+        if (ROTATION != 0.0 && y_offset % MAGIC_OFFSET == 0) {
             x_offset -= 1;  // décalage horizontal
         }
+       
         if (y_offset >= TILE_HEIGHT) {  // on passe les lignes et on remonte le ground tile
             y_offset = 0;
             x_offset = 0;

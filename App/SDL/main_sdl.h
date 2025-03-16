@@ -33,6 +33,7 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 // pour la suppression des contours du jeu (rectange encerclant le sol)
 #define RECTANGLE_WIDTH 780  // conseillé : 780. Mettre SCREEN_WIDTH pour désactiver
 #define RECTANGLE_HEIGHT 450  // conseillé : 450. Mettre SCREEN_HEIGHT pour désactiver
+#define MAGIC_OFFSET 5  // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5
 
 // Valeurs pour les types de données
 #define GS_WIDTH 11  // = Game State Width
