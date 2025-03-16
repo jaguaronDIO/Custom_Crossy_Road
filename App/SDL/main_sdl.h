@@ -31,8 +31,8 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 #define MATRIX_HEIGHT 10
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
-#define RECTANGLE_WIDTH 780
-#define RECTANGLE_HEIGHT 500
+#define RECTANGLE_WIDTH 780  // conseillé : 780. Mettre SCREEN_WIDTH pour désactiver
+#define RECTANGLE_HEIGHT 450  // conseillé : 450. Mettre SCREEN_HEIGHT pour désactiver
 
 // Valeurs pour les types de données
 #define GS_WIDTH 11  // = Game State Width
@@ -47,7 +47,7 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 // ---------------------------------------------------
 
 // rotation du sol
-#define ROTATION 0.0  // selon des expérimentations, il faut mettre 12.0
+#define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
     SDL_Window *window;

@@ -21,7 +21,7 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
     }
 }
 
-void render_tiles(struct Game *game, int *tiles) {
+void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset) {
 
     // Création d'une texture intermédiaire pour les tuiles du sol
     SDL_Texture *tile_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_WIDTH, MATRIX_HEIGHT * TILE_HEIGHT);
@@ -53,10 +53,10 @@ void render_tiles(struct Game *game, int *tiles) {
 
     // on va appliquer le sol final sur le rendu principal
     SDL_SetRenderTarget(game->renderer, NULL);
-
+    
     SDL_Rect dest_rect_final = {  // centrage
-        (SCREEN_WIDTH - MATRIX_WIDTH * TILE_WIDTH) / 2,
-        (SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_HEIGHT) / 2,
+        ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_WIDTH) / 2) + x_offset,
+        ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_HEIGHT) / 2) + y_offset - (TILE_HEIGHT / 2),
         MATRIX_WIDTH * TILE_WIDTH,
         MATRIX_HEIGHT * TILE_HEIGHT
     };

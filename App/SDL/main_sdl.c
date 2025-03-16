@@ -6,6 +6,19 @@
 int SCREEN_WIDTH = 0;  // est changé automatiquement lors de l'initialisation
 int SCREEN_HEIGHT = 0;
 
+// Fonction pour changer le game_state  (test)
+void changer_game_state_test(char game_state[10][11]) {
+    char temp[11];
+    // Copier la dernière ligne dans une variable temporaire
+    memcpy(temp, game_state[9], sizeof(temp));
+    // Déplacer toutes les lignes vers le bas
+    for (int i = 9; i > 0; i--) {
+        memcpy(game_state[i], game_state[i - 1], sizeof(game_state[i]));
+    }
+    // Mettre la dernière ligne en haut
+    memcpy(game_state[0], temp, sizeof(game_state[0]));
+}
+
 int main(void) {
     struct Game game = {  // Initialisation de la structure
         .window = NULL,
@@ -34,6 +47,9 @@ int main(void) {
         game_cleanup(&game, EXIT_FAILURE);
     }
 
+    int y_offset = 0;
+    int x_offset = 0;
+
 
     // test -------------------------
 
@@ -49,9 +65,8 @@ int main(void) {
         {'d', 't', 'g', 1, 3, 3, '*', '*', '*', '*', '*'},
         {'d', 't', 'd', 1, 15, 3, '*', '*', '*', '*', '*'},
         };
-
+    
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
-
     // ------------------------------
 
 
@@ -82,7 +97,7 @@ int main(void) {
         sprite_update(&game);
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
         
-        render_tiles(&game, tiles);  // Affiche les tuiles
+        render_tiles(&game, tiles, y_offset, x_offset);  // Affiche les tuiles
         ground_edge_rect(&game);  // Affiche le rectangle autour du sol
         
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
@@ -91,6 +106,19 @@ int main(void) {
         SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
 
         SDL_Delay(16);
+
+        // Incrémente le décalage vertical
+        y_offset += 1;
+        if (y_offset % 5 == 0) {
+            x_offset -= 1;  // décalage horizontal
+        }
+        if (y_offset >= TILE_HEIGHT) {  // on passe les lignes et on remonte le ground tile
+            y_offset = 0;
+            x_offset = 0;
+            // Recrée le sol avec une nouvelle matrice
+            changer_game_state_test(game_state);  // A ENLEVER/ADAPTER C EST UN TEST /!| 
+            tiles = conversion(game_state);
+        }
     }
     
 
