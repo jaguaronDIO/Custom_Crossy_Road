@@ -1,8 +1,20 @@
-#define WINDOW_TITLE "Crossy Road"
+#ifndef MAIN_SDL_H
+#define MAIN_SDL_H
 
-// Valeurs par défaut pour SCREEN_WIDTH et SCREEN_HEIGHT
-int SCREEN_WIDTH = 1000;
-int SCREEN_HEIGHT = 800;
+// Inclusion des librairies
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
+#include <SDL2/SDL_mixer.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <time.h>
+#include <stdlib.h>
+
+// Valeurs par défaut pour la fenêtre (SCREEN_WIDTH et SCREEN_HEIGHT)
+#define WINDOW_TITLE "Crossy Road"
+extern int SCREEN_WIDTH;  // il faut mettre extern car elle sera utilisée dans plusieurs fichiers
+extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initialize_screen_resolution
 
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "images/tileset.png"
@@ -59,10 +71,6 @@ bool load_media(struct Game *game);
 bool sdl_initialize(struct Game *game);
 void initialize_screen_resolution(void);
 
-// à chaque boucle de jeu
-void render_tiles(struct Game *game, int *tiles);
-void sprite_update(struct Game *game);
-int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]);
-
 // fin du jeu
 void game_cleanup(struct Game *game, int exit_status);
+#endif
