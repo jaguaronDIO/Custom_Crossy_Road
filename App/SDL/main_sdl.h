@@ -26,9 +26,13 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 // Valeurs pour la structure du jeu
 #define TILE_HEIGHT 64
 #define TILE_WIDTH 64
-// matrice du jeu (cases)
+// matrice du jeu souhaitée (cases)
 #define MATRIX_WIDTH 20
 #define MATRIX_HEIGHT 10
+
+// pour la suppression des contours du jeu (rectange encerclant le sol)
+#define RECTANGLE_WIDTH 780
+#define RECTANGLE_HEIGHT 500
 
 // Valeurs pour les types de données
 #define GS_WIDTH 11  // = Game State Width

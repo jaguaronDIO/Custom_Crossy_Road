@@ -2,6 +2,7 @@
 #define DRAW_AUX_H
 #include "main_sdl.h"
 
-void DrawRectThick(SDL_Renderer *renderer, SDL_Rect rect, int thickness);
+void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w);
 void render_tiles(struct Game *game, int *tiles);
+void ground_edge_rect(struct Game *game);
 #endif

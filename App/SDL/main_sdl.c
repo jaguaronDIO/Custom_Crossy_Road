@@ -83,6 +83,7 @@ int main(void) {
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
         
         render_tiles(&game, tiles);  // Affiche les tuiles
+        ground_edge_rect(&game);  // Affiche le rectangle autour du sol
         
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
         SDL_RenderCopy(game.renderer, game.sprite_image, NULL, &game.sprite_rect);

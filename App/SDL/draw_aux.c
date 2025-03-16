@@ -2,13 +2,22 @@
 #include "main_sdl.h"
 
 // Permet de tracer un rectangle creux avec une certaine épaisseur
-void DrawRectThick(SDL_Renderer *renderer, SDL_Rect rect, int thickness) {
-    for (int i = 0; i < thickness; i++) {
+void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
+    int i = 0;
+    while (SCREEN_HEIGHT - i > h) {
         SDL_RenderDrawRect(renderer, &rect);
         rect.x++;
         rect.y++;
         rect.w -= 2;
         rect.h -= 2;
+        i = i + 2;
+    }
+
+    while (SCREEN_WIDTH - i > w) {
+        SDL_RenderDrawRect(renderer, &rect);
+        rect.x++;
+        rect.w -= 2;
+        i = i + 2;
     }
 }
 
@@ -56,23 +65,11 @@ void render_tiles(struct Game *game, int *tiles) {
     SDL_RenderCopyEx(game->renderer, tile_texture, NULL, &dest_rect_final, ROTATION, NULL, SDL_FLIP_NONE);
     // libérer la texture temporaire
     SDL_DestroyTexture(tile_texture);
+}
 
-    // Définir la couleur pour le rectangle qui contourne le jeu (gris)
-    SDL_SetRenderDrawColor(game->renderer, 169, 169, 169, 255);
-
-    // Tracer le rectangle creux
-    SDL_Rect outer_rect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
-    SDL_RenderDrawRect(game->renderer, &outer_rect);
-
-    // Définir la couleur pour le centre (transparent)
-    SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 0);
-
-    // Tracer le rectangle intérieur (creux)
-    SDL_Rect inner_rect = {
-        (SCREEN_WIDTH - MATRIX_WIDTH * TILE_WIDTH) / 2,
-        (SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_HEIGHT) / 2,
-        MATRIX_WIDTH * TILE_WIDTH,
-        MATRIX_HEIGHT * TILE_HEIGHT
-    };
-    SDL_RenderDrawRect(game->renderer, &inner_rect);
+void ground_edge_rect(struct Game *game) {
+    // Tracer un rectangle autour de la fenêtre
+    SDL_SetRenderDrawColor(game->renderer, 20, 60, 150, 255);
+    SDL_Rect outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
+    DrawRectEmpty(game->renderer, outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
 }
