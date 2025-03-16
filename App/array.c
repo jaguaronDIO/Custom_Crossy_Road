@@ -15,6 +15,26 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength]){
     for (int i = 0; i < xlength; i++) {
         print_arrayw(ylength, matrix[i]);
     }
+
+    mvprintw(0, 100, "Commandes du jeu :");
+    mvprintw(1, 100, "z : aller en haut");
+    mvprintw(2, 100, "s : aller en bas");
+    mvprintw(3, 100, "q : aller à gauche");
+    mvprintw(4, 100, "d : aller à droite");
+    mvprintw(5, 100, "x : quitter");
+
+    mvprintw(0, 50, "Correspondance type de sol:");
+    mvprintw(1, 50, "| : arbre");
+    mvprintw(2, 50, "o : rocher");
+    mvprintw(3, 50, "- : route");
+    mvprintw(4, 50, "v : voiture");
+    mvprintw(5, 50, "= : voie ferrée");
+    mvprintw(6, 50, "t : train");
+    mvprintw(7, 50, "~ : eau");
+    mvprintw(8, 50, "b : bûche");
+    mvprintw(9, 50, "n : nénuphar (je crois)");
+    mvprintw(10, 50, "X : joueur");
+
 }
 
 
