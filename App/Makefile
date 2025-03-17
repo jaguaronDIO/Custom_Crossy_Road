@@ -1,6 +1,6 @@
-CFLAGS = -std=c99 -Wall -Wextra -pedantic -g3 -fsanitize=address
+CFLAGS = -std=c99 -Wall -Wextra -pedantic -g3 -fsanitize=address -D_XOPEN_SOURCE_EXTENDED
 LDFLAGS = -fsanitize=address
-LIBS = -lncurses
+LIBS = -lncursesw
 CC = clang
 
 main: main.o create_print.o update.o generate.o array.o

@@ -17,6 +17,48 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength]){
     }
 }
 
+void print_game(int xlength, int ylength, char print_matrix[xlength][ylength]){
+    // affiche le jeu
+    for (int i = 0; i < xlength; i++) {
+        for (int j = 0; j < ylength; j++) {
+            if (print_matrix[i][j] == 'X') {
+                printw("%ls", L"🤺");
+            } else if (print_matrix[i][j] == 'o') {
+                printw("%ls", L"🪨");
+            }else if (print_matrix[i][j] == '|') {
+                printw("%ls", L"🌲");
+            }
+            else if (print_matrix[i][j] == '#') {
+                printw("%ls", L"🌿");
+            }
+            else if (print_matrix[i][j] == '~') {
+                printw("%ls", L"🌊");
+            }
+            else if (print_matrix[i][j] == 'u') {
+                printw("%ls", L"🪷");
+            }
+            else if (print_matrix[i][j] == 'v') {
+                printw("%ls", L"🚗");
+            }
+            else if (print_matrix[i][j] == 't') {
+                printw("%ls", L"🚃");
+            }
+            else if (print_matrix[i][j] == 'b') {
+                printw("%ls", L"🪵");
+            }
+            else if (print_matrix[i][j] == '-') {
+                printw("%ls", L"🛣️");
+            }
+            else if (print_matrix[i][j] == '=') {
+                printw("%ls", L"🛤️");
+            }
+            else {
+                printw("  ");
+            }
+        }
+        printw("\n");
+    }
+}
 
 void print_array(int length, char array[length]){
     // affiche un tableau de caractères

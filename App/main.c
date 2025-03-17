@@ -1,8 +1,10 @@
+#define _POSIX_C_SOURCE 200112L
 #include <ncurses.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
+#include <locale.h>
 
 #include "array.h"
 #include "create_print.h"
@@ -25,7 +27,7 @@ void rewrite(int xlength, int ylength, char game_state[xlength][ylength],
   update_game_state(xlength, ylength, game_state);
   create_print_game_state(xlength, ylength, game_state, p_matrix);
   p_matrix[x][y] = 'X';
-  print_matrixw(xlength, xlength, p_matrix);
+  print_game(xlength, xlength, p_matrix);
 }
 
 typedef struct _game_board {
@@ -35,6 +37,8 @@ typedef struct _game_board {
 } game_board;
 
 int main(void) {
+  setlocale(LC_ALL, "en_US.UTF-8");
+  setlocale(LC_CTYPE, "en_US.UTF-8");
   srand(time(NULL));
   char game_state[10][11];
   char p_matrix[10][10];
@@ -44,16 +48,21 @@ int main(void) {
   int ch;
 
   initscr();             // met en plein écran
+  start_color();         // active les couleurs
+  raw();                 // récupère les caractères spéciaux
   noecho();              // cache ce qui se passe dans le terminal
   curs_set(0);           // chache la souris
   keypad(stdscr, TRUE);  // autorise les touches spéciales
   nodelay(stdscr, TRUE); // getch ne bloque pas le programme
+  use_default_colors();  // utilise les couleurs par défaut
+
+  setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
   generate_start_board(10, 11, game_state);
   create_print_game_state(10, 11, game_state, p_matrix);
 
   p_matrix[x][y] = 'X';
-  print_matrixw(10, 10, p_matrix);
+  print_game(10, 10, p_matrix);
 
   int i = 0;
   int time;
@@ -68,7 +77,7 @@ int main(void) {
       clear();
       create_print_game_state(10, 11, game_state, p_matrix);
       p_matrix[x][y] = 'X';
-      print_matrixw(10, 10, p_matrix);
+      print_game(10, 10, p_matrix);
       break;
     case 'd':
       if (y < SIZE - 1)
@@ -76,7 +85,7 @@ int main(void) {
       clear();
       create_print_game_state(10, 11, game_state, p_matrix);
       p_matrix[x][y] = 'X';
-      print_matrixw(10, 10, p_matrix);
+      print_game(10, 10, p_matrix);
       break;
     case 'z':
       if (x > 0)
@@ -84,7 +93,7 @@ int main(void) {
       clear();
       create_print_game_state(10, 11, game_state, p_matrix);
       p_matrix[x][y] = 'X';
-      print_matrixw(10, 10, p_matrix);
+      print_game(10, 10, p_matrix);
       break;
     case 's':
       if (x < SIZE - 1)
@@ -92,7 +101,7 @@ int main(void) {
       clear();
       create_print_game_state(10, 11, game_state, p_matrix);
       p_matrix[x][y] = 'X';
-      print_matrixw(10, 10, p_matrix);
+      print_game(10, 10, p_matrix);
       break;
     case 'x':
       endwin();
