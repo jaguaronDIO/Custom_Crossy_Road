@@ -11,6 +11,7 @@ void test_update_road() {
     char valid_road[11] = {'d', 'r', 1, 2, 2, 'd', 2, i%10};
     assert(is_equal(road_right, valid_road, 8));
   }
+  // à gauche
   char road_left[11] = {'d', 'r', 1, 2, 2, 'g', 2, 0};
   for (int i = 9; i >= 0; i--) {
     update_road(road_left);
