@@ -57,6 +57,7 @@ int main(void) {
   use_default_colors();  // utilise les couleurs par défaut
 
   setenv("NCURSES_NO_UTF8_ACS", "1", 1);
+  refresh();
 
   generate_start_board(10, 11, game_state);
   create_print_game_state(10, 11, game_state, p_matrix);
