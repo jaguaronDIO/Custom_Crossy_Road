@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+// fonctions pour mettre à jour le game_state
+
 void update_road(char* road){
     // met à jour la route du game_state
 

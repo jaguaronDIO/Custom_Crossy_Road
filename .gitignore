@@ -1,4 +1,9 @@
 *.o
+
 main
-main_sdl
+test_array
+test_generate
+test_update
+test_create_print
+
 .vscode

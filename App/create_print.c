@@ -1,5 +1,7 @@
 #include <unistd.h>
 
+// fonctions pour passer du game_state à la matrice à afficher
+
 
 void create_print_static(char* stati, char* print_line){
     // créé à partir d'une ligne statique du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
