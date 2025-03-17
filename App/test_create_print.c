@@ -58,21 +58,21 @@ void test_create_print_river() {
 }
 
 void test_place_train() {
-    // Test train at beginning
+    // train au début de la ligne à gauche
     char train[11] = {'d', 't', 'd', 1, 3, 3};
     char print_line[10] = {'=', '=', '=', '=', '=', '=', '=', '=', '=', '='};
     place_train(train, print_line);
     char expected[10] = {'t', 't', 't', 't', '=', '=', '=', '=', '=', '='};
     assert(is_equal(print_line, expected, 10));
 
-    // Test train at beginning from left
+    // train au début de la ligne à droite
     char train_left[11] = {'d', 't', 'g', 1, 3, 3};
     char print_line_left[10] = {'=', '=', '=', '=', '=', '=', '=', '=', '=', '='};
     place_train(train_left, print_line_left);
     char expected_left[10] = {'=', '=', '=', '=', '=', '=', 't', 't', 't', 't'};
     assert(is_equal(print_line_left, expected_left, 10));
 
-    // Test full train line
+    // train prenant toute la ligne
     char train_full[11] = {'d', 't', 'd', 1, 15, 3};
     char print_line_full[10] = {'=', '=', '=', '=', '=', '=', '=', '=', '=', '='};
     place_train(train_full, print_line_full);
