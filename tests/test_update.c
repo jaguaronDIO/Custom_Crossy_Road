@@ -1,7 +1,7 @@
-#include "update.h"
+#include "../src/update.h"
 #include <assert.h>
 #include <stdio.h>
-#include "array.h"
+#include "../src/array.h"
 
 void test_update_road() {
   // à droite
@@ -82,7 +82,7 @@ void test_update_train() {
 
 }
 
-int main() {
+void test_update() {
   printf("\nLancement de test_update...\n");
 
   printf("Test de update_road : ");
@@ -98,5 +98,4 @@ int main() {
   printf("OK\n");
 
   printf("...Fin de test_update\n\n");
-  return 0;
 }

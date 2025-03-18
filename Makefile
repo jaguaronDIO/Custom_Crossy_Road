@@ -1,5 +1,6 @@
 TARGET = main
 SRCS = $(wildcard src/*.c)
+SRCS_test = $(wildcard tests/*.c)
 OBJS = $(patsubst %.c, obj/%.o, $(SRCS))
 OBJS_test = $(patsubst %.c, obj/%.o, $(SRCS_test))
 BINARY = bin/$(TARGET)
