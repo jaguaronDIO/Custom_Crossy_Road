@@ -6,7 +6,7 @@
 int SCREEN_WIDTH = 0;  // est changé automatiquement lors de l'initialisation
 int SCREEN_HEIGHT = 0;
 
-// Fonction pour changer le game_state  (test)
+// Fonction pour changer le game_state  (test) ---------------------A SUPPRIMER---------------------------
 void changer_game_state_test(char game_state[10][11]) {
     char temp[11];
     // Copier la dernière ligne dans une variable temporaire
@@ -18,6 +18,7 @@ void changer_game_state_test(char game_state[10][11]) {
     // Mettre la dernière ligne en haut
     memcpy(game_state[0], temp, sizeof(game_state[0]));
 }
+// -----------------------------------------------------------------------------------------------------------------
 
 int main(void) {
     struct Game game = {  // Initialisation de la structure
@@ -50,7 +51,7 @@ int main(void) {
     int y_offset = 0;
     int x_offset = 0;
 
-    // test -------------------------
+    // test ------------------------------------------------------------------------------------
 
     char game_state[10][11] = {
         { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
@@ -66,7 +67,7 @@ int main(void) {
         };
     
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
-    // ------------------------------
+    // -------------------------------------------------------------------------------------------
 
 
     while (true) {

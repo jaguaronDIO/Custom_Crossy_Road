@@ -17,22 +17,23 @@ extern int SCREEN_WIDTH;  // il faut mettre extern car elle sera utilisée dans 
 extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initialize_screen_resolution
 
 // Valeurs par défaut pour les images, sons et polices
-#define TILESET_PATH "images/tileset.png"
+#define TILESET_PATH "images/tileset_64.png"  // mettre le bon tileset en fonction de la taille #####################################""
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
 #define TEXT_SIZE 78
 #define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
 
 // ---------------------------------------------------
 // Valeurs pour la structure du jeu
-#define TILE_HEIGHT 64
-#define TILE_WIDTH 64
+#define TILE_HEIGHT 64 // #####################################
+#define TILE_WIDTH 64 // #####################################
 // matrice du jeu souhaitée (cases)
 #define MATRIX_WIDTH 20
 #define MATRIX_HEIGHT 10
 
+
 // pour la suppression des contours du jeu (rectange encerclant le sol)
-#define RECTANGLE_WIDTH 780  // conseillé : 780. Mettre SCREEN_WIDTH pour désactiver
-#define RECTANGLE_HEIGHT 450  // conseillé : 450. Mettre SCREEN_HEIGHT pour désactiver
+#define RECTANGLE_WIDTH 780  // conseillé : 780 pour taille de tuile 64 et 1400 pour 128. Mettre SCREEN_WIDTH pour désactiver #####################################
+#define RECTANGLE_HEIGHT 450  // conseillé : 450 et 900 pour 128. Mettre SCREEN_HEIGHT pour désactiver #####################################
 #define MAGIC_OFFSET 5  // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5
 
 // Valeurs pour les types de données
