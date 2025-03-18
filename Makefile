@@ -3,6 +3,7 @@ SRCS = $(wildcard src/*.c)
 SRCS_test = $(wildcard tests/*.c)
 OBJS = $(patsubst %.c, obj/%.o, $(SRCS))
 OBJS_test = $(patsubst %.c, obj/%.o, $(SRCS_test))
+OBJS_test += $(OBJS)
 BINARY = bin/$(TARGET)
 
 # Compilation
@@ -23,6 +24,14 @@ LDFLAGS = -lm -lncursesw
 # Source directories
 VPATH = src:.
 
+# Define OBJ_test without main.o
+OBJ_test = $(filter-out main.o, $(OBJ))
+
+# Modify OBJS_test to exclude main.c
+SRCS_without_main = $(filter-out src/main.c, $(SRCS))
+OBJS_without_main = $(patsubst %.c, obj/%.o, $(SRCS_without_main))
+OBJS_test = $(OBJS_without_main) $(patsubst %.c, obj/%.o, $(SRCS_test))
+
 all: $(BINARY)
 
 $(BINARY): $(OBJS)
@@ -35,6 +44,8 @@ obj/%.o: %.c
 
 clean:
 	rm -f $(OBJS) $(BINARY)
+	rm -f $(OBJS_test) $(BINARY)
+	rm -f bin/test
 
 .PHONY: all clean
 
@@ -45,7 +56,8 @@ valgrind: $(BINARY)
 	valgrind --verbose --leak-check=full --show-leak-kinds=all --track-origins=yes ./$(BINARY)
 
 test: $(OBJS_test)
-	$(CC) $^ $(LDFLAGS) -o $@
+	@mkdir -p bin
+	$(CC) $^ $(LDFLAGS) -o bin/test
 
 run_test: test
-	./test
+	./bin/test

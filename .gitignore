@@ -1,9 +1,4 @@
-*.o
-
-main
-test_array
-test_generate
-test_update
-test_create_print
-
+bin/*
+obj/src/*
+obj/tests/*
 .vscode
