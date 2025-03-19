@@ -1,7 +1,7 @@
 void print_array(int length, char array[length]);
 void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]);
 void print_arrayw(int length, char array[length]);
-void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength]);
+void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength],int current_score, int best_score);
 void print_array_digits(int length, char array[length]);
 void copy_array(int length, char array1[length], char array2[length]);
 int is_equal(char array1[], char array2[], int length);
