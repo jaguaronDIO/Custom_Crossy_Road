@@ -1,4 +1,3 @@
-bin/*
-obj/src/*
-obj/tests/*
+App/bin/*
 .vscode
+*.o
