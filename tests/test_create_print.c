@@ -1,5 +1,5 @@
-#include "create_print.h"
-#include "array.h"
+#include "../src/create_print.h"
+#include "../src/array.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -88,7 +88,7 @@ void test_create_print_train() {
     assert(is_equal(print_line, expected, 10));
 }
 
-int main() {
+void test_create_print() {
     printf("\nLancement de test_create_print...\n");
 
     printf("Test de create_print_static : ");
@@ -121,5 +121,4 @@ int main() {
 
 
     printf("...Fin de test_create_print\n\n");
-    return 0;
 }

@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "array.h"
+#include "../src/array.h"
 
 void test_print_array() {
     printf("- Test de print_array:\n");
@@ -54,7 +54,7 @@ void test_is_equal() {
     printf("Résultat obtenu : %d %d\n", is_equal(array1, array2, 3), is_equal(array1, array3, 3));
 }
 
-int main() {
+void test_array() {
     printf("\nLancement de test_array...\n");
     
     test_print_array();
@@ -64,5 +64,4 @@ int main() {
     test_is_equal();
     
     printf("...Fin de test_array\n\n");
-    return 0;
 }

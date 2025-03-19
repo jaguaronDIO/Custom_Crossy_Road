@@ -1,7 +1,7 @@
-#include "generate.h"
+#include "../src/generate.h"
 #include <stdio.h>
 #include <assert.h>
-#include "array.h"
+#include "../src/array.h"
 
 void test_generate_forest() {
   char line[11];
@@ -120,7 +120,7 @@ void test_generate_start_board() {
   
 }
 
-int main() {
+void test_generate() {
   printf("\nLancement de test_generate...\n");
 
   printf("- Test de generate_forest : ");
@@ -151,5 +151,4 @@ int main() {
   printf("OK\n");
 
   printf("...Fin de test_generate\n\n");
-  return 0;
 }
