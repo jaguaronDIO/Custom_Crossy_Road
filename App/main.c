@@ -83,9 +83,9 @@ int main(void){
     generate_start_board(10, 11, game_state);
     print_game_state(10, 11, game_state, p_matrix);
 
-
     int score = 0; // Variable pour le score
     int high_score = 0; // Variable pour le meilleur score
+
     p_matrix[x][y]='X';
     print_matrixw(10,10,p_matrix, score, high_score);
 
