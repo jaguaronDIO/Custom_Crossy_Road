@@ -1,28 +1,55 @@
-#define WINDOW_TITLE "Crossy Road"
+#ifndef MAIN_SDL_H
+#define MAIN_SDL_H
 
-// Valeurs par défaut pour SCREEN_WIDTH et SCREEN_HEIGHT
-int SCREEN_WIDTH = 1000;
-int SCREEN_HEIGHT = 800;
+// Inclusion des librairies
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
+#include <SDL2/SDL_mixer.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <time.h>
+#include <stdlib.h>
+
+// Valeurs par défaut pour la fenêtre (SCREEN_WIDTH et SCREEN_HEIGHT)
+#define WINDOW_TITLE "Crossy Road"
+extern int SCREEN_WIDTH;  // il faut mettre extern car elle sera utilisée dans plusieurs fichiers
+extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initialize_screen_resolution
 
 // Valeurs par défaut pour les images, sons et polices
-#define TILESET_PATH "images/tileset.png"
-#define TILE_HEIGHT 64
-#define TILE_WIDTH 64
-// matrice du jeu (cases)
-#define MATRIX_WIDTH 10
-#define MATRIX_HEIGHT 10
+#define TILESET_PATH "images/tileset_128.png"  // mettre le bon tileset en fonction de la taille #####################################""
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
 #define TEXT_SIZE 78
 #define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
 
-// valeurs pour les types de données
-#define GS_WIDTH 11
+// ---------------------------------------------------
+// Valeurs pour la structure du jeu
+#define TILE_HEIGHT 128 // #####################################
+#define TILE_WIDTH 128 // #####################################
+// matrice du jeu souhaitée (cases)
+#define MATRIX_WIDTH 20
+#define MATRIX_HEIGHT 10
+
+
+// pour la suppression des contours du jeu (rectange encerclant le sol)
+#define RECTANGLE_WIDTH 1400  // conseillé : 780 pour taille de tuile 64 et 1400 pour 128. Mettre SCREEN_WIDTH pour désactiver #####################################
+#define RECTANGLE_HEIGHT 900  // conseillé : 450 et 900 pour 128. Mettre SCREEN_HEIGHT pour désactiver #####################################
+#define MAGIC_OFFSET 5  // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
+
+// Valeurs pour les types de données
+#define GS_WIDTH 11  // = Game State Width
 #define GRASS 0
-#define ROAD 1
-#define WATER 2
+#define GRASS_bis 1
+#define ROAD_1 2
+#define ROAD_2 3
+#define WATER 4
+#define TRACK 5
+#define DEFAULT 0
+
+// ---------------------------------------------------
 
 // rotation du sol
-#define ROTATION 0.0
+#define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
     SDL_Window *window;
@@ -50,10 +77,6 @@ bool load_media(struct Game *game);
 bool sdl_initialize(struct Game *game);
 void initialize_screen_resolution(void);
 
-// à chaque boucle de jeu
-void render_tiles(struct Game *game, int *tiles);
-void sprite_update(struct Game *game);
-int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]);
-
 // fin du jeu
 void game_cleanup(struct Game *game, int exit_status);
+#endif

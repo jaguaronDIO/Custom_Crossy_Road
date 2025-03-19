@@ -1,13 +1,24 @@
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-#include <SDL2/SDL_ttf.h>
-#include <SDL2/SDL_mixer.h>
-#include <stdbool.h>
-#include <stdio.h>
-#include <time.h>
-#include <stdlib.h>
 #include "main_sdl.h"
+#include "draw_aux.h"
+#include "main_loop.h"
 
+// Définition des variables externes 
+int SCREEN_WIDTH = 0;  // est changé automatiquement lors de l'initialisation
+int SCREEN_HEIGHT = 0;
+
+// Fonction pour changer le game_state  (test) ---------------------A SUPPRIMER---------------------------
+void changer_game_state_test(char game_state[10][11]) {
+    char temp[11];
+    // Copier la dernière ligne dans une variable temporaire
+    memcpy(temp, game_state[9], sizeof(temp));
+    // Déplacer toutes les lignes vers le bas
+    for (int i = 9; i > 0; i--) {
+        memcpy(game_state[i], game_state[i - 1], sizeof(game_state[i]));
+    }
+    // Mettre la dernière ligne en haut
+    memcpy(game_state[0], temp, sizeof(game_state[0]));
+}
+// -----------------------------------------------------------------------------------------------------------------
 
 int main(void) {
     struct Game game = {  // Initialisation de la structure
@@ -37,25 +48,26 @@ int main(void) {
         game_cleanup(&game, EXIT_FAILURE);
     }
 
+    int y_offset = 0;
+    int x_offset = 0;
 
-    // test -------------------------
+    // test ------------------------------------------------------------------------------------
 
     char game_state[10][11] = {
-        {'d', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r'},
-        {'d', 't', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o', 'o'},
-        {'d', 'e', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u', 'u'},
-        {'s', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
-        {'s', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
-        {'s', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
-        {'s', '~', '~', '~', '~', '~', '~', '~', '~', '~', '~'},
-        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
-        {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
-    };
-
+        { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
+        { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
+        { 's', '~', 'u', '~', 'u', '~', '~', '~', 'u', '~', '~' }, 
+        {'d', 'r', 1, 2, 2, 'd', 2, 3, '*', '*', '*'},
+        {'d', 'r', 1, 2, 2, 'g', 2, 3, '*', '*', '*'},
+        {'d', 'e', 1, 'd', 2, 3, 2, 8, 3, '*', '*'},
+        {'d', 'e', 1, 'g', 2, 3, 2, 8, 3, '*', '*'}, 
+        {'d', 't', 'd', 1, 3, 3, '*', '*', '*', '*', '*'},
+        {'d', 't', 'g', 1, 3, 3, '*', '*', '*', '*', '*'},
+        {'d', 't', 'd', 1, 15, 3, '*', '*', '*', '*', '*'},
+        };
+    
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
-
-    // ------------------------------
+    // -------------------------------------------------------------------------------------------
 
 
     while (true) {
@@ -65,7 +77,6 @@ int main(void) {
             {
                 case SDL_QUIT:  // action de fermer la fenêtre
                     game_cleanup(&game, EXIT_SUCCESS);
-                    break;  // toujours mettre break dans un switch
                 
                 case SDL_KEYDOWN:
                     switch (event.key.keysym.scancode)
@@ -86,7 +97,8 @@ int main(void) {
         sprite_update(&game);
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
         
-        render_tiles(&game, tiles);  // Affiche les tuiles
+        render_tiles(&game, tiles, y_offset, x_offset);  // Affiche les tuiles
+        ground_edge_rect(&game);  // Affiche le rectangle autour du sol
         
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
         SDL_RenderCopy(game.renderer, game.sprite_image, NULL, &game.sprite_rect);
@@ -94,6 +106,20 @@ int main(void) {
         SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
 
         SDL_Delay(16);
+
+        // Incrémente le décalage vertical
+        y_offset += 1;
+        if (ROTATION != 0.0 && y_offset % MAGIC_OFFSET == 0) {
+            x_offset -= 1;  // décalage horizontal
+        }
+       
+        if (y_offset >= TILE_HEIGHT) {  // on passe les lignes et on remonte le ground tile
+            y_offset = 0;
+            x_offset = 0;
+            // Recrée le sol avec une nouvelle matrice
+            changer_game_state_test(game_state);  // A ENLEVER/ADAPTER C EST UN TEST /!| 
+            tiles = conversion(game_state);
+        }
     }
     
 
@@ -124,123 +150,23 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
 }
 
 
-void sprite_update(struct Game *game) {
-
-    // mode QWERTY ...
-    if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W]) && game->sprite_rect.y > 0) {
-        game->sprite_rect.y -= game->sprite_vel;
-    }
-    if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S]) && game->sprite_rect.y + game->sprite_rect.h < SCREEN_HEIGHT) {
-        game->sprite_rect.y += game->sprite_vel;
-    }
-    if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A]) && game->sprite_rect.x > 0) {
-        game->sprite_rect.x -= game->sprite_vel;
-    }
-    if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D]) && game->sprite_rect.x + game->sprite_rect.w < SCREEN_WIDTH) {
-        game->sprite_rect.x += game->sprite_vel;
-    }
-}
-
-// Conversion du game_state en matrice de nombres
-int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
-    static int ground_matrix[MATRIX_HEIGHT][MATRIX_WIDTH];
-    
-    for (int i = 0; i < MATRIX_HEIGHT; i++) {  // pour chaque ligne du game_state on va la convertir en texture de sol
-        if (game_state[i][1] == 'r'){  // si la ligne est une route
-            for (int j = 0; j < MATRIX_WIDTH; j++) {
-                ground_matrix[i][j] = ROAD;
-            }
-        }
-        else if (game_state[i][1] == 'e') {  // une rivière
-            for (int j = 0; j < MATRIX_WIDTH; j++) {
-                ground_matrix[i][j] = WATER;
-            }
-        }
-        else if (game_state[i][1] == 't') {  // une voie ferrée
-            for (int j = 0; j < MATRIX_WIDTH; j++) {
-                ground_matrix[i][j] = ROAD; // a changer par voie ferrée
-            }
-        }
-        else {  // parcourir pour lignes non dynamiques
-                if (game_state[i][1] == 'o' || game_state[i][1] == '|' || game_state[i][1] == '#') {
-                    for (int j = 0; j < MATRIX_WIDTH; j++) {
-                        ground_matrix[i][j] = GRASS;
-                    }
-                }
-                else if (game_state[i][1] == 'u' || game_state[i][1] == '~') {
-                    for (int j = 0; j < MATRIX_WIDTH; j++) {
-                        ground_matrix[i][j] = WATER;
-                    }
-                }
-        }
-    }
-    return (int*)ground_matrix;
-}
-
-
-void render_tiles(struct Game *game, int *tiles) {
-
-    // Création d'une texture intermédiaire pour les tuiles du sol
-    SDL_Texture *tile_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_WIDTH, MATRIX_HEIGHT * TILE_HEIGHT);
-    if (!tile_texture) {
-        fprintf(stderr, "Error creating tile texture: %s\n", SDL_GetError());
-        return;
-    }
-
-    SDL_SetRenderTarget(game->renderer, tile_texture);
-
-    SDL_Rect src_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH};  // Rectangle source pour les tuiles
-    SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
-
-    for (int i = 0; i < MATRIX_HEIGHT; ++i) {
-        for (int j = 0; j < MATRIX_WIDTH; ++j) {
-            int tile_index = i * MATRIX_WIDTH + j;  // à changer si changement de structure de données
-
-            // déplacement du rectangle source en fonction du type de tuile voulu
-            src_rect.x = TILE_WIDTH * tiles[tile_index];
-                 
-            // déplacement du rectangle destination au fur et à mesure du placement
-            dest_rect.x = j * TILE_WIDTH;
-            dest_rect.y = i * TILE_HEIGHT;
-            
-            // applique la texture sur le rendu temporaire
-            SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
-        }
-    }
-
-    // on va appliquer le sol final sur le rendu principal
-    SDL_SetRenderTarget(game->renderer, NULL);
-
-    SDL_Rect dest_rect_final = {  // centrage
-        (SCREEN_WIDTH - MATRIX_WIDTH * TILE_WIDTH) / 2,
-        (SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_HEIGHT) / 2,
-        MATRIX_WIDTH * TILE_WIDTH,
-        MATRIX_HEIGHT * TILE_HEIGHT
-    };
-
-    // tourner les tuiles de x degrés
-    SDL_RenderCopyEx(game->renderer, tile_texture, NULL, &dest_rect_final, ROTATION, NULL, SDL_FLIP_NONE);
-    // libérer la texture temporaire
-    SDL_DestroyTexture(tile_texture);
-}
-
 // ----------------- Fonctions d'initialisation --------------------------------------------------------------------
 // -----------------------------------------------------------------------------------------------------------------
 bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sdl
     if (SDL_Init(SDL_INIT_EVERYTHING)) {
-        fprintf(stderr, "Error initializing SDL: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL: %s\n", SDL_GetError());
         return true;
     }
 
     int img_init = IMG_Init(IMAGE_FLAGS);  // retourne un nombre binaire qui indique les formats d'images supportés
     if ((img_init & IMAGE_FLAGS) != IMAGE_FLAGS) {  // il faut que les bits de img_init activés soient les mêmes que ceux voulus (png ici)
-        fprintf(stderr, "Error initializing SDL_Image: %s\n", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_Image: %s\n", IMG_GetError());
         return true;
     }
 
     // initialisation texte
     if (TTF_Init()) {
-        fprintf(stderr, "Error initializing SDL_TTF: %s\n", TTF_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_TTF: %s\n", TTF_GetError());
         return true;
     }
 
@@ -252,20 +178,20 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
                                     SDL_WINDOWPOS_CENTERED, SCREEN_WIDTH,
                                     SCREEN_HEIGHT, 0);
     if (!game->window) {
-        fprintf(stderr, "Error creating window: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating window: %s\n", SDL_GetError());
         return true;
     }
 
     game->renderer = SDL_CreateRenderer(game->window, -1, 0);
     if (!game->renderer) {
-        fprintf(stderr, "Error creating renderer: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating renderer: %s\n", SDL_GetError());
         return true;
     }
 
     // pour l'icone (surface locale pour l'image)
     SDL_Surface *icon_surf = IMG_Load("images/chick.png");
     if (!icon_surf) {
-        fprintf(stderr, "Error initializing Surface (icone): %s\n", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing Surface (icone): %s\n", IMG_GetError());
         return true;
     }
     SDL_SetWindowIcon(game->window, icon_surf);
@@ -275,12 +201,12 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
 
     int mix_init = Mix_Init(MIXER_FLAGS);  // retourne un nombre binaire qui indique les formats d'images supportés
     if ((mix_init & MIXER_FLAGS) != MIXER_FLAGS) {  // il faut que les bits de img_init activés soient les mêmes que ceux voulus (png ici)
-        fprintf(stderr, "Error initializing SDL_Mixer: %s\n", Mix_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_Mixer: %s\n", Mix_GetError());
         return true;
     }
 
     if (Mix_OpenAudio(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024)) { 
-        fprintf(stderr, "Error initializing SDL_Mixer : OpenAudio: %s\n", Mix_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_Mixer : OpenAudio: %s\n", Mix_GetError());
         return true;
     }
 
@@ -290,30 +216,30 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
 bool load_media(struct Game *game) {
     game->tileset = IMG_LoadTexture(game->renderer, TILESET_PATH);
     if (!game->tileset) {
-        fprintf(stderr, "Error creating/loading Texture: %s\n", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }
 
     game->sprite_image = IMG_LoadTexture(game->renderer, "images/chick.png");
     if (!game->sprite_image) {
-        fprintf(stderr, "Error creating/loading Texture: %s\n", IMG_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }
     // il faut un rectangle sinon la texture sera affichée sur tout l'écran
     if (SDL_QueryTexture(game->sprite_image, NULL, NULL, &game->sprite_rect.w, &game->sprite_rect.h)) {  // références du rectangle et non pas valeur
-        fprintf(stderr, "Error querying texture: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error querying texture: %s\n", SDL_GetError());
         return true;
     }
 
     game->text_font = TTF_OpenFont("fonts/Micro5.ttf", TEXT_SIZE);
     if (!game->text_font) {
-        fprintf(stderr, "Error creating/loading Font: %s\n", TTF_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Font: %s\n", TTF_GetError());
         return true;
     }
 
     SDL_Surface *surface = TTF_RenderText_Blended(game->text_font, "Crossy Road", game->text_color);  // pour afficher du texte, fonction renvoie une surface
     if (!surface) {
-        fprintf(stderr, "Error creating/loading Surface: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Surface: %s\n", SDL_GetError());
         return true;
     }
     game->text_rect.w = surface->w;  // récupère la largeur de la surface pour l'appliquer au rectangle qui nous servira à afficher le texte au bon endroit
@@ -321,7 +247,7 @@ bool load_media(struct Game *game) {
     game->text_image = SDL_CreateTextureFromSurface(game->renderer, surface);  // crée une texture à partir de la surface
     SDL_FreeSurface(surface);  // libère la surface qui n'est plus utile
     if (!game->text_image) {
-        fprintf(stderr, "Error creating/loading TextTexture: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading TextTexture: %s\n", SDL_GetError());
         return true;
     }
 
@@ -342,9 +268,8 @@ void initialize_screen_resolution(void) {
 
 
 
-// librairie pour charger différents types de format d'image, texte, etc :
+// librairies à installer :
+// sudo apt-get install libsdl2-dev
 // sudo apt-get install libsdl2-image-dev
 // sudo apt-get install libsdl2-ttf-dev
 // sudo apt-get install libsdl2-mixer-dev
-// pour compiler :
-// clang -Wall -Wextra -std=gnu99 -fsanitize=address -g -o main main.c $(sdl2-config --cflags --libs) -lSDL2_image -lSDL2_ttf -lSDL2_mixer
