@@ -5,6 +5,11 @@ OBJS = $(patsubst %.c, obj/%.o, $(SRCS))
 OBJS_test = $(patsubst %.c, obj/%.o, $(SRCS_test))
 OBJS_test += $(OBJS)
 BINARY = bin/$(TARGET)
+VPATH = src:.
+OBJ_test = $(filter-out main.o, $(OBJ))
+SRCS_without_main = $(filter-out src/main.c, $(SRCS))
+OBJS_without_main = $(patsubst %.c, obj/%.o, $(SRCS_without_main))
+OBJS_test = $(OBJS_without_main) $(patsubst %.c, obj/%.o, $(SRCS_test))
 
 # Compilation
 CC = clang
@@ -21,16 +26,6 @@ LDFLAGS = -lm -lncursesw
 # CFLAGS += $(shell pkg-config --cflags SDL2_mixer)
 # LDFLAGS += $(shell pkg-config --libs SDL2_mixer)
 
-# Source directories
-VPATH = src:.
-
-# Define OBJ_test without main.o
-OBJ_test = $(filter-out main.o, $(OBJ))
-
-# Modify OBJS_test to exclude main.c
-SRCS_without_main = $(filter-out src/main.c, $(SRCS))
-OBJS_without_main = $(patsubst %.c, obj/%.o, $(SRCS_without_main))
-OBJS_test = $(OBJS_without_main) $(patsubst %.c, obj/%.o, $(SRCS_test))
 
 all: $(BINARY)
 
