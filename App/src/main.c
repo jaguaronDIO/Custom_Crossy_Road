@@ -11,6 +11,10 @@
 #include "generate.h"
 #include "update.h"
 
+
+int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
+
+
 void move_window(int xlength, int ylength, char game_state[xlength][ylength]) {
   // fait avancer la fenêtre
   for (int i = 8; i >= 0; i = i - 1) {
@@ -19,14 +23,32 @@ void move_window(int xlength, int ylength, char game_state[xlength][ylength]) {
   generate_new_line(game_state[1], game_state[0]);
 }
 
+
+void print_death_screen(int best_score) {
+  // affiche l'écran de mort
+  clear();
+  printw("You died! Your score was: %d\n", best_score);
+  printw("Press 'x' to exit\n");
+  refresh();
+}
+
+
+
+
 void rewrite(int xlength, int ylength, char game_state[xlength][ylength],char p_matrix[xlength][xlength], int x, int y, int current_score, int best_score,int mac) {
 
   // s'occupe de mettre à jour et afficher le jeu
   clear();
   update_game_state(xlength, ylength, game_state);
   create_print_game_state(xlength, ylength, game_state, p_matrix);
-  p_matrix[x][y] = 'X';
-  print_game(xlength, xlength, p_matrix,current_score, best_score,mac);
+
+    if (p_matrix[x][y] == 'v' || p_matrix[x][y] == 't' || p_matrix[x][y] == '~') {
+        print_death_screen(best_score);
+        game_over = 1; // Indique que le jeu doit se terminer
+    } else {
+        p_matrix[x][y] = 'X';
+        print_game(xlength, xlength, p_matrix, current_score, best_score, mac);
+    }
 }
 
 int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xlength][xlength]){
@@ -59,13 +81,8 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xle
     return 10;
 }
 
-void print_death_screen(int best_score) {
-  // affiche l'écran de mort
-  clear();
-  printw("You died! Your score was: %d\n", best_score);
-  printw("Press 'x' to exit\n");
-  refresh();
-}
+
+
 
 
 int main(void) {
@@ -106,7 +123,7 @@ int main(void) {
 
   int i = 0;
   int time;
-  while (2 == 2) {
+  while (2==2) {
     time = clock();
 
     ch = getch();
@@ -201,8 +218,9 @@ int main(void) {
       return 0;
     }
 
-
-    
+    if (game_over) {
+      print_death_screen(best_score);
+    }
 
     if (time % 500000 == 0) {
 
@@ -217,6 +235,7 @@ int main(void) {
       } else {
         i++;
       }
+      
       rewrite(10, 11, game_state, p_matrix, x, y,current_score,best_score,mac);
     }
   }
