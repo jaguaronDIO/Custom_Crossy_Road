@@ -92,8 +92,6 @@ void update_train(char* train){
     }
 }
 
-
-
 void update_game_state(int xlength, int ylength, char game_state[xlength][ylength]){
     // met à jour l'entiereté du game_state
     for (int i = 0; i < xlength; i++){

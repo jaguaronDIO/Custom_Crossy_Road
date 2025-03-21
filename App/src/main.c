@@ -89,18 +89,46 @@ void print_death_screen(int best_score) {
   exit_game = 1; // Indique que le programme doit se terminer
 }
 
-void rewrite(int xlength, int ylength, char game_state[xlength][ylength],char p_matrix[xlength][xlength], int x, int y, int current_score, int best_score,int mac) {
+void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength], int *x, int *y, int current_score, int best_score, int mac) {
+    // s'occupe de mettre à jour et afficher le jeu
+    clear();
 
-  // s'occupe de mettre à jour et afficher le jeu
-  clear();
-  update_game_state(xlength, ylength, game_state);
-  create_print_game_state(xlength, ylength, game_state, p_matrix);
+    update_game_state(xlength, ylength, game_state);
+    create_print_game_state(xlength, ylength, game_state, p_matrix);
 
-    if (p_matrix[x][y] == 'v' || p_matrix[x][y] == 't' || p_matrix[x][y] == '~') {
+
+
+    // Met à jour la position du joueur s'il est sur une bûche
+    if (game_state[*x][1]=='e') {
+        if (game_state[*x][3] == 'g') { // Si la direction est gauche
+            if (*y > 0) {
+                (*y)--;
+            } else {
+                print_death_screen(best_score);
+                game_over = 1; // Indique que le jeu doit se terminer
+            }
+        } else if (game_state[*x][3] == 'd') { // Si la direction est droite
+            if (*y < xlength - 1) {
+                (*y)++;
+            } else {
+                print_death_screen(best_score);
+                game_over = 1; // Indique que le jeu doit se terminer
+            }
+        }
+      }
+
+
+    // Collisions mortelles
+
+    if (p_matrix[*x][*y] == 'v' || p_matrix[*x][*y] == 't' || p_matrix[*x][*y] == '~') {
         print_death_screen(best_score);
         game_over = 1; // Indique que le jeu doit se terminer
-    } else {
-        p_matrix[x][y] = 'X';
+    }
+
+
+
+    else {
+        p_matrix[*x][*y] = 'X';
         print_game(xlength, xlength, p_matrix, current_score, best_score, mac);
     }
 }
@@ -296,7 +324,7 @@ int main(void) {
         i++;
       }
       
-      rewrite(10, 11, game_state, p_matrix, x, y,current_score,best_score,mac);
+      rewrite(10, 11, game_state, p_matrix, &x, &y,current_score,best_score,mac);
     }
   }
   endwin();

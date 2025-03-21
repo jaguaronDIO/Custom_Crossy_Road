@@ -33,7 +33,7 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
     mvprintw(7, 50, "t : train");
     mvprintw(8, 50, "~ : eau");
     mvprintw(9, 50, "b : bûche");
-    mvprintw(10, 50, "n : nénuphar (je crois)");
+    mvprintw(10, 50, "u : nunuphar");
     mvprintw(11, 50, "X : joueur");
 
     
@@ -100,17 +100,17 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(5, 100, "x : quitter");
 
     mvprintw(0, 50, "Correspondance type de sol:");
-    mvprintw(1, 50, "# : herbe");
-    mvprintw(2, 50, "| : arbre");
-    mvprintw(3, 50, "o : rocher");
-    mvprintw(4, 50, "- : route");
-    mvprintw(5, 50, "v : voiture");
-    mvprintw(6, 50, "= : voie ferrée");
-    mvprintw(7, 50, "t : train");
-    mvprintw(8, 50, "~ : eau");
-    mvprintw(9, 50, "b : bûche");
-    mvprintw(10, 50, "n : nénuphar (je crois)");
-    mvprintw(11, 50, "X : joueur");
+    mvprintw(1, 50, "🌱 : herbe");
+    mvprintw(2, 50, "🌳 : arbre");
+    mvprintw(3, 50, "🗿 : rocher");
+    mvprintw(4, 50, "⬛ : route");
+    mvprintw(5, 50, "🚘 : voiture");
+    mvprintw(6, 50, "🔲 : voie ferrée");
+    mvprintw(7, 50, "🚃 : train");
+    mvprintw(8, 50, "🟦 : eau");
+    mvprintw(9, 50, "🟫 : bûche");
+    mvprintw(10, 50, "🌸 : nunuphar");
+    mvprintw(11, 50, "🐔 : joueur");
 
     
     if (current_score>best_score){
