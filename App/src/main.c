@@ -24,9 +24,6 @@ void move_window(int xlength, int ylength, char game_state[xlength][ylength]) {
   generate_new_line(game_state[1], game_state[0]);
 }
 
- 
-
-
 void print_death_screen(int best_score) {
   // affiche l'écran de mort
   clear();
@@ -91,9 +88,6 @@ void print_death_screen(int best_score) {
   while (getch() != 'x');
   exit_game = 1; // Indique que le programme doit se terminer
 }
-
-
-
 
 void rewrite(int xlength, int ylength, char game_state[xlength][ylength],char p_matrix[xlength][xlength], int x, int y, int current_score, int best_score,int mac) {
 
@@ -290,7 +284,10 @@ int main(void) {
       if (i == 10) {
         i = 0;
         if (x == 9) {
-          x = 9;
+          print_death_screen(best_score);
+          if(exit_game){
+            break;
+          }
         } else {
           x++;
         }
