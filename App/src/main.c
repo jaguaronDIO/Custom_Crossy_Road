@@ -256,6 +256,11 @@ int main(void) {
           if (valid_move(x-1, y, 10, 10, p_matrix)==10) {
           x--;
           current_score++;
+
+          if (x<3){
+            move_window(10, 11, game_state);
+            x++;
+          }
           if (current_score > best_score) {
             best_score = current_score;
           }
