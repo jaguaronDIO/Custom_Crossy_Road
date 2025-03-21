@@ -178,7 +178,7 @@ int main(void) {
   int current_score = 0;            // Variable pour le score
   int best_score = 0;               // Variable pour le meilleur score
   int i = 0;                        // Compteur pour l'auto scrolling
-  int time;                         // Variable pour le temps        
+     
 
 
   setlocale(LC_ALL, "en_US.UTF-8");
@@ -186,6 +186,8 @@ int main(void) {
   srand(time(NULL));
   char game_state[10][11];
   char p_matrix[10][10];
+
+  int time;                         // Variable pour le temps   
 
 
 
