@@ -37,28 +37,39 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xle
     }
 
     //Si c'est un arbre (|), un rocher (o), une voiture (v), un train (t) ou de l'eau (~) on ne peut pas se déplacer
+    // renvoie 0 si on ne peut pas se déplacer
+    // renvoie 1 si le coup est mortel
+
     if (p_matrix[new_x][new_y] == '|') {
         return 0;
     }
     if (p_matrix[new_x][new_y] == 'v') {
-        return 0;
+        return 1;
     }
     if (p_matrix[new_x][new_y] == 'o') {
         return 0;
     }
         if (p_matrix[new_x][new_y] == 't') {
-        return 0;
+        return 1;
     }
         if (p_matrix[new_x][new_y] == '~') {
-        return 0;
+        return 1;
     }
 
-    return 1;
+    return 10;
+}
+
+void print_death_screen(int best_score) {
+  // affiche l'écran de mort
+  clear();
+  printw("You died! Your score was: %d\n", best_score);
+  printw("Press 'x' to exit\n");
+  refresh();
 }
 
 
 int main(void) {
-  int mac = 0;
+  int mac = 1;
 
 
   setlocale(LC_ALL, "en_US.UTF-8");
@@ -86,8 +97,8 @@ int main(void) {
   generate_start_board(10, 11, game_state);
   create_print_game_state(10, 11, game_state, p_matrix);
 
-    int current_score = 0; // Variable pour le score
-    int best_score = 0; // Variable pour le meilleur score
+  int current_score = 0; // Variable pour le score
+  int best_score = 0; // Variable pour le meilleur score
 
   p_matrix[x][y] = 'X';
   print_game(10, 10, p_matrix,current_score, best_score,mac); 
@@ -103,9 +114,16 @@ int main(void) {
 
     //Gauche
     case 'q':
-        if (y > 0)
-        if (valid_move(x, y-1, 10, 10, p_matrix)) {
-        y--;
+        if (y > 0){
+          if (valid_move(x, y-1, 10, 10, p_matrix)==10) {
+            y--;
+          }
+          else if (valid_move(x, y-1, 10, 10, p_matrix) == 1) {
+            print_death_screen(best_score);
+            while (getch() != 'x'); // Wait for 'x' to exit
+            endwin();
+            return 0;
+          }
         }
         clear();
         create_print_game_state(10, 11, game_state, p_matrix);
@@ -116,9 +134,16 @@ int main(void) {
 
     //Droite
     case 'd':
-        if (y < SIZE - 1)
-        if (valid_move(x, y+1, 10, 10, p_matrix)) {
-        y++;
+        if (y < SIZE - 1){
+          if (valid_move(x, y+1, 10, 10, p_matrix)==10) {
+          y++;
+          }
+          else if (valid_move(x, y+1, 10, 10, p_matrix) == 1) {
+            print_death_screen(best_score);
+            while (getch() != 'x'); // Wait for 'x' to exit
+            endwin();
+            return 0;
+          }
         }
         clear();
         create_print_game_state(10, 11, game_state, p_matrix);
@@ -128,13 +153,20 @@ int main(void) {
 
     //Haut
     case 'z':
-        if (x > 0)
-        if (valid_move(x-1, y, 10, 10, p_matrix)) {
-        x--;
-        current_score++;
-        if (current_score > best_score) {
-          best_score = current_score;
-        }
+        if (x > 0){
+          if (valid_move(x-1, y, 10, 10, p_matrix)==10) {
+          x--;
+          current_score++;
+          if (current_score > best_score) {
+            best_score = current_score;
+          }
+          }
+          else if (valid_move(x-1, y, 10, 10, p_matrix) == 1) {
+            print_death_screen(best_score);
+            while (getch() != 'x'); // Wait for 'x' to exit
+            endwin();
+            return 0;
+          }
         }
         clear();
         create_print_game_state(10, 11, game_state, p_matrix);
@@ -144,20 +176,33 @@ int main(void) {
 
     //Bas
     case 's':
-        if (x < SIZE - 1)
-        if (valid_move(x+1, y, 10, 10, p_matrix)) {
-          x++;
-          current_score--;
+        if (x < SIZE - 1){
+          if (valid_move(x+1, y, 10, 10, p_matrix)==10) {
+            x++;
+            current_score--;
+          }
+          else if (valid_move(x+1, y, 10, 10, p_matrix) == 1) {
+            print_death_screen(best_score);
+            while (getch() != 'x'); // Wait for 'x' to exit
+            endwin();
+            return 0;
+
+          }
         }
         clear();
         create_print_game_state(10, 11, game_state, p_matrix);
         p_matrix[x][y] = 'X';
         print_game(10, 10, p_matrix,current_score, best_score,mac);
         break;
+
+
     case 'x':
       endwin();
       return 0;
     }
+
+
+    
 
     if (time % 500000 == 0) {
 
