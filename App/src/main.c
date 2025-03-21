@@ -1,4 +1,5 @@
 #define _POSIX_C_SOURCE 200112L
+#define SIZE 10
 #include <ncurses.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -168,7 +169,16 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xle
 
 
 int main(void) {
-  int mac = 1;
+
+
+  int mac = 1;                     // Variable pour savoir si on est sur un mac
+
+  int x = SIZE / 2, y = SIZE / 2;   // Position initiale du joueur
+  int ch;                           // Variable pour les entrées
+  int current_score = 0;            // Variable pour le score
+  int best_score = 0;               // Variable pour le meilleur score
+  int i = 0;                        // Compteur pour l'auto scrolling
+  int time;                         // Variable pour le temps        
 
 
   setlocale(LC_ALL, "en_US.UTF-8");
@@ -177,9 +187,7 @@ int main(void) {
   char game_state[10][11];
   char p_matrix[10][10];
 
-  int SIZE = 10;
-  int x = SIZE / 2, y = SIZE / 2;
-  int ch;
+
 
   initscr();             // met en plein écran
   start_color();         // active les couleurs
@@ -189,27 +197,23 @@ int main(void) {
   keypad(stdscr, TRUE);  // autorise les touches spéciales
   nodelay(stdscr, TRUE); // getch ne bloque pas le programme
   use_default_colors();  // utilise les couleurs par défaut
-
   setenv("NCURSES_NO_UTF8_ACS", "1", 1);
-  refresh();
 
+
+  refresh();
   generate_start_board(10, 11, game_state);
   create_print_game_state(10, 11, game_state, p_matrix);
-
-  int current_score = 0; // Variable pour le score
-  int best_score = 0; // Variable pour le meilleur score
-
   p_matrix[x][y] = 'X';
   print_game(10, 10, p_matrix,current_score, best_score,mac); 
 
 
-  int i = 0;
-  int time;
+
   while (!exit_game) {
     time = clock();
 
     ch = getch();
     switch (ch) { // récupère le caractère préssé
+
 
     //Gauche
     case 'q':
@@ -250,6 +254,7 @@ int main(void) {
         print_game(10, 10, p_matrix,current_score, best_score,mac);
         break;
 
+
     //Haut
     case 'z':
         if (x > 0){
@@ -278,6 +283,7 @@ int main(void) {
         print_game(10, 10, p_matrix,current_score, best_score,mac);
         break;
 
+
     //Bas
     case 's':
         if (x < SIZE - 1){
@@ -305,6 +311,8 @@ int main(void) {
       return 0;
     }
 
+
+    // Si le joueur est mort
     if (game_over) {
       print_death_screen(best_score);
       if(exit_game){
@@ -312,6 +320,8 @@ int main(void) {
       }
     }
 
+
+    // Actualise le jeu + auto scrolling
     if (time % 500000 == 0) {
 
       if (i == 10) {
