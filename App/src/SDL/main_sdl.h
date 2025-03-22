@@ -38,9 +38,9 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
-// conseils : pour 64 : 780 et 450, pour 128 : 1400 et 900, pour 100 : 1400 et 650
+// conseils : pour 64 : 780 et 450, pour 128 : 1400 et 900, pour 100 : 1400 et 620
 #define RECTANGLE_WIDTH 1400 // Mettre SCREEN_WIDTH pour désactiver ####
-#define RECTANGLE_HEIGHT 650  // Mettre SCREEN_HEIGHT pour désactiver ####
+#define RECTANGLE_HEIGHT 620  // Mettre SCREEN_HEIGHT pour désactiver ####
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
 
@@ -58,6 +58,15 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 // Taille pour les sprites
 #define SPRITE_WIDTH 64  // pour le sprite principal (le poulet)
 #define SPRITE_HEIGHT 64
+#define TREE_WIDTH 140  // pour les autres sprites
+#define TREE_HEIGHT 200
+#define ROCK_WIDTH 80
+#define ROCK_HEIGHT 80
+#define SPRUCE_WIDTH 128
+#define SPRUCE_HEIGHT 128
+#define NUNU_WIDTH 64
+#define NUNU_HEIGHT 64
+
 // ---------------------------------------------------
 
 // rotation du sol
@@ -72,6 +81,15 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     SDL_Texture *tileset;
     SDL_Texture *black;
+
+    SDL_Texture *rock;
+    SDL_Rect rock_rect;
+    SDL_Texture *nunu;
+    SDL_Rect nunu_rect;
+    SDL_Texture *tree;
+    SDL_Rect tree_rect;
+    SDL_Texture *spruce;
+    SDL_Rect spruce_rect;
 
     TTF_Font *text_font;
     SDL_Color text_color;

@@ -33,6 +33,17 @@ int main(void) {
         .tileset = NULL,
         .black = NULL,
 
+        // pour les sprites
+        .rock = NULL,
+        .rock_rect = {0, 0, ROCK_WIDTH, ROCK_HEIGHT},
+        .nunu = NULL,
+        .nunu_rect = {0, 0, NUNU_WIDTH, NUNU_HEIGHT},
+        .tree = NULL,
+        .tree_rect = {0, 0, TREE_WIDTH, TREE_HEIGHT},
+        .spruce = NULL,
+        .spruce_rect = {0, 0, SPRUCE_WIDTH, SPRUCE_HEIGHT},
+
+
         // pour le texte crossy road
         .text_font = NULL,
         .text_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
@@ -42,6 +53,8 @@ int main(void) {
         // pour le personnage
         .sprite_image = NULL,
         .sprite_rect = {0, 0, 0, 0},
+
+        // autres
         .keystate = SDL_GetKeyboardState(NULL),
     };
 
@@ -57,7 +70,6 @@ int main(void) {
     int counter_offset_y = 0;
 
     int velocity = 1;  // vitesse de déplacement de la carte par défaut
-
 
     // test ------------------------------------------------------------------------------------
 
@@ -104,7 +116,7 @@ int main(void) {
         sprites_update(&game);  // met à jour la position des sprites
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
         
-        render_tiles(&game, tiles, y_offset, x_offset);  // Affiche les tuiles. Cette même fonction appelera l'afichage des sprites
+        render_tiles(&game, tiles, y_offset, x_offset, game_state);  // Affiche les tuiles. Cette même fonction appelera l'afichage des sprites
         
         ground_edge_rect(&game);  // Affiche le rectangle pour délimiter la fenêtre
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
@@ -142,6 +154,10 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->text_image);
     SDL_DestroyTexture(game->tileset);
     SDL_DestroyTexture(game->black);
+    SDL_DestroyTexture(game->rock);
+    SDL_DestroyTexture(game->nunu);
+    SDL_DestroyTexture(game->tree);
+    SDL_DestroyTexture(game->spruce);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
@@ -232,6 +248,30 @@ bool load_media(struct Game *game) {
 
     game->black = IMG_LoadTexture(game->renderer, "images/black.png");
     if (!game->tileset) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->rock = IMG_LoadTexture(game->renderer, "images/sprite_iso/rock.png");
+    if (!game->rock) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->nunu = IMG_LoadTexture(game->renderer, "images/sprite_iso/nunuphar.png");
+    if (!game->nunu) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->tree = IMG_LoadTexture(game->renderer, "images/sprite_iso/tree.png");
+    if (!game->tree) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->spruce = IMG_LoadTexture(game->renderer, "images/sprite_iso/spruce.png");
+    if (!game->spruce) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }

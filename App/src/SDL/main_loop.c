@@ -53,11 +53,10 @@ void check_if_move(struct Game *game) {
 
 void sprites_update(struct Game *game) {
     // mise à jour du sprite principal (le poulet)
-    game->sprite_rect.x = (sprite_x_matrix + (int)((MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2)) * TILE_MOD_WIDTH;
-    game->sprite_rect.y = sprite_y_matrix * TILE_MOD_HEIGHT;
+    game->sprite_rect.x = (sprite_x_matrix * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2); // Centrage horizontal
+    game->sprite_rect.y = (sprite_y_matrix * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2); // Centrage vertical
     game->sprite_rect.w = SPRITE_WIDTH;
     game->sprite_rect.h = SPRITE_HEIGHT;
-
 }
 
 // Conversion du game_state en matrice de nombres
