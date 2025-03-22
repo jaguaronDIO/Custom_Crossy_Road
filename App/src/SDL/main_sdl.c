@@ -6,6 +6,7 @@
 int SCREEN_WIDTH = 0;  // est changé automatiquement lors de l'initialisation
 int SCREEN_HEIGHT = 0;
 
+
 // Fonction pour changer le game_state  (test) ---------------------A SUPPRIMER---------------------------
 void changer_game_state_test(char game_state[10][11]) {
     char temp[11];
@@ -17,6 +18,9 @@ void changer_game_state_test(char game_state[10][11]) {
     }
     // Mettre la dernière ligne en haut
     memcpy(game_state[0], temp, sizeof(game_state[0]));
+
+    // Modifier position sprite;
+    sprite_y_matrix ++;
 }
 // -----------------------------------------------------------------------------------------------------------------
 
@@ -37,7 +41,6 @@ int main(void) {
         // pour le personnage
         .sprite_image = NULL,
         .sprite_rect = {0, 0, 0, 0},
-        .sprite_vel = 5,
         .keystate = SDL_GetKeyboardState(NULL),
     };
 
@@ -50,6 +53,7 @@ int main(void) {
 
     int y_offset = 0;
     int x_offset = 0;
+
 
     // test ------------------------------------------------------------------------------------
 
@@ -88,41 +92,38 @@ int main(void) {
                             break;
                     }
                     break;
-
                 default:
                     break;
             }
         }
-
-        sprite_update(&game);
+        check_if_move(&game);  // vérifie si le personnage doit bouger (input clavier)
+        sprites_update(&game);  // met à jour la position des sprites
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
         
-        render_tiles(&game, tiles, y_offset, x_offset);  // Affiche les tuiles
-        ground_edge_rect(&game);  // Affiche le rectangle autour du sol
+        render_tiles(&game, tiles, y_offset, x_offset);  // Affiche les tuiles. Cette même fonction appelera l'afichage des sprites
         
+        ground_edge_rect(&game);  // Affiche le rectangle pour délimiter la fenêtre
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
-        SDL_RenderCopy(game.renderer, game.sprite_image, NULL, &game.sprite_rect);
-
         SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
 
         SDL_Delay(16);
 
         // Incrémente le décalage vertical
         y_offset += 1;
-        if (ROTATION != 0.0 && y_offset % MAGIC_OFFSET == 0) {
+        if (ROTATION != 0.0 && y_offset % MAGIC_COOLDOWN == 0) {
             x_offset -= 1;  // décalage horizontal
         }
        
-        if (y_offset >= TILE_HEIGHT) {  // on passe les lignes et on remonte le ground tile
+        if (y_offset >= TILE_MOD_HEIGHT) {  // on passe les lignes et on remonte le ground tile
             y_offset = 0;
             x_offset = 0;
             // Recrée le sol avec une nouvelle matrice
             changer_game_state_test(game_state);  // A ENLEVER/ADAPTER C EST UN TEST /!| 
             tiles = conversion(game_state);
+            // On réadapte la position des sprites
+
         }
     }
-    
-
     return 0;
 }
 
@@ -189,7 +190,7 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
     }
 
     // pour l'icone (surface locale pour l'image)
-    SDL_Surface *icon_surf = IMG_Load("images/chick.png");
+    SDL_Surface *icon_surf = IMG_Load("images/logo.png");
     if (!icon_surf) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing Surface (icone): %s\n", IMG_GetError());
         return true;
@@ -220,7 +221,7 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->sprite_image = IMG_LoadTexture(game->renderer, "images/chick.png");
+    game->sprite_image = IMG_LoadTexture(game->renderer, "images/sprite_iso/personnage.png");
     if (!game->sprite_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
@@ -265,8 +266,6 @@ void initialize_screen_resolution(void) {
     }
 }
 // -----------------------------------------------------------------------------------------------------------------
-
-
 
 // librairies à installer :
 // sudo apt-get install libsdl2-dev

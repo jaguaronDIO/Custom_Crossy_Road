@@ -4,7 +4,7 @@
 
 
 void create_print_static(char* stati, char* print_line){
-    // créé à partir d'une ligne statique du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
+    // créer à partir d'une ligne statique du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
 
     for (int i = 1; i < 11; i++){
         print_line[i-1] = stati[i];
@@ -12,7 +12,7 @@ void create_print_static(char* stati, char* print_line){
 }
 
 void place_cars(char *road, char* print_line){
-    // positionne les voiture sur une route lors de sa création pour utilisation par la matrice à afficher
+    // positionne les voitures sur une route lors de sa création pour utilisation par la matrice à afficher
 
     if (road[5] == 'd'){
         int iter = road[7];
@@ -44,7 +44,7 @@ void place_cars(char *road, char* print_line){
 
 
 void create_print_road(char *road, char* print_line){
-    // créé à partir d'une route du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
+    // créer à partir d'une route du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
 
     for (int i = 0; i < 10; i ++){
         print_line[i] = '-';
@@ -80,7 +80,7 @@ void place_trunk(char* river, char* print_line){
     
 
 void create_print_river(char* river, char* print_line){
-    // crée à partir d'une rivière du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
+    // créer à partir d'une rivière du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
 
     for (int i = 0; i<10; i ++){
         print_line[i] = '~';
@@ -130,7 +130,7 @@ void place_train(char* train, char* print_line){
 }
 
 void create_print_train(char* train, char* print_line){
-    // crée à partir d'un train du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
+    // créer à partir d'un train du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
     for (int i = 0; i < 10; i ++){
         print_line[i] = '=';
     }
@@ -139,7 +139,7 @@ void create_print_train(char* train, char* print_line){
 }
 
 void create_print_game_state(int xlength, int ylength, char game_state[xlength][ylength], char print_matrix[xlength][xlength]){
-    // crée la matrice à afficher (print_matrix) à partir du game_state
+    // créer la matrice à afficher (print_matrix) à partir du game_state
     for (int i = 0; i < xlength; i++){
         if (game_state[i][0] == 's'){
             create_print_static(game_state[i], print_matrix[i]);
@@ -157,7 +157,3 @@ void create_print_game_state(int xlength, int ylength, char game_state[xlength][
         }
     }
 }
-
-
-
-
