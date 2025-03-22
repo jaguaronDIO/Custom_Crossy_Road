@@ -17,11 +17,12 @@ int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
 int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
 
 
-void move_window(int xlength, int ylength, char game_state[xlength][ylength]) {
+void move_window(int xlength, int ylength, char game_state[xlength][ylength],int *x) {
   // fait avancer la fenêtre
   for (int i = 8; i >= 0; i = i - 1) {
     copy_array(11, game_state[i], game_state[i + 1]);
   }
+  (*x)++;
   generate_new_line(game_state[1], game_state[0]);
 }
 
@@ -265,8 +266,8 @@ int main(void) {
           current_score++;
 
           if (x<3){
-            move_window(10, 11, game_state);
-            x++;
+            move_window(10, 11, game_state,&x);
+
           }
           if (current_score > best_score) {
             best_score = current_score;
@@ -333,10 +334,8 @@ int main(void) {
           if(exit_game){
             break;
           }
-        } else {
-          x++;
-        }
-        move_window(10, 11, game_state);
+        } 
+        move_window(10, 11, game_state,&x);
       } else {
         i++;
       }
