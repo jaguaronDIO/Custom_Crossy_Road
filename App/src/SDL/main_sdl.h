@@ -36,9 +36,9 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
-// conseils : pour 64 : 780 et 450, pour 128 : 1400 et 900, pour 100 : 1400 et 700
+// conseils : pour 64 : 780 et 450, pour 128 : 1400 et 900, pour 100 : 1400 et 650
 #define RECTANGLE_WIDTH 1400 // Mettre SCREEN_WIDTH pour désactiver ####
-#define RECTANGLE_HEIGHT 700  // Mettre SCREEN_HEIGHT pour désactiver ####
+#define RECTANGLE_HEIGHT 650  // Mettre SCREEN_HEIGHT pour désactiver ####
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
 
@@ -60,6 +60,9 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 
 // rotation du sol
 #define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
+
+// vitesse de déplacement de la carte
+extern int velocity;
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
     SDL_Window *window;

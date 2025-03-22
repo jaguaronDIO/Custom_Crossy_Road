@@ -53,6 +53,9 @@ int main(void) {
 
     int y_offset = 0;
     int x_offset = 0;
+    int counter_offset_y = 0;
+
+    int velocity = 2;  // vitesse de déplacement de la carte par défaut
 
 
     // test ------------------------------------------------------------------------------------
@@ -108,10 +111,14 @@ int main(void) {
 
         SDL_Delay(16);
 
-        // Incrémente le décalage vertical
-        y_offset += 1;
-        if (ROTATION != 0.0 && y_offset % MAGIC_COOLDOWN == 0) {
-            x_offset -= 1;  // décalage horizontal
+        // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
+        y_offset += velocity;
+        counter_offset_y += velocity;
+        if (ROTATION != 0.0) {
+            while(counter_offset_y >= MAGIC_COOLDOWN) {
+                x_offset -= 1;  // décalage horizontal
+                counter_offset_y = counter_offset_y - MAGIC_COOLDOWN;
+            }
         }
        
         if (y_offset >= TILE_MOD_HEIGHT) {  // on passe les lignes et on remonte le ground tile
@@ -121,7 +128,7 @@ int main(void) {
             changer_game_state_test(game_state);  // A ENLEVER/ADAPTER C EST UN TEST /!| 
             tiles = conversion(game_state);
             // On réadapte la position des sprites
-
+            // dans changer_game_state_test, on a incrémenté sprite_y_matrix
         }
     }
     return 0;

@@ -1,5 +1,6 @@
 #include "draw_aux.h"
 #include "main_sdl.h"
+#include "main_loop.h"
 
 // Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
@@ -77,6 +78,11 @@ void ground_edge_rect(struct Game *game) {
 
 void render_sprites(struct Game *game) {
     // Attention à l'ordre d'affichage (commencer par les éléments du haut puis finir avec ceux du bas)
-    // Affiche le sprite principal
-    SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect);
+    for (int i=0; i<MATRIX_HEIGHT; i++) {  // pour chaque ligne de la matrice
+        if (i == sprite_y_matrix) {
+            // Affiche le sprite principal
+            SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect);
+        }
+    }
+    
 }
