@@ -48,6 +48,12 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset) {
             
             // applique la texture sur le rendu temporaire
             SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
+
+            // si c'est en dehors de la matrice de jeu accessible par le joueur
+            int threshold = (int)(MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2;
+            if (j < threshold || j >= MATRIX_WIDTH - threshold) {
+                SDL_RenderCopy(game->renderer, game->black, NULL, &dest_rect);
+            }
         }
     }
 

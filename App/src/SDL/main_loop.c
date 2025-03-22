@@ -6,8 +6,8 @@ bool move_down_auth;
 bool move_left_auth;
 bool move_right_auth;
 // coordonnées de la case où commence le sprite (0 0 = en haut à gauche)
-int sprite_x_matrix = 5;
-int sprite_y_matrix = 8;
+int sprite_x_matrix = (int)(MATRIX_WIDTH_ACCESS / 2);
+int sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 2;
 
 // Fonction gestionnaire des déplacements
 void check_if_move(struct Game *game) {
@@ -53,7 +53,7 @@ void check_if_move(struct Game *game) {
 
 void sprites_update(struct Game *game) {
     // mise à jour du sprite principal (le poulet)
-    game->sprite_rect.x = (sprite_x_matrix + (int)((MATRIX_WIDTH - 10) / 2)) * TILE_MOD_WIDTH;
+    game->sprite_rect.x = (sprite_x_matrix + (int)((MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2)) * TILE_MOD_WIDTH;
     game->sprite_rect.y = sprite_y_matrix * TILE_MOD_HEIGHT;
     game->sprite_rect.w = SPRITE_WIDTH;
     game->sprite_rect.h = SPRITE_HEIGHT;

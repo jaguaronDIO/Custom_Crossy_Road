@@ -31,6 +31,7 @@ int main(void) {
 
         // graphiques principaux
         .tileset = NULL,
+        .black = NULL,
 
         // pour le texte crossy road
         .text_font = NULL,
@@ -55,7 +56,7 @@ int main(void) {
     int x_offset = 0;
     int counter_offset_y = 0;
 
-    int velocity = 2;  // vitesse de déplacement de la carte par défaut
+    int velocity = 1;  // vitesse de déplacement de la carte par défaut
 
 
     // test ------------------------------------------------------------------------------------
@@ -140,6 +141,7 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     TTF_CloseFont(game->text_font);
     SDL_DestroyTexture(game->text_image);
     SDL_DestroyTexture(game->tileset);
+    SDL_DestroyTexture(game->black);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
@@ -223,6 +225,12 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
 
 bool load_media(struct Game *game) {
     game->tileset = IMG_LoadTexture(game->renderer, TILESET_PATH);
+    if (!game->tileset) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->black = IMG_LoadTexture(game->renderer, "images/black.png");
     if (!game->tileset) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;

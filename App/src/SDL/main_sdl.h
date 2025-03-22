@@ -26,13 +26,15 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 // Valeurs pour la structure du jeu
 #define TILE_HEIGHT 128 // taille des tuiles du TILESET
 #define TILE_WIDTH 128
-// matrice du jeu souhaitée (cases)
+// matrice du jeu souhaitée (cases affichées)
 #define MATRIX_WIDTH 16
 #define MATRIX_HEIGHT 10
 // taille tuile voulue
 #define TILE_MOD_HEIGHT 100  // taille des tuiles modifiées
 #define TILE_MOD_WIDTH 100
-
+// matrice de jeu accessible et gérée par la version terminal
+#define MATRIX_WIDTH_ACCESS 10
+#define MATRIX_HEIGHT_ACCESS 10
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
@@ -69,6 +71,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Renderer *renderer;
 
     SDL_Texture *tileset;
+    SDL_Texture *black;
 
     TTF_Font *text_font;
     SDL_Color text_color;
