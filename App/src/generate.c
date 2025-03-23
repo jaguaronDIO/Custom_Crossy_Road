@@ -1,3 +1,4 @@
+#include "generate.h"
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -108,7 +109,9 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     else {
         direction = 'g';
     }
-    int speed = 1;
+    int speed;
+    SET_SPEED(speed, 3);
+    SET_CURRENT_SPEED(speed, 0);
 
     randint = rand()%100;
     if (randint <= proba_road) {
@@ -136,7 +139,8 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
         generate_river(speed, direction, line);
     }
     else if (randint <= proba_river+proba_forest+proba_road+proba_train) {
-        generate_train(line, direction, speed+2);
+        SET_SPEED(speed, 1);
+        generate_train(line, direction, speed);
     }
     else {
         generate_waterlily(line);
