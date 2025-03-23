@@ -1,3 +1,10 @@
+#pragma once
+
+#define SPEED(speed) ((speed >> 4) & 0x0F)
+#define CURRENT_SPEED(speed) (speed & 0x0F)
+#define SET_SPEED(current_speed, new_speed) (current_speed = ((new_speed << 4) | (current_speed & 0x0F)))
+#define SET_CURRENT_SPEED(current_speed, new_current_speed) (current_speed = ((current_speed & 0xF0) | (new_current_speed & 0x0F)))
+
 void generate_forest(char *line);
 void generate_waterlily(char *line);
 void generate_road(int speed, int car_size, int car_number, char direction,
