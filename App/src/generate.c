@@ -1,4 +1,5 @@
 #include "generate.h"
+#include <ncurses.h>
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -41,7 +42,6 @@ void generate_waterlily(char *line){
 
 void generate_road(int speed, int car_size, int car_number, char direction, int gap, char *line){
     // génère une route pour le game_state
-
     line[0] = 'd'; // spécifie que cette ligne est dynamique
     line[1] = 'r'; // spécifie que cette ligne est une route
     line[2] = speed; // vitesse des voitures
@@ -109,7 +109,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     else {
         direction = 'g';
     }
-    int speed;
+    int speed = 0;
     SET_SPEED(speed, 3);
     SET_CURRENT_SPEED(speed, 0);
 
@@ -130,6 +130,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
         else {
             gap = 1;
         }
+        
         generate_road(speed, car_size, car_number, direction, gap, line);
     }
     else if (randint <= proba_road + proba_forest) {

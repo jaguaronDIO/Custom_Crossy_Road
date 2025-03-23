@@ -24,7 +24,7 @@ void update_road(char* road){
         }
     }
     else {
-        SET_CURRENT_SPEED(road[2], SPEED(road[2])+1);
+        SET_CURRENT_SPEED(road[2], CURRENT_SPEED(road[2])+1);
     }
     
 }
@@ -83,7 +83,7 @@ void update_river(char* river){
         }
     }
     else {
-        SET_CURRENT_SPEED(river[2], SPEED(river[2])+1);
+        SET_CURRENT_SPEED(river[2], CURRENT_SPEED(river[2])+1);
     }
 }
 
@@ -106,7 +106,7 @@ void update_train(char* train){
         }
     }
     else {
-        SET_CURRENT_SPEED(train[5], SPEED(train[5])+1);
+        SET_CURRENT_SPEED(train[5], CURRENT_SPEED(train[5])+1);
     }
 }
 
