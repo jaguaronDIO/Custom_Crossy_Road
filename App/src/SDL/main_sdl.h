@@ -46,6 +46,14 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 #define TRACK 5
 #define DEFAULT 0
 
+// Valeurs pour les sprites en mouvement
+#define TRUCK_RIGHT 1
+#define TRUCK_LEFT 2
+#define CAR_LEFT 3
+#define CAR_RIGHT 4
+#define TRAIN 5
+#define LOG 6
+
 // ---------------------------------------------------
 
 // rotation du sol
@@ -56,6 +64,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Renderer *renderer;
 
     SDL_Texture *tileset;
+    SDL_Texture *spriteset;
 
     TTF_Font *text_font;
     SDL_Color text_color;

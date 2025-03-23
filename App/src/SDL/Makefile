@@ -1,6 +1,6 @@
 # Compilation
 CC = clang
-CFLAGS = -std=gnu11 -Wall -pedantic -O3
+CFLAGS = -std=gnu11 -Wall -pedantic -O3 
 
 # Debug
 CFLAGS  += -g

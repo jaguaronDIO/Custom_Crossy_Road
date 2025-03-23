@@ -1,6 +1,7 @@
 #include "main_sdl.h"
 #include "draw_aux.h"
 #include "main_loop.h"
+#include <SDL2/SDL_image.h>
 
 // Définition des variables externes 
 int SCREEN_WIDTH = 0;  // est changé automatiquement lors de l'initialisation
@@ -99,7 +100,7 @@ int main(void) {
         
         render_tiles(&game, tiles, y_offset, x_offset);  // Affiche les tuiles
         ground_edge_rect(&game);  // Affiche le rectangle autour du sol
-        
+        render_sprite(&game, y_offset, x_offset);  // Affiche le sprite
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
         SDL_RenderCopy(game.renderer, game.sprite_image, NULL, &game.sprite_rect);
 
@@ -220,16 +221,25 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->sprite_image = IMG_LoadTexture(game->renderer, "images/chick.png");
-    if (!game->sprite_image) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+    SDL_Surface *temp_surface = IMG_Load("images/sprite_iso/tileset_sprite_en_mvt.png");
+    if (!temp_surface) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Surface: %s\n", IMG_GetError());
         return true;
     }
-    // il faut un rectangle sinon la texture sera affichée sur tout l'écran
-    if (SDL_QueryTexture(game->sprite_image, NULL, NULL, &game->sprite_rect.w, &game->sprite_rect.h)) {  // références du rectangle et non pas valeur
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error querying texture: %s\n", SDL_GetError());
+
+
+    // Convert the surface to a texture
+    game->spriteset = SDL_CreateTextureFromSurface(game->renderer, temp_surface);
+    SDL_FreeSurface(temp_surface);
+
+    if (!game->spriteset) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Unable to create texture: %s\n", SDL_GetError());
         return true;
     }
+
+    SDL_SetTextureBlendMode(game->spriteset, SDL_BLENDMODE_BLEND);
+
+
 
     game->text_font = TTF_OpenFont("fonts/Micro5.ttf", TEXT_SIZE);
     if (!game->text_font) {
