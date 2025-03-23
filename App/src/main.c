@@ -170,11 +170,11 @@ int main(void) {
     }
 
     if (time_diff >=
-        300000) { // si le temps depuis la dernière update est supérieur à ce
+        50000) { // si le temps depuis la dernière update est supérieur à ce
                   // nombre (en microsecondes toujours)
       last_update = current_time;
 
-      if (i == 10) {
+      if (i == 60) {
         i = 0;
         if (x == 9) {
           x = 9;
