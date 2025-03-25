@@ -29,6 +29,8 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 // matrice du jeu souhaitée (cases)
 #define MATRIX_WIDTH 20
 #define MATRIX_HEIGHT 10
+#define MATRIX_WIDTH_ACCESS 10
+#define MATRIX_HEIGHT_ACCESS 10
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
@@ -46,13 +48,20 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 #define TRACK 5
 #define DEFAULT 0
 
+
+#define SPRITE_MV_WIDTH 600
+#define SPRITE_MV_HEIGHT 400
+
 // Valeurs pour les sprites en mouvement
-#define TRUCK_RIGHT 1
-#define TRUCK_LEFT 2
-#define CAR_LEFT 3
-#define CAR_RIGHT 4
-#define TRAIN 5
-#define LOG 6
+#define TRUCK_RIGHT 1*SPRITE_MV_WIDTH
+#define TRUCK_LEFT 2*SPRITE_MV_WIDTH
+#define CAR_LEFT 3*SPRITE_MV_WIDTH
+#define CAR_RIGHT 4*SPRITE_MV_WIDTH
+#define TRAIN 5*SPRITE_MV_WIDTH
+#define LOG 6*SPRITE_MV_WIDTH
+
+
+
 
 // ---------------------------------------------------
 
