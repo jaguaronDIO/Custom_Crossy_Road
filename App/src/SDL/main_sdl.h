@@ -17,24 +17,33 @@ extern int SCREEN_WIDTH;  // il faut mettre extern car elle sera utilisée dans 
 extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initialize_screen_resolution
 
 // Valeurs par défaut pour les images, sons et polices
-#define TILESET_PATH "images/tileset_128.png"  // mettre le bon tileset en fonction de la taille #####################################""
+#define TILESET_PATH "images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
 #define TEXT_SIZE 78
 #define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
 
 // ---------------------------------------------------
 // Valeurs pour la structure du jeu
-#define TILE_HEIGHT 128 // #####################################
-#define TILE_WIDTH 128 // #####################################
-// matrice du jeu souhaitée (cases)
-#define MATRIX_WIDTH 20
+#define TILE_HEIGHT 128 // taille des tuiles du TILESET
+#define TILE_WIDTH 128
+// matrice du jeu souhaitée (cases affichées)
+#define MATRIX_WIDTH 16
 #define MATRIX_HEIGHT 10
+// taille tuile voulue
+#define TILE_MOD_HEIGHT 100  // taille des tuiles modifiées
+#define TILE_MOD_WIDTH 100
+// matrice de jeu accessible et gérée par la version terminal
+#define MATRIX_WIDTH_ACCESS 10
+#define MATRIX_HEIGHT_ACCESS 10
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
-#define RECTANGLE_WIDTH 1400  // conseillé : 780 pour taille de tuile 64 et 1400 pour 128. Mettre SCREEN_WIDTH pour désactiver #####################################
-#define RECTANGLE_HEIGHT 900  // conseillé : 450 et 900 pour 128. Mettre SCREEN_HEIGHT pour désactiver #####################################
-#define MAGIC_OFFSET 5  // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
+// conseils : pour 64 : 780 et 450, pour 128 : 1400 et 900, pour 100 : 1400 et 620
+#define RECTANGLE_WIDTH 1400 // Mettre SCREEN_WIDTH pour désactiver ####
+#define RECTANGLE_HEIGHT 620  // Mettre SCREEN_HEIGHT pour désactiver ####
+// pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
+#define MAGIC_COOLDOWN 5
+
 
 // Valeurs pour les types de données
 #define GS_WIDTH 11  // = Game State Width
@@ -46,16 +55,41 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 #define TRACK 5
 #define DEFAULT 0
 
+// Taille pour les sprites
+#define SPRITE_WIDTH 64  // pour le sprite principal (le poulet)
+#define SPRITE_HEIGHT 64
+#define TREE_WIDTH 140  // pour les autres sprites
+#define TREE_HEIGHT 200
+#define ROCK_WIDTH 80
+#define ROCK_HEIGHT 80
+#define SPRUCE_WIDTH 128
+#define SPRUCE_HEIGHT 128
+#define NUNU_WIDTH 64
+#define NUNU_HEIGHT 64
+
 // ---------------------------------------------------
 
 // rotation du sol
 #define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
+
+// vitesse de déplacement de la carte
+extern int velocity;
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
     SDL_Window *window;
     SDL_Renderer *renderer;
 
     SDL_Texture *tileset;
+    SDL_Texture *black;
+
+    SDL_Texture *rock;
+    SDL_Rect rock_rect;
+    SDL_Texture *nunu;
+    SDL_Rect nunu_rect;
+    SDL_Texture *tree;
+    SDL_Rect tree_rect;
+    SDL_Texture *spruce;
+    SDL_Rect spruce_rect;
 
     TTF_Font *text_font;
     SDL_Color text_color;
@@ -65,7 +99,6 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     SDL_Texture *sprite_image;
     SDL_Rect sprite_rect;
-    int sprite_vel;
 
     const Uint8* keystate;
 };

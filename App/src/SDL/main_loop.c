@@ -1,20 +1,62 @@
 #include "main_loop.h"
 
-void sprite_update(struct Game *game) {
+// Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression
+bool move_up_auth;
+bool move_down_auth;
+bool move_left_auth;
+bool move_right_auth;
+// coordonnées de la case où commence le sprite (0 0 = en haut à gauche)
+int sprite_x_matrix = (int)(MATRIX_WIDTH_ACCESS / 2);
+int sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 2;
 
-    // mode QWERTY ...
-    if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W]) && game->sprite_rect.y > 0) {
-        game->sprite_rect.y -= game->sprite_vel;
+// Fonction gestionnaire des déplacements
+void check_if_move(struct Game *game) {
+    
+    if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
+        if (move_up_auth) {
+            sprite_y_matrix --;  // on monte d'une case mais normalement c'est la version du terminal qui gère ça (à adapter)
+            move_up_auth = false;
+        }
     }
-    if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S]) && game->sprite_rect.y + game->sprite_rect.h < SCREEN_HEIGHT) {
-        game->sprite_rect.y += game->sprite_vel;
+    else {
+        move_up_auth = true;
     }
-    if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A]) && game->sprite_rect.x > 0) {
-        game->sprite_rect.x -= game->sprite_vel;
+    if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
+        if (move_down_auth) {
+            sprite_y_matrix ++;
+            move_down_auth = false;
+        }
     }
-    if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D]) && game->sprite_rect.x + game->sprite_rect.w < SCREEN_WIDTH) {
-        game->sprite_rect.x += game->sprite_vel;
+    else {
+        move_down_auth = true;
     }
+    if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
+        if (move_left_auth) {
+            sprite_x_matrix --;
+            move_left_auth = false;
+        }
+    }
+    else {
+        move_left_auth = true;
+    }
+    if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
+        if (move_right_auth) {
+            sprite_x_matrix ++;
+            move_right_auth = false;
+        }
+    }
+    else {
+        move_right_auth = true;
+    }
+}
+
+
+void sprites_update(struct Game *game) {
+    // mise à jour du sprite principal (le poulet)
+    game->sprite_rect.x = (sprite_x_matrix * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2); // Centrage horizontal
+    game->sprite_rect.y = (sprite_y_matrix * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2); // Centrage vertical
+    game->sprite_rect.w = SPRITE_WIDTH;
+    game->sprite_rect.h = SPRITE_HEIGHT;
 }
 
 // Conversion du game_state en matrice de nombres
