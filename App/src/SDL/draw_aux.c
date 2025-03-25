@@ -89,12 +89,7 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, cha
             
             // applique la texture sur le rendu temporaire
             SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
-        }
-    }
-    // les deux boucles sont séparées pour éviter que le sol de la tuile suivante n'écrase les sprites
-    for (int i = 0; i < MATRIX_HEIGHT; ++i) {
-        for (int j = 0; j < MATRIX_WIDTH; ++j) {
-            // calcul pour déterminer partie jouable ou pas
+
             int threshold = (int)(MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2;
 
             // si c'est en dehors de la matrice de jeu accessible par le joueur
@@ -105,8 +100,10 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, cha
                 // si on est dans la partie jouable, afficher les sprites statiques
                 render_sprites(game, i, j, threshold, game_state);  // Affiche les sprites sur le sol de la ligne
             }
-        }
+            }
     }
+    // les deux boucles sont séparées pour éviter que le sol de la tuile suivante n'écrase les sprites
+    
 
     // on va appliquer la fenetre final sur le rendu principal
     SDL_SetRenderTarget(game->renderer, NULL);

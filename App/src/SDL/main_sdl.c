@@ -75,7 +75,7 @@ int main(void) {
 
     char game_state[10][11] = {
         { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
-        { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
+        { 's', '|', '#', '|', 'o', 'o', 'o', 'o', 'o', 'o', '#' }, 
         { 's', '~', 'u', '~', 'u', '~', '~', '~', 'u', '~', '~' }, 
         {'d', 'r', 1, 2, 2, 'd', 2, 3, '*', '*', '*'},
         {'d', 'r', 1, 2, 2, 'g', 2, 3, '*', '*', '*'},
@@ -83,7 +83,7 @@ int main(void) {
         {'d', 'e', 1, 'g', 2, 3, 2, 8, 3, '*', '*'}, 
         {'d', 't', 'd', 1, 3, 3, '*', '*', '*', '*', '*'},
         {'d', 't', 'g', 1, 3, 3, '*', '*', '*', '*', '*'},
-        {'d', 't', 'd', 1, 15, 3, '*', '*', '*', '*', '*'},
+        {'d', 't', 'd', 1, 15, 3, '*', '|', '*', '*', '*'},
         };
     
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
@@ -276,7 +276,7 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->sprite_image = IMG_LoadTexture(game->renderer, "images/sprite_iso/personnage.png");
+    game->sprite_image = IMG_LoadTexture(game->renderer, "images/sprite_iso/poulet.png");
     if (!game->sprite_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
