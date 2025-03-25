@@ -69,16 +69,7 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset) {
     SDL_DestroyTexture(tile_texture);
 }
 
-void render_sprite(struct Game *game, int y_offset, int x_offset) {
-
-    // Création d'une texture intermédiaire pour les tuiles du sol
-    SDL_Texture *sprite_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_WIDTH, MATRIX_HEIGHT * TILE_HEIGHT);
-    if (!sprite_texture) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating tile texture: %s\n", SDL_GetError());
-        return;
-    }
-
-    SDL_SetRenderTarget(game->renderer, sprite_texture);
+void render_sprite_mv(struct Game *game, char gamestate, ) {
 
     SDL_Rect src_rect = {0, 0, 600, 400};  // Rectangle source pour les tuiles
     SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
@@ -128,20 +119,6 @@ void render_sprite(struct Game *game, int y_offset, int x_offset) {
         }
     }
 
-    // on va appliquer le sol final sur le rendu principal
-    SDL_SetRenderTarget(game->renderer, NULL);
-    
-    SDL_Rect dest_rect_final = {  // centrage
-        ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_WIDTH) / 2) + x_offset,
-        ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_HEIGHT) / 2) + y_offset - (TILE_HEIGHT / 2),
-        MATRIX_WIDTH * TILE_WIDTH,
-        MATRIX_HEIGHT * TILE_HEIGHT
-    };
-
-    // tourner les tuiles de x degrés
-    SDL_RenderCopyEx(game->renderer, sprite_texture, NULL, &dest_rect_final, ROTATION, NULL, SDL_FLIP_NONE);
-    // libérer la texture temporaire
-    SDL_DestroyTexture(sprite_texture);
 }
 
 void ground_edge_rect(struct Game *game) {

@@ -4,6 +4,6 @@
 
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w);
 void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset);
-void render_sprite(struct Game *game,  int y_offset, int x_offset);
+void render_sprite_mv(struct Game *game,  int y_offset, int x_offset);
 void ground_edge_rect(struct Game *game);
 #endif
