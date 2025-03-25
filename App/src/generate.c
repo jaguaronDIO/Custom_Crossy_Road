@@ -135,6 +135,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
     else if (randint <= proba_road + proba_forest) {
         generate_forest(line);
+        line[6] = '#';
     }
     else if (randint <= proba_forest+proba_road+proba_river) {
         generate_river(speed, direction, line);
@@ -145,6 +146,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
     else {
         generate_waterlily(line);
+        line[6] = 'u';
     }
 }
 
