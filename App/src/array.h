@@ -1,3 +1,5 @@
+#pragma once
+
 void print_array(int length, char array[length]);
 void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]);
 void print_arrayw(int length, char array[length]);
