@@ -6,8 +6,8 @@
 
 void update_road(char* road){
     // met à jour la route du game_state
-    if (CURRENT_SPEED(road[2]) == SPEED(road[2])) {
-        SET_CURRENT_SPEED(road[2], 0);
+    if (CURRENT_SPEED(ROAD_SPEED(road)) == SPEED(ROAD_SPEED(road))) {
+        SET_CURRENT_SPEED(ROAD_SPEED(road), 0);
         int new_position;
         if (road[5] == 'd'){
             new_position = (road[7] + 1) % 10;
@@ -24,7 +24,7 @@ void update_road(char* road){
         }
     }
     else {
-        SET_CURRENT_SPEED(road[2], CURRENT_SPEED(road[2])+1);
+        SET_CURRENT_SPEED(ROAD_SPEED(road), CURRENT_SPEED(ROAD_SPEED(road))+1);
     }
     
 }
