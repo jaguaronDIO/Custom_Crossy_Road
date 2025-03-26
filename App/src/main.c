@@ -179,7 +179,9 @@ int valid_move(int new_x, int new_y, int xlength, int ylength,
 int main(void) {
 
 
-  int mac = 1;                     // Variable pour savoir si on est sur un mac
+  
+
+  int mac = 0;                     // Variable pour savoir si on est sur un mac
 
   int x = SIZE / 2, y = SIZE / 2;   // Position initiale du joueur
   int ch;                           // Variable pour les entrées
