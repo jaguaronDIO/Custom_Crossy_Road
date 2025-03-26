@@ -6,6 +6,7 @@
 #include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
+#include <locale.h>
 
 #include "array.h"
 #include "create_print.h"
@@ -95,14 +96,12 @@ void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p
     // s'occupe de mettre à jour et afficher le jeu
     clear();
 
-    update_game_state(xlength, ylength, game_state);
-    create_print_game_state(xlength, ylength, game_state, p_matrix);
 
 
 
     // Met à jour la position du joueur s'il est sur une bûche
-    if (game_state[*x][1]=='e') {
-        if (game_state[*x][3] == 'g') { // Si la direction est gauche
+    if (game_state[*x][1]=='e' && CURRENT_SPEED(game_state[*x][2]) == SPEED(game_state[*x][2])) {
+        if (game_state[*x][3] == 'g' ) { // Si la direction est gauche
             if (*y > 0) {
                 (*y)--;
             } else {
@@ -118,6 +117,13 @@ void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p
             }
         }
       }
+
+    update_game_state(xlength, ylength, game_state);
+    create_print_game_state(xlength, ylength, game_state, p_matrix);
+
+
+
+
 
 
     // Collisions mortelles
@@ -189,8 +195,6 @@ int main(void) {
   char game_state[10][11];
   char p_matrix[10][10];
 
-  int time;                         // Variable pour le temps   
-
 
 
   initscr();             // met en plein écran
@@ -209,17 +213,15 @@ int main(void) {
   create_print_game_state(10, 11, game_state, p_matrix);
   p_matrix[x][y] = 'X';
   print_game(10, 10, p_matrix, current_score, best_score, mac);
-
-
-  while (!exit_game) {
-    time = clock();
-  int i = 0;
   struct timeval last_update, current_time;
   gettimeofday(&last_update, NULL);
+  long time_diff = 0;
 
+  while (!exit_game) {
+    gettimeofday(&current_time, NULL);
 
     // calcule le temps passé depuis la dernière update en microsecondes
-    long time_diff = (current_time.tv_sec - last_update.tv_sec) *
+    time_diff = (current_time.tv_sec - last_update.tv_sec) *
                          1000000 + // tv_sec est en secondes d'où le *1000000
                      (current_time.tv_usec -
                       last_update.tv_usec); // u_sec est en microsecondes donc
@@ -229,7 +231,7 @@ int main(void) {
     switch (ch) { // récupère le caractère préssé
 
 
-    // Gau
+    // Gauche
     case 'q':
         if (y > 0){
           if (valid_move(x, y-1, 10, 10, p_matrix)==10) {
@@ -327,7 +329,6 @@ int main(void) {
 
     // Si le joueur est mort
     if (game_over) {
-      print_death_screen(best_score);
       if(exit_game){
         break;
       }
@@ -335,8 +336,8 @@ int main(void) {
 
 
     // Actualise le jeu + auto scrolling
-    if (time % 500000 == 0) {
-
+    if (time_diff > 50000) {
+      last_update = current_time;
       if (i == 60) {
         i = 0;
         if (x == 9) {
