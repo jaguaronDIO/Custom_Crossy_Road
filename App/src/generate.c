@@ -135,7 +135,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
     else if (randint <= proba_road + proba_forest) {
         generate_forest(line);
-        line[6] = '#';
+        ITH_STATIC_ELEMENT(line, 5) = '#';
     }
     else if (randint <= proba_forest+proba_road+proba_river) {
         generate_river(speed, direction, line);
@@ -146,19 +146,19 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
     else {
         generate_waterlily(line);
-        line[6] = 'u';
+        ITH_STATIC_ELEMENT(line, 5) = 'u';
     }
 }
 
 void generate_new_line(char* under_line, char* line){
     // crée une nouvelle ligne en prennant en compte celle d'en dessous
-    if ((under_line[1] == '#')||(under_line[1] == '|')||(under_line[1] == 'o')) {
+    if (IS_FOREST(line)) {
         generate_line(line, 40, 6, 6, 45);
     }
-    else if (under_line[1] == 'r') {
+    else if (IS_ROAD(line)) {
         generate_line(line, 60, 4, 4, 30);
     }
-    else if (under_line[1] == 't') {
+    else if (IS_TRAIN(line)) {
         generate_line(line, 60, 4, 24, 10);
     }
     else {
@@ -170,12 +170,12 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
     // génère le game_state de départ
     for (int i = xlength-1; i >= 0; i = i-1 ) {
         if (i >= 4) {
-            game_state[i][0] = 's';
-            game_state[i][1] = '|';
-            for (int j = 2; j <= 9; j++) {
-                game_state[i][j] = '#';
+            LINE_STATE(game_state[i]) = 's';
+            ITH_STATIC_ELEMENT(game_state[i], 0) = '|';
+            for (int j = 1; j <= 8; j++) {
+                ITH_STATIC_ELEMENT(game_state[i], j) = '#';
             }
-            game_state[i][10] = '|';
+            ITH_STATIC_ELEMENT(game_state[i], 9) = '|';
             
 
         }
