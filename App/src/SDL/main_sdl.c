@@ -6,6 +6,7 @@
 int SCREEN_WIDTH = 0;  // est changé automatiquement lors de l'initialisation
 int SCREEN_HEIGHT = 0;
 
+
 // Fonction pour changer le game_state  (test) ---------------------A SUPPRIMER---------------------------
 void changer_game_state_test(char game_state[10][11]) {
     char temp[11];
@@ -17,6 +18,9 @@ void changer_game_state_test(char game_state[10][11]) {
     }
     // Mettre la dernière ligne en haut
     memcpy(game_state[0], temp, sizeof(game_state[0]));
+
+    // Modifier position sprite;
+    sprite_y_matrix ++;
 }
 // -----------------------------------------------------------------------------------------------------------------
 
@@ -27,6 +31,18 @@ int main(void) {
 
         // graphiques principaux
         .tileset = NULL,
+        .black = NULL,
+
+        // pour les sprites
+        .rock = NULL,
+        .rock_rect = {0, 0, ROCK_WIDTH, ROCK_HEIGHT},
+        .nunu = NULL,
+        .nunu_rect = {0, 0, NUNU_WIDTH, NUNU_HEIGHT},
+        .tree = NULL,
+        .tree_rect = {0, 0, TREE_WIDTH, TREE_HEIGHT},
+        .spruce = NULL,
+        .spruce_rect = {0, 0, SPRUCE_WIDTH, SPRUCE_HEIGHT},
+
 
         // pour le texte crossy road
         .text_font = NULL,
@@ -37,7 +53,8 @@ int main(void) {
         // pour le personnage
         .sprite_image = NULL,
         .sprite_rect = {0, 0, 0, 0},
-        .sprite_vel = 5,
+
+        // autres
         .keystate = SDL_GetKeyboardState(NULL),
     };
 
@@ -50,12 +67,15 @@ int main(void) {
 
     int y_offset = 0;
     int x_offset = 0;
+    int counter_offset_y = 0;
+
+    int velocity = 1;  // vitesse de déplacement de la carte par défaut
 
     // test ------------------------------------------------------------------------------------
 
     char game_state[10][11] = {
         { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
-        { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
+        { 's', '|', '#', '|', 'o', 'o', 'o', 'o', 'o', 'o', '#' }, 
         { 's', '~', 'u', '~', 'u', '~', '~', '~', 'u', '~', '~' }, 
         {'d', 'r', 1, 2, 2, 'd', 2, 3, '*', '*', '*'},
         {'d', 'r', 1, 2, 2, 'g', 2, 3, '*', '*', '*'},
@@ -63,7 +83,7 @@ int main(void) {
         {'d', 'e', 1, 'g', 2, 3, 2, 8, 3, '*', '*'}, 
         {'d', 't', 'd', 1, 3, 3, '*', '*', '*', '*', '*'},
         {'d', 't', 'g', 1, 3, 3, '*', '*', '*', '*', '*'},
-        {'d', 't', 'd', 1, 15, 3, '*', '*', '*', '*', '*'},
+        {'d', 't', 'd', 1, 15, 3, '*', '|', '*', '*', '*'},
         };
     
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
@@ -88,41 +108,42 @@ int main(void) {
                             break;
                     }
                     break;
-
                 default:
                     break;
             }
         }
-
-        sprite_update(&game);
+        check_if_move(&game);  // vérifie si le personnage doit bouger (input clavier)
+        sprites_update(&game);  // met à jour la position des sprites
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
         
-        render_tiles(&game, tiles, y_offset, x_offset);  // Affiche les tuiles
-        ground_edge_rect(&game);  // Affiche le rectangle autour du sol
+        render_tiles(&game, tiles, y_offset, x_offset, game_state);  // Affiche les tuiles. Cette même fonction appelera l'afichage des sprites
         
+        ground_edge_rect(&game);  // Affiche le rectangle pour délimiter la fenêtre
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
-        SDL_RenderCopy(game.renderer, game.sprite_image, NULL, &game.sprite_rect);
-
         SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
 
         SDL_Delay(16);
 
-        // Incrémente le décalage vertical
-        y_offset += 1;
-        if (ROTATION != 0.0 && y_offset % MAGIC_OFFSET == 0) {
-            x_offset -= 1;  // décalage horizontal
+        // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
+        y_offset += velocity;
+        counter_offset_y += velocity;
+        if (ROTATION != 0.0) {
+            while(counter_offset_y >= MAGIC_COOLDOWN) {
+                x_offset -= 1;  // décalage horizontal
+                counter_offset_y = counter_offset_y - MAGIC_COOLDOWN;
+            }
         }
        
-        if (y_offset >= TILE_HEIGHT) {  // on passe les lignes et on remonte le ground tile
+        if (y_offset >= TILE_MOD_HEIGHT) {  // on passe les lignes et on remonte le ground tile
             y_offset = 0;
             x_offset = 0;
             // Recrée le sol avec une nouvelle matrice
             changer_game_state_test(game_state);  // A ENLEVER/ADAPTER C EST UN TEST /!| 
             tiles = conversion(game_state);
+            // On réadapte la position des sprites
+            // dans changer_game_state_test, on a incrémenté sprite_y_matrix
         }
     }
-    
-
     return 0;
 }
 
@@ -132,6 +153,11 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     TTF_CloseFont(game->text_font);
     SDL_DestroyTexture(game->text_image);
     SDL_DestroyTexture(game->tileset);
+    SDL_DestroyTexture(game->black);
+    SDL_DestroyTexture(game->rock);
+    SDL_DestroyTexture(game->nunu);
+    SDL_DestroyTexture(game->tree);
+    SDL_DestroyTexture(game->spruce);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
@@ -189,7 +215,7 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
     }
 
     // pour l'icone (surface locale pour l'image)
-    SDL_Surface *icon_surf = IMG_Load("images/chick.png");
+    SDL_Surface *icon_surf = IMG_Load("images/logo.png");
     if (!icon_surf) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing Surface (icone): %s\n", IMG_GetError());
         return true;
@@ -220,7 +246,37 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->sprite_image = IMG_LoadTexture(game->renderer, "images/chick.png");
+    game->black = IMG_LoadTexture(game->renderer, "images/black.png");
+    if (!game->tileset) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->rock = IMG_LoadTexture(game->renderer, "images/sprite_iso/rock.png");
+    if (!game->rock) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->nunu = IMG_LoadTexture(game->renderer, "images/sprite_iso/nunuphar.png");
+    if (!game->nunu) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->tree = IMG_LoadTexture(game->renderer, "images/sprite_iso/tree.png");
+    if (!game->tree) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->spruce = IMG_LoadTexture(game->renderer, "images/sprite_iso/spruce.png");
+    if (!game->spruce) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->sprite_image = IMG_LoadTexture(game->renderer, "images/sprite_iso/poulet.png");
     if (!game->sprite_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
@@ -265,8 +321,6 @@ void initialize_screen_resolution(void) {
     }
 }
 // -----------------------------------------------------------------------------------------------------------------
-
-
 
 // librairies à installer :
 // sudo apt-get install libsdl2-dev
