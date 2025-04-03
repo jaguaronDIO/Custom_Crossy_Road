@@ -16,6 +16,8 @@
 
 int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
 int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
+int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
+int paused = 0; // 0 = jeu en cours, 1 = jeu en pause
 
 
 void move_window(int xlength, int ylength, char game_state[xlength][ylength],int *x) {
@@ -86,10 +88,34 @@ void print_death_screen(int best_score) {
   mvprintw(26, 110, "Press 'x' to exit\n");
 
   refresh();
+  flushinp(); // Vide le tampon d'entrée
 
   // Attendre que l'utilisateur appuie sur 'x' pour continuer
   while (getch() != 'x');
   exit_game = 1; // Indique que le programme doit se terminer
+}
+
+void print_start_menu(void) {
+    clear();
+    mvprintw(10, 10, "Bienvenue dans le jeu !");
+    mvprintw(12, 10, "Appuyez sur ESPACE pour commencer.");
+    refresh();
+
+    flushinp(); // Vide le tampon d'entrée  
+    int ch;
+    while ((ch = getch()) != ' ') {
+        // Attente que l'utilisateur appuie sur espace
+    }
+    start_game = 1; // Indique que le jeu a commencé
+}
+
+void print_pause_menu(void){
+    clear();
+    mvprintw(10, 10, "Jeu en pause. Appuyez sur 'p' pour reprendre.");
+    mvprintw(12, 10, "Appuyez sur 'x' pour quitter.");
+    refresh();
+
+    paused = 0; // Reprendre le jeu
 }
 
 void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength], int *x, int *y, int current_score, int best_score, int mac) {
@@ -141,8 +167,7 @@ void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p
     }
 }
 
-int valid_move(int new_x, int new_y, int xlength, int ylength,
-               char p_matrix[xlength][xlength]) {
+int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xlength][xlength]) {
 
   // vérifie si le mouvement est dans le terrain
   if (new_x < 0 || new_x >= xlength || new_y < 0 || new_y >= ylength) {
@@ -219,7 +244,39 @@ int main(void) {
   gettimeofday(&last_update, NULL);
   long time_diff = 0;
 
+
+
+  while (!start_game){
+    print_start_menu();
+  }
+
   while (!exit_game) {
+
+
+  if (paused) {
+      clear();
+      print_pause_menu();
+      refresh();
+
+      flushinp(); // Vide le tampon d'entrée pour éviter les entrées résiduelles
+
+      int ch;
+      while ((ch = getch()) != 'p') {
+          if (ch == 'x') { // Permet de quitter même en pause
+              exit_game = 1;
+              break;
+          }
+      }
+
+      paused = 0; // Reprendre le jeu
+      clear();
+      print_game(10, 10, p_matrix, current_score, best_score, mac);
+      refresh();
+      continue; // Revenir au début de la boucle principale
+  }
+
+
+
     gettimeofday(&current_time, NULL);
 
     // calcule le temps passé depuis la dernière update en microsecondes
@@ -232,6 +289,12 @@ int main(void) {
     ch = getch();
     switch (ch) { // récupère le caractère préssé
 
+    // PAUSE 
+    case 'p': // Permet d'accepter 'P' ou 'p'
+      paused = 1; // Mettre le jeu en pause
+      break;
+
+
 
     // Gauche
     case 'q':
@@ -241,7 +304,6 @@ int main(void) {
           }
           else if (valid_move(x, y-1, 10, 10, p_matrix) == 1) {
             print_death_screen(best_score);
-            while (getch() != 'x'); // Wait for 'x' to exit
             endwin();
             return 0;
           }
@@ -260,7 +322,6 @@ int main(void) {
           }
           else if (valid_move(x, y+1, 10, 10, p_matrix) == 1) {
             print_death_screen(best_score);
-            while (getch() != 'x'); // Wait for 'x' to exit
             endwin();
             return 0;
           }
@@ -289,7 +350,6 @@ int main(void) {
           }
           else if (valid_move(x-1, y, 10, 10, p_matrix) == 1) {
             print_death_screen(best_score);
-            while (getch() != 'x'); // Wait for 'x' to exit
             endwin();
             return 0;
           }
@@ -310,7 +370,6 @@ int main(void) {
           }
           else if (valid_move(x+1, y, 10, 10, p_matrix) == 1) {
             print_death_screen(best_score);
-            while (getch() != 'x'); // Wait for 'x' to exit
             endwin();
             return 0;
 

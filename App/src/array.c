@@ -65,7 +65,7 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
         printw("%ls", L"🌱"); 
         break;
       case '~':
-        printw("%ls", L"🟦"); 
+        printw("%ls", L"🌊"); 
         break;
       case 'u':
         printw("%ls", L"🌸"); 
@@ -77,10 +77,10 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
         printw("%ls", L"🚃"); 
         break;
       case 'b':
-        printw("%ls", L"🟫"); 
+        printw("%ls", L"🛶"); 
         break;
       case '-':
-        printw("%ls", L"⬛"); 
+        printw("%ls", L"🔳"); 
         break;
       case '=':
         printw("%ls", L"🔲"); 
@@ -97,18 +97,19 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(2, 100, "s : aller en bas");
     mvprintw(3, 100, "q : aller à gauche");
     mvprintw(4, 100, "d : aller à droite");
-    mvprintw(5, 100, "x : quitter");
+    mvprintw(5, 100, "p : mettre en pause");
+    mvprintw(6, 100, "x : quitter");
 
     mvprintw(0, 50, "Correspondance type de sol:");
     mvprintw(1, 50, "🌱 : herbe");
     mvprintw(2, 50, "🌳 : arbre");
     mvprintw(3, 50, "🗿 : rocher");
-    mvprintw(4, 50, "⬛ : route");
+    mvprintw(4, 50, "⬜ : route");               //
     mvprintw(5, 50, "🚘 : voiture");
     mvprintw(6, 50, "🔲 : voie ferrée");
     mvprintw(7, 50, "🚃 : train");
-    mvprintw(8, 50, "🟦 : eau");
-    mvprintw(9, 50, "🟫 : bûche");
+    mvprintw(8, 50, "🌊 : eau");                //
+    mvprintw(9, 50, "🪵 : bûche");              //
     mvprintw(10, 50, "🌸 : nunuphar");
     mvprintw(11, 50, "🐔 : joueur");
 
