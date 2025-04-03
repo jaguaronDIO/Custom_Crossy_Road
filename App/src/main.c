@@ -100,15 +100,15 @@ void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p
 
 
     // Met à jour la position du joueur s'il est sur une bûche
-    if (game_state[*x][1]=='e' && CURRENT_SPEED(game_state[*x][2]) == SPEED(game_state[*x][2])) {
-        if (game_state[*x][3] == 'g' ) { // Si la direction est gauche
+    if (IS_RIVER(game_state[*x]) && CURRENT_SPEED(game_state[*x][2]) == SPEED(game_state[*x][2])) {
+        if (RIVER_DIRECTION(game_state[*x]) == 'g' ) { // Si la direction est gauche
             if (*y > 0) {
                 (*y)--;
             } else {
                 print_death_screen(best_score);
                 game_over = 1; // Indique que le jeu doit se terminer
             }
-        } else if (game_state[*x][3] == 'd') { // Si la direction est droite
+        } else if (RIVER_DIRECTION(game_state[*x]) == 'd') { // Si la direction est droite
             if (*y < xlength - 1) {
                 (*y)++;
             } else {
@@ -192,7 +192,6 @@ int main(void) {
 
 
   setlocale(LC_ALL, "en_US.UTF-8");
-  setlocale(LC_CTYPE, "en_US.UTF-8");
   srand(time(NULL));
   char game_state[10][11];
   char p_matrix[10][10];
