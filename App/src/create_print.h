@@ -1,3 +1,5 @@
+#pragma once
+
 void create_print_static(char* stati, char* print_line);
 void place_cars(char *road, char* print_line);
 void create_print_road(char *road, char* print_line);

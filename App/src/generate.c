@@ -8,18 +8,18 @@
 void generate_forest(char *line){
     // génère une ligne statique pour le game_state avec des arbres, de l'herbe et des pierres
 
-    line[0] = 's'; // la ligne est statique pas besoin de l'update
+    LINE_STATE(line) = 's'; // la ligne est statique pas besoin de l'update
     int randint;
-    for (int i = 1; i < 11; i++){
+    for (int i = 0; i < 10; i++){
         randint = rand() % 4;
         if (randint == 0){
-            line[i] = '|'; // la case est un arbre
+            ITH_STATIC_ELEMENT(line, i) = '|'; // la case est un arbre
         }
         else if (randint >= 2) {
-            line[i] = '#'; // la case est une herbe
+            ITH_STATIC_ELEMENT(line, i) = '#'; // la case est une herbe
         }
         else{
-            line[i] = 'o'; // la case est une pierre
+            ITH_STATIC_ELEMENT(line, i) = 'o'; // la case est une pierre
         }
     }
 } 
@@ -27,74 +27,74 @@ void generate_forest(char *line){
 void generate_waterlily(char *line){
     // génère une ligne statique pour le game_state avec de l'eau et des nénuphars
 
-    line[0] = 's'; // la ligne est statique pas besoin de l'update
+    LINE_STATE(line) = 's'; // la ligne est statique pas besoin de l'update
     int randint;
-    for (int i = 1; i < 11; i++){
+    for (int i = 0; i < 10; i++){
         randint = rand() % 3;
         if (randint <= 1){
-            line[i] = '~'; // la case est de l'eau
+            ITH_STATIC_ELEMENT(line, i) = '~'; // la case est de l'eau
         }
         else{
-            line[i] = 'u'; // la case est un nénuphar
+            ITH_STATIC_ELEMENT(line, i) = 'u'; // la case est un nénuphar
         }
     }
 }
 
 void generate_road(int speed, int car_size, int car_number, char direction, int gap, char *line){
     // génère une route pour le game_state
-    line[0] = 'd'; // spécifie que cette ligne est dynamique
-    line[1] = 'r'; // spécifie que cette ligne est une route
-    line[2] = speed; // vitesse des voitures
-    line[3] = car_size; // taille des voitures
-    line[4] = car_number; // nombre de voitures
-    line[5] = direction; // sens des voitures (d pour droite et g pour gauche)
-    line[6] = gap; // espace entre les voitures
-    line[7] = rand() % 10; // position de la première voiture du pack
+    LINE_STATE(line) = 'd'; // spécifie que cette ligne est dynamique
+    LINE_TYPE(line) = 'r'; // spécifie que cette ligne est une route
+    ROAD_SPEED(line) = speed; // vitesse des voitures
+    ROAD_CAR_SIZE(line) = car_size; // taille des voitures
+    ROAD_CAR_NUMBER(line) = car_number; // nombre de voitures
+    ROAD_DIRECTION(line) = direction; // sens des voitures (d pour droite et g pour gauche)
+    ROAD_GAP(line) = gap; // espace entre les voitures
+    ROAD_FIRST_CAR_POSITION(line) = rand() % 10; // position de la première voiture du pack
 
 }
 
 void generate_river(int speed, char direction, char* line){
     //  génère une rivière pour le game_state
 
-    line[0] = 'd'; // spécifie que cette ligne est dynamique
-    line[1] = 'e'; // spécifie que cette ligne est une rivière
-    line[2] = speed; // vitesse des troncs
-    line[3] = direction; // sens des troncs (d pour droite et g pour gauche)
+    LINE_STATE(line) = 'd'; // spécifie que cette ligne est dynamique
+    LINE_TYPE(line) = 'e'; // spécifie que cette ligne est une rivière
+    RIVER_SPEED(line) = speed; // vitesse des troncs
+    RIVER_DIRECTION(line) = direction; // sens des troncs (d pour droite et g pour gauche)
     int randint = rand() % 2;
     if (randint == 0){
-        line[4] = 2; // nombre de troncs
+        RIVER_TRUNK_NUMBER(line) = 2; // nombre de troncs
 
         randint = rand() % 5;
-        line[5] = randint; // position d'un tronc
-        line[6] = 1 + (rand() % 4); // taille du tronc
+        RIVER_ITH_TRUNK_POSITION(line, 0) = randint; // position d'un tronc
+        RIVER_ITH_TRUNK_SIZE(line, 0) = 1 + (rand() % 4); // taille du tronc
 
-        line[7] = randint + 5; // position de l'autre tronc
-        line[8] = 1 + (rand() % 4); // taille de l'autre tronc
+        RIVER_ITH_TRUNK_POSITION(line, 1) = randint + 5; // position de l'autre tronc
+        RIVER_ITH_TRUNK_SIZE(line, 1) = 1 + (rand() % 4); // taille de l'autre tronc
     }
     else{
-        line[4] = 3; // nombre de troncs
+        RIVER_TRUNK_NUMBER(line) = 3; // nombre de troncs
 
         randint = rand() % 10;
-        line[5] = 0; // position d'un tronc
-        line[6] = 1 + (rand() % 2); // taille du tronc
+        RIVER_ITH_TRUNK_POSITION(line, 0) = 0; // position d'un tronc
+        RIVER_ITH_TRUNK_SIZE(line, 0) = 1 + (rand() % 2); // taille du tronc
         
-        line[7] = 3; // position d'un tronc
-        line[8] = 1 + (rand() % 2); // taille du tronc
+        RIVER_ITH_TRUNK_POSITION(line, 1) = 3; // position d'un tronc
+        RIVER_ITH_TRUNK_SIZE(line, 1) = 1 + (rand() % 2); // taille du tronc
 
-        line[9] = 6; // position d'un tronc
-        line[10] = 1 + (rand() % 2); // taille du tronc
+        RIVER_ITH_TRUNK_POSITION(line, 2) = 6; // position d'un tronc
+        RIVER_ITH_TRUNK_SIZE(line, 2) = 1 + (rand() % 2); // taille du tronc
     }
 }
 
 void generate_train(char* line, char direction, int speed){
     //  génère un train pour le game_state
 
-    line[0] = 'd'; // dynamique
-    line[1] = 't'; // train
-    line[2] = direction; // sens
-    line[3] = rand() % 21; // timer
-    line[4] = -1; // position de la tête du train
-    line[5] = speed; // vitesse du train
+    LINE_STATE(line) = 'd'; // dynamique
+    LINE_TYPE(line) = 't'; // train
+    TRAIN_DIRECTION(line) = direction; // sens
+    TRAIN_TIMER(line) = rand() % 21; // timer
+    TRAIN_HEAD_POSITION(line) = -1; // position de la tête du train
+    TRAIN_SPEED(line) = speed; // vitesse du train
 }
 
 void generate_line(char* line, int proba_road, int proba_river, int proba_train, int proba_forest){
@@ -135,7 +135,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
     else if (randint <= proba_road + proba_forest) {
         generate_forest(line);
-        line[6] = '#';
+        ITH_STATIC_ELEMENT(line, 5) = '#';
     }
     else if (randint <= proba_forest+proba_road+proba_river) {
         generate_river(speed, direction, line);
@@ -146,19 +146,19 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
     else {
         generate_waterlily(line);
-        line[6] = 'u';
+        ITH_STATIC_ELEMENT(line, 5) = 'u';
     }
 }
 
 void generate_new_line(char* under_line, char* line){
     // crée une nouvelle ligne en prennant en compte celle d'en dessous
-    if ((under_line[1] == '#')||(under_line[1] == '|')||(under_line[1] == 'o')) {
+    if (IS_FOREST(line)) {
         generate_line(line, 40, 6, 6, 45);
     }
-    else if (under_line[1] == 'r') {
+    else if (IS_ROAD(line)) {
         generate_line(line, 60, 4, 4, 30);
     }
-    else if (under_line[1] == 't') {
+    else if (IS_TRAIN(line)) {
         generate_line(line, 60, 4, 24, 10);
     }
     else {
@@ -170,12 +170,12 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
     // génère le game_state de départ
     for (int i = xlength-1; i >= 0; i = i-1 ) {
         if (i >= 4) {
-            game_state[i][0] = 's';
-            game_state[i][1] = '|';
-            for (int j = 2; j <= 9; j++) {
-                game_state[i][j] = '#';
+            LINE_STATE(game_state[i]) = 's';
+            ITH_STATIC_ELEMENT(game_state[i], 0) = '|';
+            for (int j = 1; j <= 8; j++) {
+                ITH_STATIC_ELEMENT(game_state[i], j) = '#';
             }
-            game_state[i][10] = '|';
+            ITH_STATIC_ELEMENT(game_state[i], 9) = '|';
             
 
         }
