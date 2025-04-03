@@ -30,14 +30,6 @@
 #define RIVER_ITH_TRUNK_POSITION(river, i) (river[5+2*i])
 #define RIVER_ITH_TRUNK_SIZE(river, i) (river[6+2*i])
 
-
-#define RIVER_1ST_TRUNK_POSITION(river) (river[5])
-#define RIVER_1ST_TRUNK_SIZE(river) (river[6])
-#define RIVER_2ND_TRUNK_POSITION(river) (river[7])
-#define RIVER_2ND_TRUNK_SIZE(river) (river[8])
-#define RIVER_3RD_TRUNK_POSITION(river) (river[9])
-#define RIVER_3RD_TRUNK_SIZE(river) (river[10])
-
 #define TRAIN_DIRECTION(train) (train[2])
 #define TRAIN_TIMER(train) (train[3])
 #define TRAIN_HEAD_POSITION(train) (train[4])

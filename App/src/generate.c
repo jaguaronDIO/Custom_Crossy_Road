@@ -65,24 +65,24 @@ void generate_river(int speed, char direction, char* line){
         RIVER_TRUNK_NUMBER(line) = 2; // nombre de troncs
 
         randint = rand() % 5;
-        RIVER_1ST_TRUNK_POSITION(line) = randint; // position d'un tronc
-        RIVER_1ST_TRUNK_SIZE(line) = 1 + (rand() % 4); // taille du tronc
+        RIVER_ITH_TRUNK_POSITION(line, 0) = randint; // position d'un tronc
+        RIVER_ITH_TRUNK_SIZE(line, 0) = 1 + (rand() % 4); // taille du tronc
 
-        RIVER_2ND_TRUNK_POSITION(line) = randint + 5; // position de l'autre tronc
-        RIVER_2ND_TRUNK_SIZE(line) = 1 + (rand() % 4); // taille de l'autre tronc
+        RIVER_ITH_TRUNK_POSITION(line, 1) = randint + 5; // position de l'autre tronc
+        RIVER_ITH_TRUNK_SIZE(line, 1) = 1 + (rand() % 4); // taille de l'autre tronc
     }
     else{
         RIVER_TRUNK_NUMBER(line) = 3; // nombre de troncs
 
         randint = rand() % 10;
-        RIVER_1ST_TRUNK_POSITION(line) = 0; // position d'un tronc
-        RIVER_1ST_TRUNK_SIZE(line) = 1 + (rand() % 2); // taille du tronc
+        RIVER_ITH_TRUNK_POSITION(line, 0) = 0; // position d'un tronc
+        RIVER_ITH_TRUNK_SIZE(line, 0) = 1 + (rand() % 2); // taille du tronc
         
-        RIVER_2ND_TRUNK_POSITION(line) = 3; // position d'un tronc
-        RIVER_2ND_TRUNK_SIZE(line) = 1 + (rand() % 2); // taille du tronc
+        RIVER_ITH_TRUNK_POSITION(line, 1) = 3; // position d'un tronc
+        RIVER_ITH_TRUNK_SIZE(line, 1) = 1 + (rand() % 2); // taille du tronc
 
-        RIVER_3RD_TRUNK_POSITION(line) = 6; // position d'un tronc
-        RIVER_3RD_TRUNK_SIZE(line) = 1 + (rand() % 2); // taille du tronc
+        RIVER_ITH_TRUNK_POSITION(line, 2) = 6; // position d'un tronc
+        RIVER_ITH_TRUNK_SIZE(line, 2) = 1 + (rand() % 2); // taille du tronc
     }
 }
 

@@ -57,12 +57,9 @@ void create_print_road(char *road, char* print_line){
 void place_trunk(char* river, char* print_line){
     // positionne les troncs sur une rivière lors de sa création pour utilisation par la matrice à afficher
         int iter;
-        int indice;
         for (int i = 0; i < RIVER_TRUNK_NUMBER(river); i++){
-            indice = 2*i+5;
-            iter = river[indice];
-            indice++;
-            for (int j = 0; j < river[indice]; j++){
+            iter = RIVER_ITH_TRUNK_POSITION(river, i);
+            for (int j = 0; j < RIVER_ITH_TRUNK_SIZE(river, i); j++){
                 if (iter < 0){
                     break;
                 }

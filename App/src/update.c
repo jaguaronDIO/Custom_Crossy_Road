@@ -34,51 +34,51 @@ void update_river(char* river){
     if (CURRENT_SPEED(RIVER_SPEED(river)) == SPEED(RIVER_SPEED(river))) {
         SET_CURRENT_SPEED(RIVER_SPEED(river), 0);
         if (RIVER_TRUNK_NUMBER(river) == 2){
-            RIVER_1ST_TRUNK_POSITION(river) = RIVER_1ST_TRUNK_POSITION(river) + 1;
+            RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 0) + 1;
             
-            int next_position = RIVER_2ND_TRUNK_POSITION(river) + 1;
-            if (next_position - RIVER_2ND_TRUNK_SIZE(river) >= 9){
-                RIVER_2ND_TRUNK_POSITION(river) = RIVER_1ST_TRUNK_POSITION(river);
-                RIVER_2ND_TRUNK_SIZE(river) = RIVER_1ST_TRUNK_SIZE(river);
-                if (RIVER_2ND_TRUNK_POSITION(river) - RIVER_2ND_TRUNK_SIZE(river) < 1) {
-                    RIVER_1ST_TRUNK_POSITION(river) = RIVER_2ND_TRUNK_POSITION(river) - RIVER_2ND_TRUNK_SIZE(river) - 1; 
+            int next_position = RIVER_ITH_TRUNK_POSITION(river, 1) + 1;
+            if (next_position - RIVER_ITH_TRUNK_SIZE(river, 1) >= 9){
+                RIVER_ITH_TRUNK_POSITION(river, 1) = RIVER_ITH_TRUNK_POSITION(river, 0);
+                RIVER_ITH_TRUNK_SIZE(river, 1) = RIVER_ITH_TRUNK_SIZE(river, 0);
+                if (RIVER_ITH_TRUNK_POSITION(river, 1) - RIVER_ITH_TRUNK_SIZE(river, 1) < 1) {
+                    RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 1) - RIVER_ITH_TRUNK_SIZE(river, 1) - 1; 
                 }
                 else {
-                    RIVER_1ST_TRUNK_POSITION(river) = 0;
+                    RIVER_ITH_TRUNK_POSITION(river, 0) = 0;
                 }
-                RIVER_1ST_TRUNK_SIZE(river) = 1 + (rand() % 4);
+                RIVER_ITH_TRUNK_SIZE(river, 0) = 1 + (rand() % 4);
             }
             else {
-                RIVER_2ND_TRUNK_POSITION(river) = next_position;
-                if (RIVER_1ST_TRUNK_POSITION(river) - RIVER_1ST_TRUNK_SIZE(river) > 1){
+                RIVER_ITH_TRUNK_POSITION(river, 1) = next_position;
+                if (RIVER_ITH_TRUNK_POSITION(river, 0) - RIVER_ITH_TRUNK_SIZE(river, 0) > 1){
                     int randint = rand()%3;
                     if (randint == 0){
                         RIVER_TRUNK_NUMBER(river) = 3;
-                        RIVER_3RD_TRUNK_SIZE(river) = RIVER_2ND_TRUNK_SIZE(river);
-                        RIVER_3RD_TRUNK_POSITION(river) = RIVER_2ND_TRUNK_POSITION(river);
-                        RIVER_2ND_TRUNK_SIZE(river) = RIVER_1ST_TRUNK_SIZE(river);
-                        RIVER_2ND_TRUNK_POSITION(river) = RIVER_1ST_TRUNK_POSITION(river);
-                        if (RIVER_2ND_TRUNK_POSITION(river) - RIVER_2ND_TRUNK_SIZE(river) < 1) {
-                            RIVER_1ST_TRUNK_POSITION(river) = RIVER_2ND_TRUNK_POSITION(river) - RIVER_2ND_TRUNK_SIZE(river) - 1; 
+                        RIVER_ITH_TRUNK_SIZE(river, 2) = RIVER_ITH_TRUNK_SIZE(river, 1);
+                        RIVER_ITH_TRUNK_POSITION(river, 2) = RIVER_ITH_TRUNK_POSITION(river, 1);
+                        RIVER_ITH_TRUNK_SIZE(river, 1) = RIVER_ITH_TRUNK_SIZE(river, 0);
+                        RIVER_ITH_TRUNK_POSITION(river, 1) = RIVER_ITH_TRUNK_POSITION(river, 0);
+                        if (RIVER_ITH_TRUNK_POSITION(river, 1) - RIVER_ITH_TRUNK_SIZE(river, 1) < 1) {
+                            RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 1) - RIVER_ITH_TRUNK_SIZE(river, 1) - 1; 
                         }
                         else {
-                            RIVER_1ST_TRUNK_POSITION(river) = 0;
+                            RIVER_ITH_TRUNK_POSITION(river, 0) = 0;
                         }
-                        RIVER_1ST_TRUNK_SIZE(river) = 1 + (rand() % 4);
+                        RIVER_ITH_TRUNK_SIZE(river, 0) = 1 + (rand() % 4);
                     }
                 }
             }
 
         }
         else {
-            RIVER_1ST_TRUNK_POSITION(river) = RIVER_1ST_TRUNK_POSITION(river) + 1;
-            RIVER_2ND_TRUNK_POSITION(river) = RIVER_2ND_TRUNK_POSITION(river) + 1;
-            int next_position = RIVER_3RD_TRUNK_POSITION(river) + 1;
-            if (next_position - RIVER_3RD_TRUNK_SIZE(river) >= 9){
+            RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 0) + 1;
+            RIVER_ITH_TRUNK_POSITION(river, 1) = RIVER_ITH_TRUNK_POSITION(river, 1) + 1;
+            int next_position = RIVER_ITH_TRUNK_POSITION(river, 2) + 1;
+            if (next_position - RIVER_ITH_TRUNK_SIZE(river, 2) >= 9){
                 RIVER_TRUNK_NUMBER(river) = 2;
             }
             else {
-                RIVER_3RD_TRUNK_POSITION(river) = next_position;
+                RIVER_ITH_TRUNK_POSITION(river, 2) = next_position;
             }
         }
     }
