@@ -27,6 +27,10 @@
 #define RIVER_SPEED(river) (river[2])
 #define RIVER_DIRECTION(river) (river[3])
 #define RIVER_TRUNK_NUMBER(river) (river[4])
+#define RIVER_ITH_TRUNK_POSITION(river, i) (river[5+2*i])
+#define RIVER_ITH_TRUNK_SIZE(river, i) (river[6+2*i])
+
+
 #define RIVER_1ST_TRUNK_POSITION(river) (river[5])
 #define RIVER_1ST_TRUNK_SIZE(river) (river[6])
 #define RIVER_2ND_TRUNK_POSITION(river) (river[7])
