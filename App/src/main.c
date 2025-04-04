@@ -95,8 +95,6 @@ void print_death_screen(int best_score) {
   exit_game = 1; // Indique que le programme doit se terminer
 }
 
-
-
 void print_start_menu(void) {
     clear();
 
@@ -150,7 +148,6 @@ void print_start_menu(void) {
     start_game = 1; // Indique que le jeu a commencé
 }
 
-
 void print_pause_menu(void){
     clear();
 
@@ -199,7 +196,7 @@ void print_pause_menu(void){
   }
 
 
-    mvprintw(40, 10, "Jeu en pause. Appuyez sur 'p' pour reprendre.");
+    mvprintw(40, 10, "Jeu en pause. Appuyez sur 'ESPACE' pour reprendre.");
     mvprintw(42, 10, "Appuyez sur 'x' pour quitter.");
     refresh();
 
@@ -349,7 +346,7 @@ int main(void) {
       flushinp(); // Vide le tampon d'entrée pour éviter les entrées résiduelles
 
       int ch;
-      while ((ch = getch()) != 'p') {
+      while ((ch = getch()) != ' ') {
           if (ch == 'x') { // Permet de quitter même en pause
               exit_game = 1;
               break;
@@ -378,7 +375,7 @@ int main(void) {
     switch (ch) { // récupère le caractère préssé
 
     // PAUSE 
-    case 'p': // Permet d'accepter 'P' ou 'p'
+    case ' ': 
       paused = 1; // Mettre le jeu en pause
       break;
 
