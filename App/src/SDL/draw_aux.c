@@ -65,15 +65,15 @@ void render_sprite(struct Game *game, int* gameset, int clock) {
                 dest_rect.w = TILE_WIDTH*10;
                 dest_rect.h = TILE_HEIGHT*5;
                 dest_rect.x = j * TILE_WIDTH +2*clock%128;
-                dest_rect.y = (i+0.5) * TILE_HEIGHT ;
+                dest_rect.y = (i+0.2) * TILE_HEIGHT ;
                 pret = 10;
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -20, NULL, SDL_FLIP_NONE);
             }
             else if (pret == 0)  {
                 dest_rect.w = TILE_WIDTH*4.5;
                 dest_rect.h = TILE_HEIGHT*2;
                 dest_rect.x = j * TILE_WIDTH +2*clock%128;
-                dest_rect.y = i * (TILE_HEIGHT);
+                dest_rect.y = (i-0.2) * TILE_HEIGHT;
                 pret = 1;
                 SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
             }

@@ -101,7 +101,7 @@ int main(void) {
         
         render_tiles(&game, tiles, y_offset, x_offset, clock);  // Affiche les tuiles
         ground_edge_rect(&game);  // Affiche le rectangle autour du sol
-        render_sprite_mv(&game, game_state);  // Affiche le sprite
+        // render_sprite_mv(&game, game_state);  // Affiche le sprite
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
         SDL_RenderCopy(game.renderer, game.sprite_image, NULL, &game.sprite_rect);
 
