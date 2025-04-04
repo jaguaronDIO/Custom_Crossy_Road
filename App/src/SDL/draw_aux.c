@@ -23,7 +23,70 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
     }
 }
 
-void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset) {
+void render_sprite(struct Game *game, int* gameset, int clock) {
+
+    SDL_Rect src_rect = {0, 0, 600, 400};  // Rectangle source pour les tuiles
+    SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
+
+    int pret = 0;
+    for (int i = 0; i < MATRIX_HEIGHT; ++i) {
+        for (int j = 0; j < MATRIX_WIDTH; ++j) {
+            
+            // déplacement du rectangle source en fonction du type de tuile voulu
+            src_rect.x = (600 * i)%3600;
+            if ((i%6 == 0 || i%6 == 1) && pret == 0){
+                dest_rect.w = TILE_WIDTH*3;
+                dest_rect.h = TILE_HEIGHT*2;
+                if (i%6 == 1){
+                    dest_rect.x = j * TILE_WIDTH - clock%128;
+                }
+                else {
+                    dest_rect.x = j * TILE_WIDTH  + clock%128;
+                }
+                dest_rect.y = (i) * TILE_HEIGHT;
+                pret = 3;
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION-15, NULL, SDL_FLIP_NONE);
+            }
+            else if((i%6 == 2 || i%6 == 3) && pret == 0) {
+                dest_rect.w = TILE_WIDTH*2;
+                dest_rect.h = TILE_HEIGHT;
+                if (i%6 == 2) {
+                    dest_rect.x = j * TILE_WIDTH - clock%128;
+
+                }
+                else {
+                    dest_rect.x = j * TILE_WIDTH + clock%128;
+                }
+                dest_rect.y = (i + 1) * TILE_HEIGHT ;
+                pret = 2;
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -25, NULL, SDL_FLIP_NONE);
+            }
+            else if(i%6 == 4 && pret == 0) {
+                dest_rect.w = TILE_WIDTH*10;
+                dest_rect.h = TILE_HEIGHT*5;
+                dest_rect.x = j * TILE_WIDTH +2*clock%128;
+                dest_rect.y = (i+0.5) * TILE_HEIGHT ;
+                pret = 10;
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
+            }
+            else if (pret == 0)  {
+                dest_rect.w = TILE_WIDTH*4.5;
+                dest_rect.h = TILE_HEIGHT*2;
+                dest_rect.x = j * TILE_WIDTH +2*clock%128;
+                dest_rect.y = i * (TILE_HEIGHT);
+                pret = 1;
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
+            }
+            else {
+                pret -= 1;
+            }
+        } 
+    }
+    SDL_SetRenderTarget(game->renderer, NULL);
+}
+
+
+void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, int clock) {
 
     // Création d'une texture intermédiaire pour les tuiles du sol
     SDL_Texture *tile_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_WIDTH, MATRIX_HEIGHT * TILE_HEIGHT);
@@ -52,7 +115,7 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset) {
             SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
         }
     }
-
+    render_sprite(game, tiles, clock);  // Affiche les sprites
     // on va appliquer le sol final sur le rendu principal
     SDL_SetRenderTarget(game->renderer, NULL);
     
@@ -69,44 +132,6 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset) {
     SDL_DestroyTexture(tile_texture);
 }
 
-void render_sprite_mv(struct Game *game, char gamestate[MATRIX_HEIGHT_ACCESS][GS_WIDTH]
-    ) {
-
-    SDL_Rect src_rect = {0, 0, SPRITE_MV_WIDTH, SPRITE_MV_HEIGHT};  // Rectangle source pour les tuiles
-    SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
-
-    for (int i = 0; i < MATRIX_HEIGHT; ++i) {
-        if (gamestate[i][1] == 'r')
-        {
-            if (gamestate[i][3] == 3 ){
-                if (gamestate[i][5] == 'g'){
-                    src_rect.x = TRUCK_RIGHT;
-                }
-                else{
-                    src_rect.x = TRUCK_LEFT;
-                }
-            }
-            else{
-                if (gamestate[i][5] == 'g'){
-                    src_rect.x = CAR_LEFT;
-                }
-                else{
-                    src_rect.x = CAR_RIGHT;
-                }
-            }
-            for (int j = 0; j< gamestate[i][4]; i++){
-                dest_rect.w = TILE_WIDTH * gamestate[i][3];
-                dest_rect.h = TILE_HEIGHT;
-                dest_rect.x = (gamestate[i][7]+j*gamestate[i][6]) * TILE_WIDTH;
-                if (gamestate[i][5] == 'g'){
-                    dest_rect.x = SCREEN_WIDTH - dest_rect.x;
-                }
-                dest_rect.y = i * TILE_HEIGHT;
-                SDL_RenderCopy(game->renderer, game->spriteset, &src_rect, &dest_rect);
-            }                
-        }
-    }
-}
 
 void ground_edge_rect(struct Game *game) {
     // Tracer un rectangle autour de la fenêtre

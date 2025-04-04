@@ -69,9 +69,10 @@ int main(void) {
     
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     // -------------------------------------------------------------------------------------------
-
+    int clock = 0;  // pour deplacement des obstacles dynamiques
 
     while (true) {
+        clock += 1;  // incrémentation de l'horloge
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
             switch (event.type)
@@ -98,7 +99,7 @@ int main(void) {
         sprite_update(&game);
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
         
-        render_tiles(&game, tiles, y_offset, x_offset);  // Affiche les tuiles
+        render_tiles(&game, tiles, y_offset, x_offset, clock);  // Affiche les tuiles
         ground_edge_rect(&game);  // Affiche le rectangle autour du sol
         render_sprite_mv(&game, game_state);  // Affiche le sprite
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
