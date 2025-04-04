@@ -67,6 +67,21 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 #define NUNU_WIDTH 64
 #define NUNU_HEIGHT 64
 
+
+#define SPRITE_MV_WIDTH 600
+#define SPRITE_MV_HEIGHT 400
+
+// Valeurs pour les sprites en mouvement
+#define TRUCK_RIGHT 1*SPRITE_MV_WIDTH
+#define TRUCK_LEFT 2*SPRITE_MV_WIDTH
+#define CAR_LEFT 3*SPRITE_MV_WIDTH
+#define CAR_RIGHT 4*SPRITE_MV_WIDTH
+#define TRAIN 5*SPRITE_MV_WIDTH
+#define LOG 6*SPRITE_MV_WIDTH
+
+
+
+
 // ---------------------------------------------------
 
 // rotation du sol
@@ -90,6 +105,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect tree_rect;
     SDL_Texture *spruce;
     SDL_Rect spruce_rect;
+    SDL_Texture *spriteset;
 
     TTF_Font *text_font;
     SDL_Color text_color;

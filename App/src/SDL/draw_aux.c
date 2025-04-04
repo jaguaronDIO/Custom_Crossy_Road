@@ -1,6 +1,8 @@
 #include "draw_aux.h"
 #include "main_sdl.h"
 #include "main_loop.h"
+#include <SDL2/SDL_pixels.h>
+#include <SDL2/SDL_render.h>
 
 // Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
@@ -21,6 +23,71 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
         i = i + 2;
     }
 }
+
+
+
+void render_sprite(struct Game *game, int* gameset, int clock) {
+
+    SDL_Rect src_rect = {0, 0, 600, 400};  // Rectangle source pour les tuiles
+    SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
+
+    int pret = 0;
+    for (int i = 0; i < MATRIX_HEIGHT; ++i) {
+        for (int j = 0; j < MATRIX_WIDTH; ++j) {
+            
+            // déplacement du rectangle source en fonction du type de tuile voulu
+            src_rect.x = (600 * i)%3600;
+            if ((i%6 == 0 || i%6 == 1) && pret == 0){
+                dest_rect.w = TILE_WIDTH*3;
+                dest_rect.h = TILE_HEIGHT*2;
+                if (i%6 == 1){
+                    dest_rect.x = j * TILE_WIDTH - clock%128;
+                }
+                else {
+                    dest_rect.x = j * TILE_WIDTH  + clock%128;
+                }
+                dest_rect.y = (i) * TILE_HEIGHT;
+                pret = 3;
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION-15, NULL, SDL_FLIP_NONE);
+            }
+            else if((i%6 == 2 || i%6 == 3) && pret == 0) {
+                dest_rect.w = TILE_WIDTH*2;
+                dest_rect.h = TILE_HEIGHT;
+                if (i%6 == 2) {
+                    dest_rect.x = j * TILE_WIDTH - clock%128;
+
+                }
+                else {
+                    dest_rect.x = j * TILE_WIDTH + clock%128;
+                }
+                dest_rect.y = (i + 1) * TILE_HEIGHT ;
+                pret = 2;
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -25, NULL, SDL_FLIP_NONE);
+            }
+            else if(i%6 == 4 && pret == 0) {
+                dest_rect.w = TILE_WIDTH*10;
+                dest_rect.h = TILE_HEIGHT*5;
+                dest_rect.x = j * TILE_WIDTH +2*clock%128;
+                dest_rect.y = (i+0.2) * TILE_HEIGHT ;
+                pret = 10;
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -20, NULL, SDL_FLIP_NONE);
+            }
+            else if (pret == 0)  {
+                dest_rect.w = TILE_WIDTH*4.5;
+                dest_rect.h = TILE_HEIGHT*2;
+                dest_rect.x = j * TILE_WIDTH +2*clock%128;
+                dest_rect.y = (i-0.2) * TILE_HEIGHT;
+                pret = 1;
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
+            }
+            else {
+                pret -= 1;
+            }
+        } 
+    }
+    SDL_SetRenderTarget(game->renderer, NULL);
+}
+
 
 void render_sprites(struct Game *game, int line, int col, int threshold, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
     // Attention à l'ordre d'affichage (commencer par les éléments du haut puis finir avec ceux du bas)
@@ -63,7 +130,7 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
     }
 }
 
-void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock) {
 
     // Création d'une texture intermédiaire pour les tuiles du sol
     SDL_Texture *tile_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_MOD_WIDTH, MATRIX_HEIGHT * TILE_MOD_HEIGHT);
@@ -106,6 +173,8 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, cha
     
 
     // on va appliquer la fenetre final sur le rendu principal
+    render_sprite(game, tiles, clock);  // Affiche les sprites
+    // on va appliquer le sol final sur le rendu principal
     SDL_SetRenderTarget(game->renderer, NULL);
     
     SDL_Rect dest_rect_final = {  // centrage du rectangle de destination
@@ -120,6 +189,7 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, cha
     // libérer la texture temporaire
     SDL_DestroyTexture(tile_texture);
 }
+
 
 void ground_edge_rect(struct Game *game) {
     // Tracer un rectangle autour de la fenêtre

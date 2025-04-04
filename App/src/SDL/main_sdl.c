@@ -1,6 +1,8 @@
 #include "main_sdl.h"
 #include "draw_aux.h"
 #include "main_loop.h"
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_surface.h>
 
 // Définition des variables externes 
 int SCREEN_WIDTH = 0;  // est changé automatiquement lors de l'initialisation
@@ -88,9 +90,10 @@ int main(void) {
     
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     // -------------------------------------------------------------------------------------------
-
+    int clock = 0;  // pour deplacement des obstacles dynamiques
 
     while (true) {
+        clock += 1;  // incrémentation de l'horloge
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
             switch (event.type)
@@ -116,9 +119,9 @@ int main(void) {
         sprites_update(&game);  // met à jour la position des sprites
         SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
         
-        render_tiles(&game, tiles, y_offset, x_offset, game_state);  // Affiche les tuiles. Cette même fonction appelera l'afichage des sprites
-        
-        ground_edge_rect(&game);  // Affiche le rectangle pour délimiter la fenêtre
+        render_tiles(&game, tiles, y_offset, x_offset, game_state, clock);  // Affiche les tuiles
+        ground_edge_rect(&game);  // Affiche le rectangle autour du sol
+        render_sprite_mv(&game, game_state);  // Affiche le sprite
         SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
         SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
 
@@ -158,6 +161,7 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->nunu);
     SDL_DestroyTexture(game->tree);
     SDL_DestroyTexture(game->spruce);
+    SDL_DestroyTexture(game->spriteset);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
@@ -281,11 +285,20 @@ bool load_media(struct Game *game) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }
-    // il faut un rectangle sinon la texture sera affichée sur tout l'écran
-    if (SDL_QueryTexture(game->sprite_image, NULL, NULL, &game->sprite_rect.w, &game->sprite_rect.h)) {  // références du rectangle et non pas valeur
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error querying texture: %s\n", SDL_GetError());
+
+    SDL_Surface *temp_surface = IMG_Load("images/sprite_iso/tileset_sprite_en_mvt.png");
+    // Convert the surface to a texture
+    game->spriteset = SDL_CreateTextureFromSurface(game->renderer, temp_surface);
+    SDL_FreeSurface(temp_surface);
+
+    if (!game->spriteset) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Unable to create texture: %s\n", SDL_GetError());
         return true;
     }
+
+    SDL_SetTextureBlendMode(game->spriteset, SDL_BLENDMODE_BLEND);
+
+
 
     game->text_font = TTF_OpenFont("fonts/Micro5.ttf", TEXT_SIZE);
     if (!game->text_font) {
