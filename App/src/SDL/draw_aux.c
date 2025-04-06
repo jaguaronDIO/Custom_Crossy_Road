@@ -26,7 +26,7 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
 
 
 
-void render_sprite(struct Game *game, int* gameset, int clock) {
+void render_sprite_mv(struct Game *game, int* gameset, int clock_sprite) {
 
     SDL_Rect src_rect = {0, 0, 600, 400};  // Rectangle source pour les tuiles
     SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
@@ -41,10 +41,10 @@ void render_sprite(struct Game *game, int* gameset, int clock) {
                 dest_rect.w = TILE_WIDTH*3;
                 dest_rect.h = TILE_HEIGHT*2;
                 if (i%6 == 1){
-                    dest_rect.x = j * TILE_WIDTH - clock%128;
+                    dest_rect.x = j * TILE_WIDTH - clock_sprite%128;
                 }
                 else {
-                    dest_rect.x = j * TILE_WIDTH  + clock%128;
+                    dest_rect.x = j * TILE_WIDTH  + clock_sprite%128;
                 }
                 dest_rect.y = (i) * TILE_HEIGHT;
                 pret = 3;
@@ -54,11 +54,11 @@ void render_sprite(struct Game *game, int* gameset, int clock) {
                 dest_rect.w = TILE_WIDTH*2;
                 dest_rect.h = TILE_HEIGHT;
                 if (i%6 == 2) {
-                    dest_rect.x = j * TILE_WIDTH - clock%128;
+                    dest_rect.x = j * TILE_WIDTH - clock_sprite%128;
 
                 }
                 else {
-                    dest_rect.x = j * TILE_WIDTH + clock%128;
+                    dest_rect.x = j * TILE_WIDTH + clock_sprite%128;
                 }
                 dest_rect.y = (i + 1) * TILE_HEIGHT ;
                 pret = 2;
@@ -67,7 +67,7 @@ void render_sprite(struct Game *game, int* gameset, int clock) {
             else if(i%6 == 4 && pret == 0) {
                 dest_rect.w = TILE_WIDTH*10;
                 dest_rect.h = TILE_HEIGHT*5;
-                dest_rect.x = j * TILE_WIDTH +2*clock%128;
+                dest_rect.x = j * TILE_WIDTH +2*clock_sprite%128;
                 dest_rect.y = (i+0.2) * TILE_HEIGHT ;
                 pret = 10;
                 SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -20, NULL, SDL_FLIP_NONE);
@@ -75,7 +75,7 @@ void render_sprite(struct Game *game, int* gameset, int clock) {
             else if (pret == 0)  {
                 dest_rect.w = TILE_WIDTH*4.5;
                 dest_rect.h = TILE_HEIGHT*2;
-                dest_rect.x = j * TILE_WIDTH +2*clock%128;
+                dest_rect.x = j * TILE_WIDTH +2*clock_sprite%128;
                 dest_rect.y = (i-0.2) * TILE_HEIGHT;
                 pret = 1;
                 SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
@@ -90,9 +90,9 @@ void render_sprite(struct Game *game, int* gameset, int clock) {
 
 
 void render_sprites(struct Game *game, int line, int col, int threshold, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
-    // Attention à l'ordre d'affichage (commencer par les éléments du haut puis finir avec ceux du bas)
-    int ind_gs_j = col - threshold;  // indice de la matrice game_state
-    col --;
+    // Ordre d'affichage : commencer par les éléments du haut puis finir avec ceux du bas
+    // Rappel : le seuil (threshold) est le nombre de cases sur chaque côtés où le joueur ne peut pas aller
+    int ind_gs_j = col - threshold + 1;  // indice de la matrice game_state. + 1 car on enlève la première colonne pour le game_state qui dit uniquement si ligne statique ou dynamique.
     if (game_state[line][ind_gs_j] == 'o') {  // rocher
         SDL_Rect rock_rect = game->rock_rect;
         rock_rect.w = ROCK_WIDTH;
@@ -125,17 +125,19 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
     }
 
     // Affichage du personnage principal
-    if (line == sprite_y_matrix) {
+    if (line == game->sprite_y_matrix && col == (game->sprite_x_matrix + threshold)) {  // si le personnage est sur la case
+        game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+        game->sprite_rect.y = (line * TILE_MOD_HEIGHT) - (SPRITE_HEIGHT - TILE_MOD_HEIGHT);
         SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect);
     }
 }
 
-void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock) {
+void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_sprite) {
 
-    // Création d'une texture intermédiaire pour les tuiles du sol
+    // Création d'une texture intermédiaire qui sera ensuite bien placée pour l'utilisateur
     SDL_Texture *tile_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_MOD_WIDTH, MATRIX_HEIGHT * TILE_MOD_HEIGHT);
     if (!tile_texture) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating tile texture: %s\n", SDL_GetError());
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating temporary texture: %s\n", SDL_GetError());
         return;
     }
 
@@ -144,8 +146,8 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, cha
     SDL_Rect src_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH};  // Rectangle source pour les tuiles
     SDL_Rect dest_rect = {0, 0, TILE_MOD_HEIGHT, TILE_MOD_WIDTH}; // Rectangle destination pour les tuiles
 
-    for (int i = 0; i < MATRIX_HEIGHT; ++i) {
-        for (int j = 0; j < MATRIX_WIDTH; ++j) {
+    for (int i = 0; i < MATRIX_HEIGHT; i++) {
+        for (int j = 0; j < MATRIX_WIDTH; j++) {
             int tile_index = i * MATRIX_WIDTH + j;
             // déplacement du rectangle source en fonction du type de tuile voulu
             src_rect.x = TILE_WIDTH * tiles[tile_index];
@@ -157,23 +159,21 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, cha
             // applique la texture sur le rendu temporaire
             SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
 
-            int threshold = (int)(MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2;
+            int threshold = (MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2;  // seuil pour savoir si on est dans la partie jouable ou non
 
-            // si c'est en dehors de la matrice de jeu accessible par le joueur
+            // si c'est en dehors de la matrice de jeu accessible par le joueur, on noirci la case
             if (j < threshold || j >= MATRIX_WIDTH - threshold) {
-                SDL_RenderCopy(game->renderer, game->black, NULL, &dest_rect);  // ajout de la texture noire par dessus
+                SDL_RenderCopy(game->renderer, game->black, NULL, &dest_rect);
             }
-            else {
-                // si on est dans la partie jouable, afficher les sprites statiques
-                render_sprites(game, i, j, threshold, game_state);  // Affiche les sprites sur le sol de la ligne
+            else {  // sinon est dans la partie jouable, on affiche les sprites statiques
+                render_sprites(game, i, j, threshold, game_state);  // Affiche les sprites sur le sol à la case correspondante
             }
-            }
+        }
     }
-    // les deux boucles sont séparées pour éviter que le sol de la tuile suivante n'écrase les sprites
     
 
     // on va appliquer la fenetre final sur le rendu principal
-    render_sprite(game, tiles, clock);  // Affiche les sprites
+    render_sprite_mv(game, tiles, clock_sprite);  // Affiche les sprites
     // on va appliquer le sol final sur le rendu principal
     SDL_SetRenderTarget(game->renderer, NULL);
     
@@ -189,12 +189,3 @@ void render_tiles(struct Game *game, int *tiles, int y_offset, int x_offset, cha
     // libérer la texture temporaire
     SDL_DestroyTexture(tile_texture);
 }
-
-
-void ground_edge_rect(struct Game *game) {
-    // Tracer un rectangle autour de la fenêtre
-    SDL_SetRenderDrawColor(game->renderer, 20, 60, 150, 255);
-    SDL_Rect outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
-    DrawRectEmpty(game->renderer, outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
-}
-

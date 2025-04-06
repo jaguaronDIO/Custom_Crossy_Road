@@ -10,7 +10,7 @@ int SCREEN_HEIGHT = 0;
 
 
 // Fonction pour changer le game_state  (test) ---------------------A SUPPRIMER---------------------------
-void changer_game_state_test(char game_state[10][11]) {
+void changer_game_state_test(char game_state[10][11], struct Game *game) {
     char temp[11];
     // Copier la dernière ligne dans une variable temporaire
     memcpy(temp, game_state[9], sizeof(temp));
@@ -22,12 +22,26 @@ void changer_game_state_test(char game_state[10][11]) {
     memcpy(game_state[0], temp, sizeof(game_state[0]));
 
     // Modifier position sprite;
-    sprite_y_matrix ++;
+    game->sprite_y_matrix ++;
 }
 // -----------------------------------------------------------------------------------------------------------------
 
+void initialization(struct Game *game) {
+    game->y_offset = 0;
+    game->x_offset = 0;
+    game->counter_offset_y = 0;
+    game->velocity = 1;  // vitesse de déplacement de la carte
+    game->outer_rect.x = 0;
+    game->outer_rect.y = 0;
+    game->outer_rect.w = SCREEN_WIDTH;
+    game->outer_rect.h = SCREEN_HEIGHT;
+    game->sprite_x_matrix = (MATRIX_WIDTH_ACCESS / 2);
+    game->sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 2;
+}
+
 int main(void) {
     struct Game game = {  // Initialisation de la structure
+        // SDL
         .window = NULL,
         .renderer = NULL,
 
@@ -47,10 +61,17 @@ int main(void) {
 
 
         // pour le texte crossy road
-        .text_font = NULL,
-        .text_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
-        .text_rect = {100, 10, 0, 0},  // rectangle pour le texte x, y, largeur, hauteur
-        .text_image = NULL,
+        .title_font = NULL,
+        .subtitle_font = NULL,
+        .title_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
+        .title_rect = {100, 10, 0, 0},  // rectangle pour le texte x, y, largeur, hauteur
+        .title_image = NULL,
+        .subtitle_color = {255, 255, 255, 255},
+        .subtitle_rect = {100, 50, 0, 0},
+        .subtitle_image = NULL,
+
+        .pause_rect = {100, 50, 0, 0},
+        .pause_text_image = NULL,
 
         // pour le personnage
         .sprite_image = NULL,
@@ -58,6 +79,7 @@ int main(void) {
 
         // autres
         .keystate = SDL_GetKeyboardState(NULL),
+        .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
     };
 
     if (sdl_initialize(&game)) {
@@ -66,12 +88,6 @@ int main(void) {
     if (load_media(&game)) {
         game_cleanup(&game, EXIT_FAILURE);
     }
-
-    int y_offset = 0;
-    int x_offset = 0;
-    int counter_offset_y = 0;
-
-    int velocity = 1;  // vitesse de déplacement de la carte par défaut
 
     // test ------------------------------------------------------------------------------------
 
@@ -88,12 +104,19 @@ int main(void) {
         {'d', 't', 'd', 1, 15, 3, '*', '|', '*', '*', '*'},
         };
     
-    int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
+    // Normalement, il est passé en paramètre à main_sdl
     // -------------------------------------------------------------------------------------------
-    int clock = 0;  // pour deplacement des obstacles dynamiques
+    
+    bool game_running = true;  // état du jeu
+    bool init = true;  // pour le premier affichage
+    bool pause = false;  // pour le texte de pause
+    initialization(&game);  // initialisation des variables
+    int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
+
 
     while (true) {
-        clock += 1;  // incrémentation de l'horloge
+        int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
+        clock_sprite += 1;  // incrémentation de l'horloge
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
             switch (event.type)
@@ -101,11 +124,22 @@ int main(void) {
                 case SDL_QUIT:  // action de fermer la fenêtre
                     game_cleanup(&game, EXIT_SUCCESS);
                 
-                case SDL_KEYDOWN:
+                case SDL_KEYDOWN:  // action de presser une touche
                     switch (event.key.keysym.scancode)
                     {
                         case SDL_SCANCODE_ESCAPE:
                             game_cleanup(&game, EXIT_SUCCESS);
+                            break;
+                        
+                        case SDL_SCANCODE_SPACE:
+                            if (game_running) {
+                                game_running = false;
+                                pause = true;
+                                SDL_Delay(150);  // pour éviter les spams
+                            } else {
+                                game_running = true;
+                                SDL_Delay(150);  // pour éviter les spams
+                            }
                             break;
                         default:
                             break;
@@ -115,35 +149,68 @@ int main(void) {
                     break;
             }
         }
-        check_if_move(&game);  // vérifie si le personnage doit bouger (input clavier)
-        sprites_update(&game);  // met à jour la position des sprites
-        SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
+        // Vérifie si le jeu est en pause
+        if (game_running) {
+            check_if_move(&game);  // vérifie si le personnage doit bouger (input clavier)
+            sprites_update(&game);  // met à jour la position des sprites
+            SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
+            
+            render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites
+            
+            SDL_SetRenderDrawColor(game.renderer, 20, 60, 150, 255);  // Couleur du contour de la fenêtre du jeu
+            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
+            
+            // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
+            render_rect_sprites_debug(game.renderer, &game);
+            // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
+            
+            SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
+
+            SDL_Delay(16);
+
+            if (check_collision(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre ou autre collision
+                printf("Collision detected!\n");
+            }
+
+            // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
+            game.y_offset += game.velocity;
+            game.counter_offset_y += game.velocity;
+            if (ROTATION != 0.0) {  // décalage horizontal si rotation
+                while(game.counter_offset_y >= MAGIC_COOLDOWN) {
+                    game.x_offset -= 1;  // décalage horizontal
+                    game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
+                }
+            }
         
-        render_tiles(&game, tiles, y_offset, x_offset, game_state, clock);  // Affiche les tuiles
-        ground_edge_rect(&game);  // Affiche le rectangle autour du sol
-        SDL_RenderCopy(game.renderer, game.text_image, NULL, &game.text_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
-        SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
-
-        SDL_Delay(16);
-
-        // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
-        y_offset += velocity;
-        counter_offset_y += velocity;
-        if (ROTATION != 0.0) {
-            while(counter_offset_y >= MAGIC_COOLDOWN) {
-                x_offset -= 1;  // décalage horizontal
-                counter_offset_y = counter_offset_y - MAGIC_COOLDOWN;
+            if (game.y_offset >= TILE_MOD_HEIGHT) {  // on passe les lignes et on remonte le ground tile
+                game.y_offset = 0;
+                game.x_offset = 0;
+                // Recrée le sol avec une nouvelle matrice
+                changer_game_state_test(game_state, &game);  // A ENLEVER/ADAPTER C EST UN TEST /!| 
+                // On réadapte la position des sprites
+                // dans changer_game_state_test, on a incrémenté sprite_y_matrix
             }
         }
-       
-        if (y_offset >= TILE_MOD_HEIGHT) {  // on passe les lignes et on remonte le ground tile
-            y_offset = 0;
-            x_offset = 0;
-            // Recrée le sol avec une nouvelle matrice
-            changer_game_state_test(game_state);  // A ENLEVER/ADAPTER C EST UN TEST /!| 
-            tiles = conversion(game_state);
-            // On réadapte la position des sprites
-            // dans changer_game_state_test, on a incrémenté sprite_y_matrix
+        // Affichage du texte de pause
+        if (pause) {
+            game.pause_rect.x = SCREEN_WIDTH / 2 - game.pause_rect.w / 2;
+            game.pause_rect.y = SCREEN_HEIGHT / 2 - game.pause_rect.h / 2;
+            SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
+            SDL_RenderPresent(game.renderer);
+            pause = false;
+        }
+
+        if (init) {
+            init = false;
+            game_running = false;  // on arrête le jeu juste après le premier affichage
+
+            game.title_rect.x = SCREEN_WIDTH / 2 - game.title_rect.w / 2;  // centrer le texte
+            game.title_rect.y = SCREEN_HEIGHT / 2 - game.title_rect.h / 2;
+            SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
+            game.subtitle_rect.x = SCREEN_WIDTH / 2 - game.subtitle_rect.w / 2;
+            game.subtitle_rect.y = SCREEN_HEIGHT / 2 - game.subtitle_rect.h / 2 + TITLE_SIZE;
+            SDL_RenderCopy(game.renderer, game.subtitle_image, NULL, &game.subtitle_rect);
+            SDL_RenderPresent(game.renderer);
         }
     }
     return 0;
@@ -152,8 +219,11 @@ int main(void) {
 void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détruire tout ce qui est initialisé
     // Détruire les textures et autres éléments chargés
     SDL_DestroyTexture(game->sprite_image);
-    TTF_CloseFont(game->text_font);
-    SDL_DestroyTexture(game->text_image);
+    TTF_CloseFont(game->title_font);
+    TTF_CloseFont(game->subtitle_font);
+    SDL_DestroyTexture(game->title_image);
+    SDL_DestroyTexture(game->subtitle_image);
+    SDL_DestroyTexture(game->pause_text_image);
     SDL_DestroyTexture(game->tileset);
     SDL_DestroyTexture(game->black);
     SDL_DestroyTexture(game->rock);
@@ -229,7 +299,7 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
     srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
     int mix_init = Mix_Init(MIXER_FLAGS);  // retourne un nombre binaire qui indique les formats d'images supportés
-    if ((mix_init & MIXER_FLAGS) != MIXER_FLAGS) {  // il faut que les bits de img_init activés soient les mêmes que ceux voulus (png ici)
+    if ((mix_init & MIXER_FLAGS) != MIXER_FLAGS) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error initializing SDL_Mixer: %s\n", Mix_GetError());
         return true;
     }
@@ -299,26 +369,59 @@ bool load_media(struct Game *game) {
 
 
 
-    game->text_font = TTF_OpenFont("fonts/Micro5.ttf", TEXT_SIZE);
-    if (!game->text_font) {
+    game->title_font = TTF_OpenFont("fonts/Micro5.ttf", TITLE_SIZE);
+    if (!game->title_font) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Font: %s\n", TTF_GetError());
         return true;
     }
-
-    SDL_Surface *surface = TTF_RenderText_Blended(game->text_font, "Crossy Road", game->text_color);  // pour afficher du texte, fonction renvoie une surface
+    
+    SDL_Surface *surface = TTF_RenderText_Blended(game->title_font, "Crossy Road", game->title_color);  // pour afficher du texte, fonction renvoie une surface
     if (!surface) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Surface: %s\n", SDL_GetError());
         return true;
     }
-    game->text_rect.w = surface->w;  // récupère la largeur de la surface pour l'appliquer au rectangle qui nous servira à afficher le texte au bon endroit
-    game->text_rect.h = surface->h;
-    game->text_image = SDL_CreateTextureFromSurface(game->renderer, surface);  // crée une texture à partir de la surface
+    game->title_rect.w = surface->w;  // récupère la largeur de la surface pour l'appliquer au rectangle qui nous servira à afficher le texte au bon endroit
+    game->title_rect.h = surface->h;
+    game->title_image = SDL_CreateTextureFromSurface(game->renderer, surface);  // crée une texture à partir de la surface
     SDL_FreeSurface(surface);  // libère la surface qui n'est plus utile
-    if (!game->text_image) {
+    if (!game->title_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading TextTexture: %s\n", SDL_GetError());
         return true;
     }
 
+    game->subtitle_font = TTF_OpenFont("fonts/ExpletusSans.ttf", SUBTITLE_SIZE);
+    if (!game->subtitle_font) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Font: %s\n", TTF_GetError());
+        return true;
+    }
+
+    surface = TTF_RenderText_Blended(game->subtitle_font, "Appuyez sur espace pour commencer", game->subtitle_color);
+    if (!surface) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Surface: %s\n", SDL_GetError());
+        return true;
+    }
+    game->subtitle_rect.w = surface->w;
+    game->subtitle_rect.h = surface->h;
+    game->subtitle_image = SDL_CreateTextureFromSurface(game->renderer, surface);
+    SDL_FreeSurface(surface);
+    if (!game->subtitle_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading TextTexture: %s\n", SDL_GetError());
+        return true;
+    }
+
+    surface = TTF_RenderText_Blended(game->subtitle_font, "En pause (espace pour reprendre)", game->subtitle_color);
+    if (!surface) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Surface: %s\n", SDL_GetError());
+        return true;
+    }
+    game->pause_rect.w = surface->w;
+    game->pause_rect.h = surface->h;
+    game->pause_text_image = SDL_CreateTextureFromSurface(game->renderer, surface);
+    SDL_FreeSurface(surface);
+    if (!game->pause_text_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading TextTexture: %s\n", SDL_GetError());
+        return true;
+    }
 
     return false;
 }

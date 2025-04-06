@@ -19,7 +19,8 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
-#define TEXT_SIZE 78
+#define TITLE_SIZE 150
+#define SUBTITLE_SIZE 40
 #define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
 
 // ---------------------------------------------------
@@ -30,7 +31,7 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 #define MATRIX_WIDTH 16
 #define MATRIX_HEIGHT 10
 // taille tuile voulue
-#define TILE_MOD_HEIGHT 100  // taille des tuiles modifiées
+#define TILE_MOD_HEIGHT 100  // taille des tuiles (redimensionnées par SDL)
 #define TILE_MOD_WIDTH 100
 // matrice de jeu accessible et gérée par la version terminal
 #define MATRIX_WIDTH_ACCESS 10
@@ -38,8 +39,8 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
-// conseils : pour 64 : 780 et 450, pour 128 : 1400 et 900, pour 100 : 1400 et 620
-#define RECTANGLE_WIDTH 1400 // Mettre SCREEN_WIDTH pour désactiver ####
+// conseillé (taille pour 100) : 1450 et 620
+#define RECTANGLE_WIDTH 1450 // Mettre SCREEN_WIDTH pour désactiver ####
 #define RECTANGLE_HEIGHT 620  // Mettre SCREEN_HEIGHT pour désactiver ####
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
@@ -87,10 +88,18 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 // rotation du sol
 #define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
 
-// vitesse de déplacement de la carte
-extern int velocity;
+
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
+    int y_offset;  // pour le décalage vertical
+    int x_offset;  // pour le décalage horizontal
+    int counter_offset_y;  // pour le décalage horizontal
+    int velocity;  // vitesse de déplacement de la carte
+
+    int sprite_x_matrix;  // pour savoir sur quelle case se trouve le sprite principal
+    int sprite_y_matrix;
+
+    // SDL
     SDL_Window *window;
     SDL_Renderer *renderer;
 
@@ -107,11 +116,19 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect spruce_rect;
     SDL_Texture *spriteset;
 
-    TTF_Font *text_font;
-    SDL_Color text_color;
-    SDL_Rect text_rect;
-    SDL_Texture *text_image;
+    TTF_Font *title_font;
+    TTF_Font *subtitle_font;
+    SDL_Color title_color;
+    SDL_Rect title_rect;
+    SDL_Texture *title_image;
+    SDL_Color subtitle_color;
+    SDL_Rect subtitle_rect;
+    SDL_Texture *subtitle_image;
 
+    SDL_Rect pause_rect;
+    SDL_Texture *pause_text_image;
+
+    SDL_Rect outer_rect;
 
     SDL_Texture *sprite_image;
     SDL_Rect sprite_rect;
@@ -125,6 +142,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 bool load_media(struct Game *game);
 bool sdl_initialize(struct Game *game);
 void initialize_screen_resolution(void);
+void initialization(struct Game *game);
 
 // fin du jeu
 void game_cleanup(struct Game *game, int exit_status);

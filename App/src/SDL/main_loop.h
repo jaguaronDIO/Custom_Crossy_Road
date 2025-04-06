@@ -3,12 +3,10 @@
 
 #include "main_sdl.h"
 
-// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~TEMPORAIRE~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-extern int sprite_x_matrix;  // pour savoir sur quelle case se trouve le sprite principal
-extern int sprite_y_matrix;
-
 // à chaque boucle de jeu
 void sprites_update(struct Game *game);
 void check_if_move(struct Game *game);
+bool check_collision(struct Game *game);
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]);
+void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game);  // temporaire
 #endif
