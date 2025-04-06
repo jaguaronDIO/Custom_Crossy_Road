@@ -1,3 +1,4 @@
 App/bin/*
 .vscode
 *.o
+main_sdl
