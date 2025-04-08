@@ -203,28 +203,6 @@ void print_pause_menu(void){
     paused = 0; // Reprendre le jeu
 }
 
-void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength], int *x, int *y, int current_score, int best_score, int mac) {
-    // s'occupe de mettre à jour et afficher le jeu
-    clear();
-
-    update_game_state(xlength, ylength, game_state);
-    create_print_game_state(xlength, ylength, game_state, p_matrix);
-
-
-    // Collisions mortelles
-
-    if (p_matrix[*x][*y] == 'v' || p_matrix[*x][*y] == 't' || p_matrix[*x][*y] == '~') {
-        print_death_screen(best_score);
-        game_over = 1; // Indique que le jeu doit se terminer
-    }
-
-
-
-    else {
-        p_matrix[*x][*y] = 'X';
-        print_game(xlength, xlength, p_matrix, current_score, best_score, mac);
-    }
-}
 
 
 void player_on_trunk(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength], int *x, int *y, int current_score, int best_score, int mac){
@@ -315,8 +293,11 @@ int main(void) {
     use_default_colors();  // utilise les couleurs par défaut
     setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
+    while (!start_game){
+      print_start_menu();
+    }
 
-    refresh();
+    clear();
     generate_start_board(10, 11, game_state);
     create_print_game_state(10, 11, game_state, p_matrix);
     p_matrix[x][y] = 'X';
@@ -325,11 +306,6 @@ int main(void) {
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
 
-
-
-    while (!start_game){
-      print_start_menu();
-    }
 
     while (!exit_game) {
 
@@ -375,7 +351,7 @@ int main(void) {
 
 
         // met à jour l'arrière plan (tour de l'arrière plan)
-        if (clock % 30 == 0) {
+        if (clock % 2 == 0) {
           if (i == 60) {
             i = 0;
             move_window(10, 11, game_state,&x);
@@ -384,6 +360,10 @@ int main(void) {
           }
           player_on_trunk(10, 11, game_state, p_matrix, &x, &y,current_score,best_score,mac);
           update_game_state(10, 11, game_state);
+          create_print_game_state(10, 11, game_state, p_matrix);
+        }
+        if (x < 3) {
+          move_window(10, 11, game_state,&x);
           create_print_game_state(10, 11, game_state, p_matrix);
         }
 
@@ -414,15 +394,15 @@ int main(void) {
           else if (ch == 's') {
             current_score--;
           }
-          p_matrix[x][y] = 'X';
         }
-        if (x == 9 && i == 0) { // l'écran à rattrapé le joueur
+        if (x == 10 && i == 0) { // l'écran à rattrapé le joueur
           game_over = 1;
         }
 
 
 
         // Affichage
+        clear();
         if (game_over) { // Si le joueur est mort
           print_death_screen(best_score);
           if(exit_game){
@@ -430,7 +410,10 @@ int main(void) {
           }
         }
         else { // Affiche le jeu
+          create_print_game_state(10, 11, game_state, p_matrix);
+          p_matrix[x][y] = 'X';
           print_game(10, 10, p_matrix, current_score, best_score, mac);
+          refresh();
         }
 
 
