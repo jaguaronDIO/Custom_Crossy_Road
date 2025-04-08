@@ -39,14 +39,15 @@ void initialization(struct Game *game) {
 
     // initialisation du rectangle de la fenêtre de jeu (rectangle intérieur)
     int coef1 = (SCREEN_HEIGHT - RECTANGLE_HEIGHT) / 2;
-    int coef2 = (SCREEN_WIDTH - RECTANGLE_WIDTH - coef1) / 2;
+    int coef2 = (SCREEN_WIDTH - RECTANGLE_WIDTH - coef1 * 2) / 2;
     game->boudary_window_game_rect.x = coef1 + coef2;
     game->boudary_window_game_rect.y = coef1;
     game->boudary_window_game_rect.w = SCREEN_WIDTH - 2 * (coef1 + coef2);
     game->boudary_window_game_rect.h = SCREEN_HEIGHT - 2 * coef1;
 
+    // position initiale
     game->sprite_x_matrix = (MATRIX_WIDTH_ACCESS / 2);
-    game->sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 2;
+    game->sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 4;
 }
 
 int main(void) {
@@ -163,14 +164,14 @@ int main(void) {
         if (game_running) {
             clock_sprite += 1;  // incrémentation de l'horloge
             check_if_move(&game);  // vérifie si le personnage doit bouger (input clavier)
-            sprites_update(&game);  // met à jour la position des sprites
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites
             
             SDL_SetRenderDrawColor(game.renderer, 20, 60, 150, 255);  // Couleur du contour de la fenêtre du jeu
             DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
-            
+
+            sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!

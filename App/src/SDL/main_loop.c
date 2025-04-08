@@ -48,11 +48,20 @@ void check_if_move(struct Game *game) {
 }
 
 
-void sprites_update(struct Game *game) {
-    // mise à jour du sprite principal (le poulet)
+void sprites_update_collide(struct Game *game) {
     game->sprite_rect.w = SPRITE_WIDTH;
     game->sprite_rect.h = SPRITE_HEIGHT;
+
+    // Offsets de rotation (calculés par rapport au centre de la texture temporaire)
+    int offset_rot_x = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * cos(ROTATION * 3.1416 / 180.0f) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * sin(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2));
+    int offset_rot_y = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * sin(ROTATION * 3.1416 / 180.0f) + (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * cos(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2));
+
+    // Application des offsets + recentrage (comme la fentre du jeu est centrée)
+    game->sprite_rect.x += game->x_offset + offset_rot_x + ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_MOD_WIDTH) / 2);
+    game->sprite_rect.y += game->y_offset + offset_rot_y + ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_MOD_HEIGHT) / 2) - (TILE_MOD_HEIGHT / 2);
 }
+
+
 
 // Conversion du game_state en matrice de nombres
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
@@ -115,16 +124,21 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
 }
 
 bool check_collision(struct Game *game) {
-    // Vérifie si le sprite principal est en dessous du rectangle centré
-    
-    // Vérifie si le sprite principal est au-dessus du rectangle centré
+    SDL_Rect sprite = game->sprite_rect;
+    SDL_Rect bounds = game->boudary_window_game_rect;
 
-  
-
+    // Si le sprite est complètement en dehors du rectangle de la fenêtre de jeu
+    if (sprite.x + sprite.w < bounds.x ||          // à gauche
+        sprite.x > bounds.x + bounds.w ||          // à droite
+        sprite.y + sprite.h < bounds.y ||          // au-dessus
+        sprite.y > bounds.y + bounds.h) {          // en dessous
+        return true;
+    }
     return false;
 }
 
-// Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprit en raison de la rotation)
+
+// Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprite en raison de la rotation)
 void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {
     SDL_Rect marker_rect;
 
