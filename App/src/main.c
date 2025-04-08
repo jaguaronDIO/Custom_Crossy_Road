@@ -211,7 +211,7 @@ void rewrite(int xlength, int ylength, char game_state[xlength][ylength], char p
 
 
     // Met à jour la position du joueur s'il est sur une bûche
-    if (IS_RIVER(game_state[*x]) && CURRENT_SPEED(game_state[*x][2]) == SPEED(game_state[*x][2])) {
+    if (IS_RIVER(game_state[*x]) && CURRENT_SPEED(RIVER_SPEED(game_state[*x])) == SPEED(RIVER_SPEED(game_state[*x]))) {
         if (RIVER_DIRECTION(game_state[*x]) == 'g' ) { // Si la direction est gauche
             if (*y > 0) {
                 (*y)--;
@@ -289,217 +289,228 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xle
 int main(void) {
 
 
+  int sdl = 0;
+
+  if (!sdl) {
+  
   
 
-  int mac = 0;                     // Variable pour savoir si on est sur un mac
+    int mac = 0;                     // Variable pour savoir si on est sur un mac
 
-  int x = SIZE / 2, y = SIZE / 2;   // Position initiale du joueur
-  int ch;                           // Variable pour les entrées
-  int current_score = 0;            // Variable pour le score
-  int best_score = 0;               // Variable pour le meilleur score
-  int i = 0;                        // Compteur pour l'auto scrolling
-     
-
-
-  setlocale(LC_ALL, "en_US.UTF-8");
-  srand(time(NULL));
-  char game_state[10][11];
-  char p_matrix[10][10];
+    int x = SIZE / 2, y = SIZE / 2;   // Position initiale du joueur
+    int ch;                           // Variable pour les entrées
+    int current_score = 0;            // Variable pour le score
+    int best_score = 0;               // Variable pour le meilleur score
+    int i = 0;                        // Compteur pour l'auto scrolling
+      
 
 
-
-  initscr();             // met en plein écran
-  start_color();         // active les couleurs
-  raw();                 // récupère les caractères spéciaux
-  noecho();              // cache ce qui se passe dans le terminal
-  curs_set(0);           // chache la souris
-  keypad(stdscr, TRUE);  // autorise les touches spéciales
-  nodelay(stdscr, TRUE); // getch ne bloque pas le programme
-  use_default_colors();  // utilise les couleurs par défaut
-  setenv("NCURSES_NO_UTF8_ACS", "1", 1);
-
-
-  refresh();
-  generate_start_board(10, 11, game_state);
-  create_print_game_state(10, 11, game_state, p_matrix);
-  p_matrix[x][y] = 'X';
-  print_game(10, 10, p_matrix, current_score, best_score, mac);
-  struct timeval last_update, current_time;
-  gettimeofday(&last_update, NULL);
-  long time_diff = 0;
+    setlocale(LC_ALL, "en_US.UTF-8");
+    srand(time(NULL));
+    char game_state[10][11];
+    char p_matrix[10][10];
 
 
 
-  while (!start_game){
-    print_start_menu();
-  }
+    initscr();             // met en plein écran
+    start_color();         // active les couleurs
+    raw();                 // récupère les caractères spéciaux
+    noecho();              // cache ce qui se passe dans le terminal
+    curs_set(0);           // chache la souris
+    keypad(stdscr, TRUE);  // autorise les touches spéciales
+    nodelay(stdscr, TRUE); // getch ne bloque pas le programme
+    use_default_colors();  // utilise les couleurs par défaut
+    setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
-  while (!exit_game) {
 
-
-  if (paused) {
-      clear();
-      print_pause_menu();
-      refresh();
-
-      flushinp(); // Vide le tampon d'entrée pour éviter les entrées résiduelles
-
-      int ch;
-      while ((ch = getch()) != ' ') {
-          if (ch == 'x') { // Permet de quitter même en pause
-              exit_game = 1;
-              break;
-          }
-      }
-
-      paused = 0; // Reprendre le jeu
-      clear();
-      print_game(10, 10, p_matrix, current_score, best_score, mac);
-      refresh();
-      continue; // Revenir au début de la boucle principale
-  }
+    refresh();
+    generate_start_board(10, 11, game_state);
+    create_print_game_state(10, 11, game_state, p_matrix);
+    p_matrix[x][y] = 'X';
+    print_game(10, 10, p_matrix, current_score, best_score, mac);
+    struct timeval last_update, current_time;
+    gettimeofday(&last_update, NULL);
+    long time_diff = 0;
 
 
 
-    gettimeofday(&current_time, NULL);
+    while (!start_game){
+      print_start_menu();
+    }
 
-    // calcule le temps passé depuis la dernière update en microsecondes
-    time_diff = (current_time.tv_sec - last_update.tv_sec) *
-                         1000000 + // tv_sec est en secondes d'où le *1000000
-                     (current_time.tv_usec -
-                      last_update.tv_usec); // u_sec est en microsecondes donc
-                                            // là rien besoin de changer
-
-    ch = getch();
-    switch (ch) { // récupère le caractère préssé
-
-    // PAUSE 
-    case ' ': 
-      paused = 1; // Mettre le jeu en pause
-      break;
+    while (!exit_game) {
 
 
+    if (paused) {
+        clear();
+        print_pause_menu();
+        refresh();
 
-    // Gauche
-    case 'q':
-        if (y > 0){
-          if (valid_move(x, y-1, 10, 10, p_matrix)==10) {
-            y--;
-          }
-          else if (valid_move(x, y-1, 10, 10, p_matrix) == 1) {
-            print_death_screen(best_score);
-            endwin();
-            return 0;
-          }
+        flushinp(); // Vide le tampon d'entrée pour éviter les entrées résiduelles
+
+        int ch;
+        while ((ch = getch()) != ' ') {
+            if (ch == 'x') { // Permet de quitter même en pause
+                exit_game = 1;
+                break;
+            }
         }
-      clear();
-      create_print_game_state(10, 11, game_state, p_matrix);
-      p_matrix[x][y] = 'X';
-      print_game(10, 10, p_matrix, current_score, best_score, mac);
-      break;
 
-    // Droite
-    case 'd':
-        if (y < SIZE - 1){
-          if (valid_move(x, y+1, 10, 10, p_matrix)==10) {
-          y++;
-          }
-          else if (valid_move(x, y+1, 10, 10, p_matrix) == 1) {
-            print_death_screen(best_score);
-            endwin();
-            return 0;
-          }
-        }
-      clear();
-      create_print_game_state(10, 11, game_state, p_matrix);
-      p_matrix[x][y] = 'X';
-      print_game(10, 10, p_matrix, current_score, best_score, mac);
-      break;
+        paused = 0; // Reprendre le jeu
+        clear();
+        print_game(10, 10, p_matrix, current_score, best_score, mac);
+        refresh();
+        continue; // Revenir au début de la boucle principale
+    }
 
 
-    //Haut
-    case 'z':
-        if (x > 0){
-          if (valid_move(x-1, y, 10, 10, p_matrix)==10) {
-          x--;
-          current_score++;
 
-          if (x<3){
-            move_window(10, 11, game_state,&x);
+      gettimeofday(&current_time, NULL);
 
-          }
-          if (current_score > best_score) {
-            best_score = current_score;
-          }
-          }
-          else if (valid_move(x-1, y, 10, 10, p_matrix) == 1) {
-            print_death_screen(best_score);
-            endwin();
-            return 0;
-          }
-        }
-      clear();
-      create_print_game_state(10, 11, game_state, p_matrix);
-      p_matrix[x][y] = 'X';
-      print_game(10, 10, p_matrix, current_score, best_score, mac);
-      break;
+      // calcule le temps passé depuis la dernière update en microsecondes
+      time_diff = (current_time.tv_sec - last_update.tv_sec) *
+                          1000000 + // tv_sec est en secondes d'où le *1000000
+                      (current_time.tv_usec -
+                        last_update.tv_usec); // u_sec est en microsecondes donc
+                                              // là rien besoin de changer
+
+      ch = getch();
+      switch (ch) { // récupère le caractère préssé
+
+      // PAUSE 
+      case ' ': 
+        paused = 1; // Mettre le jeu en pause
+        break;
 
 
-    //Bas
-    case 's':
-        if (x < SIZE - 1){
-          if (valid_move(x+1, y, 10, 10, p_matrix)==10) {
-            x++;
-            current_score--;
-          }
-          else if (valid_move(x+1, y, 10, 10, p_matrix) == 1) {
-            print_death_screen(best_score);
-            endwin();
-            return 0;
 
+      // Gauche
+      case 'q':
+          if (y > 0){
+            if (valid_move(x, y-1, 10, 10, p_matrix)==10) {
+              y--;
+            }
+            else if (valid_move(x, y-1, 10, 10, p_matrix) == 1) {
+              print_death_screen(best_score);
+              endwin();
+              return 0;
+            }
           }
-        }
         clear();
         create_print_game_state(10, 11, game_state, p_matrix);
         p_matrix[x][y] = 'X';
-        print_game(10, 10, p_matrix,current_score, best_score,mac);
+        print_game(10, 10, p_matrix, current_score, best_score, mac);
         break;
 
-
-    case 'x':
-      endwin();
-      return 0;
-    }
-
-
-    // Si le joueur est mort
-    if (game_over) {
-      if(exit_game){
-        break;
-      }
-    }
-
-
-    // Actualise le jeu + auto scrolling
-    if (time_diff > 50000) {
-      last_update = current_time;
-      if (i == 60) {
-        i = 0;
-        if (x == 9) {
-          print_death_screen(best_score);
-          if(exit_game){
-            break;
+      // Droite
+      case 'd':
+          if (y < SIZE - 1){
+            if (valid_move(x, y+1, 10, 10, p_matrix)==10) {
+            y++;
+            }
+            else if (valid_move(x, y+1, 10, 10, p_matrix) == 1) {
+              print_death_screen(best_score);
+              endwin();
+              return 0;
+            }
           }
-        } 
-        move_window(10, 11, game_state,&x);
-      } else {
-        i++;
-      }
-      
-      rewrite(10, 11, game_state, p_matrix, &x, &y,current_score,best_score,mac);
-    }
-  }
-  endwin();
+        clear();
+        create_print_game_state(10, 11, game_state, p_matrix);
+        p_matrix[x][y] = 'X';
+        print_game(10, 10, p_matrix, current_score, best_score, mac);
+        break;
 
+
+      //Haut
+      case 'z':
+          if (x > 0){
+            if (valid_move(x-1, y, 10, 10, p_matrix)==10) {
+            x--;
+            current_score++;
+
+            if (x<3){
+              move_window(10, 11, game_state,&x);
+
+            }
+            if (current_score > best_score) {
+              best_score = current_score;
+            }
+            }
+            else if (valid_move(x-1, y, 10, 10, p_matrix) == 1) {
+              print_death_screen(best_score);
+              endwin();
+              return 0;
+            }
+          }
+        clear();
+        create_print_game_state(10, 11, game_state, p_matrix);
+        p_matrix[x][y] = 'X';
+        print_game(10, 10, p_matrix, current_score, best_score, mac);
+        break;
+
+
+      //Bas
+      case 's':
+          if (x < SIZE - 1){
+            if (valid_move(x+1, y, 10, 10, p_matrix)==10) {
+              x++;
+              current_score--;
+            }
+            else if (valid_move(x+1, y, 10, 10, p_matrix) == 1) {
+              print_death_screen(best_score);
+              endwin();
+              return 0;
+
+            }
+          }
+          clear();
+          create_print_game_state(10, 11, game_state, p_matrix);
+          p_matrix[x][y] = 'X';
+          print_game(10, 10, p_matrix,current_score, best_score,mac);
+          break;
+
+
+      case 'x':
+        endwin();
+        return 0;
+      }
+
+
+      // Si le joueur est mort
+      if (game_over) {
+        if(exit_game){
+          break;
+        }
+      }
+
+
+      // Actualise le jeu + auto scrolling
+      if (time_diff > 50000) {
+        last_update = current_time;
+        if (i == 60) {
+          i = 0;
+          if (x == 9) {
+            print_death_screen(best_score);
+            if(exit_game){
+              break;
+            }
+          } 
+          move_window(10, 11, game_state,&x);
+        } else {
+          i++;
+        }
+        
+        rewrite(10, 11, game_state, p_matrix, &x, &y,current_score,best_score,mac);
+      }
+    }
+    endwin();
+  } 
+  
+  
+  
+  
+  else {
+    // Code pour SDL ici
+  }
   return 0;
 }
