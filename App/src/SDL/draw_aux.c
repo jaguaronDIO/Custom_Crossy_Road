@@ -4,7 +4,7 @@
 #include <SDL2/SDL_pixels.h>
 #include <SDL2/SDL_render.h>
 
-// Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur
+// Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur. Le rectangle change de taille
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
     int i = 0;
     while (SCREEN_HEIGHT - i > h) {
@@ -172,8 +172,9 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     }
     
 
-    // on va appliquer la fenetre final sur le rendu principal
-    render_sprite_mv(game, tiles, clock_sprite);  // Affiche les sprites
+    render_sprite_mv(game, tiles, clock_sprite);  // Afficher les sprites dynamiques
+
+
     // on va appliquer le sol final sur le rendu principal
     SDL_SetRenderTarget(game->renderer, NULL);
     

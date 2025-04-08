@@ -117,26 +117,33 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
 bool check_collision(struct Game *game) {
     // Vérifie si le sprite principal est en dessous du rectangle centré
     
+    // Vérifie si le sprite principal est au-dessus du rectangle centré
 
   
 
     return false;
 }
 
+// Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprit en raison de la rotation)
 void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {
     SDL_Rect marker_rect;
 
-    // Centrer le rectangle sur le sprite
-    marker_rect.x = game->sprite_rect.x; // Position horizontale (alignée avec le sprite)
-    marker_rect.y = game->sprite_rect.y; // Position verticale ajustée avec le décalage
-    marker_rect.w = game->sprite_rect.w; // Largeur du rectangle (égale à celle du sprite)
-    marker_rect.h = game->sprite_rect.h; // Hauteur du rectangle (égale à celle du sprite)
+    // Centrer le rectangle sur le sprite et l'afficher
+    marker_rect.x = game->sprite_rect.x;
+    marker_rect.y = game->sprite_rect.y;
+    marker_rect.w = game->sprite_rect.w;
+    marker_rect.h = game->sprite_rect.h;
 
     // Définir la couleur rouge
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
 
     // Dessiner le rectangle
     SDL_RenderDrawRect(renderer, &marker_rect);
+
+    // Faire le contour de la fenêtre de jeu
+    SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);  // Couleur verte
+    SDL_RenderDrawRect(renderer, &game->boudary_window_game_rect);  // Dessiner le rectangle de la fenêtre de jeu
+
 
 }
 

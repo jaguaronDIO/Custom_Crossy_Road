@@ -31,10 +31,20 @@ void initialization(struct Game *game) {
     game->x_offset = 0;
     game->counter_offset_y = 0;
     game->velocity = 1;  // vitesse de déplacement de la carte
+    // initialisation du rectangle extérieur (bord de l'écran)
     game->outer_rect.x = 0;
     game->outer_rect.y = 0;
     game->outer_rect.w = SCREEN_WIDTH;
     game->outer_rect.h = SCREEN_HEIGHT;
+
+    // initialisation du rectangle de la fenêtre de jeu (rectangle intérieur)
+    int coef1 = (SCREEN_HEIGHT - RECTANGLE_HEIGHT) / 2;
+    int coef2 = (SCREEN_WIDTH - RECTANGLE_WIDTH - coef1) / 2;
+    game->boudary_window_game_rect.x = coef1 + coef2;
+    game->boudary_window_game_rect.y = coef1;
+    game->boudary_window_game_rect.w = SCREEN_WIDTH - 2 * (coef1 + coef2);
+    game->boudary_window_game_rect.h = SCREEN_HEIGHT - 2 * coef1;
+
     game->sprite_x_matrix = (MATRIX_WIDTH_ACCESS / 2);
     game->sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 2;
 }
@@ -80,6 +90,7 @@ int main(void) {
         // autres
         .keystate = SDL_GetKeyboardState(NULL),
         .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
+        .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
     };
 
     if (sdl_initialize(&game)) {
@@ -116,7 +127,6 @@ int main(void) {
 
     while (true) {
         int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
-        clock_sprite += 1;  // incrémentation de l'horloge
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
             switch (event.type)
@@ -138,7 +148,7 @@ int main(void) {
                                 SDL_Delay(150);  // pour éviter les spams
                             } else {
                                 game_running = true;
-                                SDL_Delay(150);  // pour éviter les spams
+                                SDL_Delay(150);
                             }
                             break;
                         default:
@@ -151,6 +161,7 @@ int main(void) {
         }
         // Vérifie si le jeu est en pause
         if (game_running) {
+            clock_sprite += 1;  // incrémentation de l'horloge
             check_if_move(&game);  // vérifie si le personnage doit bouger (input clavier)
             sprites_update(&game);  // met à jour la position des sprites
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
