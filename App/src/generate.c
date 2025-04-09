@@ -92,7 +92,7 @@ void generate_train(char* line, char direction, int speed){
     LINE_STATE(line) = 'd'; // dynamique
     LINE_TYPE(line) = 't'; // train
     TRAIN_DIRECTION(line) = direction; // sens
-    TRAIN_TIMER(line) = rand() % 21; // timer
+    TRAIN_TIMER(line) = TRAIN_GENERATE_TIMER; // timer
     TRAIN_HEAD_POSITION(line) = -1; // position de la tête du train
     TRAIN_SPEED(line) = speed; // vitesse du train
 }
