@@ -110,7 +110,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
         direction = 'g';
     }
     int speed = 0;
-    SET_SPEED(speed, 10);
+    SET_SPEED(speed, 15);
     SET_CURRENT_SPEED(speed, 0);
 
     randint = rand()%100;
@@ -141,7 +141,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
         generate_river(speed, direction, line);
     }
     else if (randint <= proba_river+proba_forest+proba_road+proba_train) {
-        SET_SPEED(speed, 1);
+        SET_SPEED(speed, 0);
         generate_train(line, direction, speed);
     }
     else {
