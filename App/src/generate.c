@@ -150,13 +150,13 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
 void generate_new_line(char* under_line, char* line, int difficulty){
     // crée une nouvelle ligne en prennant en compte celle d'en dessous
     if (difficulty == 0) {
-        if (IS_FOREST(line)) {
+        if (IS_FOREST(under_line)) {
             generate_line(line, 35, 4, 4, 50);
         }
-        else if (IS_ROAD(line)) {
+        else if (IS_ROAD(under_line)) {
             generate_line(line, 40, 4, 4, 45);
         }
-        else if (IS_TRAIN(line)) {
+        else if (IS_TRAIN(under_line)) {
             generate_line(line, 35, 4, 14, 40);
         }
         else {
@@ -164,13 +164,13 @@ void generate_new_line(char* under_line, char* line, int difficulty){
         }
     }
     else if (difficulty == 1) {
-        if (IS_FOREST(line)) {
+        if (IS_FOREST(under_line)) {
             generate_line(line, 50, 6, 6, 35);
         }
-        else if (IS_ROAD(line)) {
+        else if (IS_ROAD(under_line)) {
             generate_line(line, 45, 6, 6, 40);
         }
-        else if (IS_TRAIN(line)) {
+        else if (IS_TRAIN(under_line)) {
             generate_line(line, 40, 4, 18, 35);
         }
         else {
@@ -178,16 +178,16 @@ void generate_new_line(char* under_line, char* line, int difficulty){
         }
     }
     else if (difficulty == 2) {
-        if (IS_FOREST(line)) {
+        if (IS_FOREST(under_line)) {
             generate_line(line, 80, 4, 4, 10);
         }
-        else if (IS_ROAD(line)) {
+        else if (IS_ROAD(under_line)) {
             generate_line(line, 90, 4, 3, 2);
         }
-        else if (IS_TRAIN(line)) {
+        else if (IS_TRAIN(under_line)) {
             generate_line(line, 30, 15, 50, 4);
         }
-        else {
+        else{
             generate_line(line, 10, 80, 5, 1);
         }
     }
