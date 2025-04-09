@@ -350,7 +350,7 @@ int main(void) {
 
 
         // met à jour l'arrière plan (tour de l'arrière plan)
-        if (clock % 2 == 0) {
+        if (clock % 5 == 0) {
           if (i == 60) {
             i = 0;
             move_window(10, 11, game_state,&x);
