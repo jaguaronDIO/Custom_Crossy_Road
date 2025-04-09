@@ -147,23 +147,55 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
 }
 
-void generate_new_line(char* under_line, char* line){
+void generate_new_line(char* under_line, char* line, int difficulty){
     // crée une nouvelle ligne en prennant en compte celle d'en dessous
-    if (IS_FOREST(line)) {
-        generate_line(line, 40, 6, 6, 45);
+    if (difficulty == 0) {
+        if (IS_FOREST(line)) {
+            generate_line(line, 35, 4, 4, 50);
+        }
+        else if (IS_ROAD(line)) {
+            generate_line(line, 40, 4, 4, 45);
+        }
+        else if (IS_TRAIN(line)) {
+            generate_line(line, 35, 4, 14, 40);
+        }
+        else {
+            generate_line(line, 5, 20, 5, 30);
+        }
     }
-    else if (IS_ROAD(line)) {
-        generate_line(line, 60, 4, 4, 30);
+    else if (difficulty == 1) {
+        if (IS_FOREST(line)) {
+            generate_line(line, 50, 6, 6, 35);
+        }
+        else if (IS_ROAD(line)) {
+            generate_line(line, 45, 6, 6, 40);
+        }
+        else if (IS_TRAIN(line)) {
+            generate_line(line, 40, 4, 18, 35);
+        }
+        else {
+            generate_line(line, 30, 40, 5, 5);
+        }
     }
-    else if (IS_TRAIN(line)) {
-        generate_line(line, 60, 4, 24, 10);
+    else if (difficulty == 2) {
+        if (IS_FOREST(line)) {
+            generate_line(line, 80, 4, 4, 10);
+        }
+        else if (IS_ROAD(line)) {
+            generate_line(line, 90, 4, 3, 2);
+        }
+        else if (IS_TRAIN(line)) {
+            generate_line(line, 30, 15, 50, 4);
+        }
+        else {
+            generate_line(line, 10, 80, 5, 1);
+        }
     }
-    else {
-        generate_line(line, 20, 30, 5, 20);
-    }
+
+    
 }
 
-void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength]){
+void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength], int difficulty){
     // génère le game_state de départ
     for (int i = xlength-1; i >= 0; i = i-1 ) {
         if (i >= 4) {
@@ -177,7 +209,7 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
 
         }
         else {
-            generate_new_line(game_state[i+1], game_state[i]);
+            generate_new_line(game_state[i+1], game_state[i], difficulty);
         }
     }
 
