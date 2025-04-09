@@ -127,6 +127,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     SDL_Rect pause_rect;
     SDL_Texture *pause_text_image;
+    SDL_Rect death_rect;
+    SDL_Texture *death_text_image;
 
     SDL_Rect outer_rect;  // rectangle pour le contour de l'écran
     SDL_Rect boudary_window_game_rect;  // rectangle pour le contour de la fenêtre de jeu

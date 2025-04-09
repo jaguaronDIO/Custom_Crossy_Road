@@ -127,13 +127,16 @@ bool check_collision(struct Game *game) {
     SDL_Rect sprite = game->sprite_rect;
     SDL_Rect bounds = game->boudary_window_game_rect;
 
-    // Si le sprite est complètement en dehors du rectangle de la fenêtre de jeu
+    // Si le sprite est en dehors du rectangle de la fenêtre de jeu
     if (sprite.x + sprite.w < bounds.x ||          // à gauche
         sprite.x > bounds.x + bounds.w ||          // à droite
         sprite.y + sprite.h < bounds.y ||          // au-dessus
         sprite.y > bounds.y + bounds.h) {          // en dessous
         return true;
     }
+
+    // Autres collisions avec les sprites :
+
     return false;
 }
 
