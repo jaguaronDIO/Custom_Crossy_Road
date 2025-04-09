@@ -40,11 +40,11 @@ void generate_waterlily(char *line){
     }
 }
 
-void generate_road(int speed, int car_size, int car_number, char direction, int gap, char *line){
+void generate_road(int global_speed, int car_size, int car_number, char direction, int gap, char *line){
     // génère une route pour le game_state
     LINE_STATE(line) = 'd'; // spécifie que cette ligne est dynamique
     LINE_TYPE(line) = 'r'; // spécifie que cette ligne est une route
-    ROAD_SPEED(line) = speed; // vitesse des voitures
+    ROAD_SPEED(line) = global_speed; // vitesse des voitures
     ROAD_CAR_SIZE(line) = car_size; // taille des voitures
     ROAD_CAR_NUMBER(line) = car_number; // nombre de voitures
     ROAD_DIRECTION(line) = direction; // sens des voitures (d pour droite et g pour gauche)
@@ -53,12 +53,12 @@ void generate_road(int speed, int car_size, int car_number, char direction, int 
 
 }
 
-void generate_river(int speed, char direction, char* line){
+void generate_river(int global_speed, char direction, char* line){
     //  génère une rivière pour le game_state
 
     LINE_STATE(line) = 'd'; // spécifie que cette ligne est dynamique
     LINE_TYPE(line) = 'e'; // spécifie que cette ligne est une rivière
-    RIVER_SPEED(line) = speed; // vitesse des troncs
+    RIVER_SPEED(line) = global_speed; // vitesse des troncs
     RIVER_DIRECTION(line) = direction; // sens des troncs (d pour droite et g pour gauche)
     int randint = rand() % 2;
     if (randint == 0){
@@ -86,7 +86,7 @@ void generate_river(int speed, char direction, char* line){
     }
 }
 
-void generate_train(char* line, char direction, int speed){
+void generate_train(char* line, char direction, int global_speed){
     //  génère un train pour le game_state
 
     LINE_STATE(line) = 'd'; // dynamique
@@ -94,7 +94,7 @@ void generate_train(char* line, char direction, int speed){
     TRAIN_DIRECTION(line) = direction; // sens
     TRAIN_TIMER(line) = TRAIN_GENERATE_TIMER; // timer
     TRAIN_HEAD_POSITION(line) = -1; // position de la tête du train
-    TRAIN_SPEED(line) = speed; // vitesse du train
+    TRAIN_SPEED(line) = global_speed; // vitesse du train
 }
 
 void generate_line(char* line, int proba_road, int proba_river, int proba_train, int proba_forest){
@@ -109,40 +109,37 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     else {
         direction = 'g';
     }
-    int speed = 0;
-    SET_SPEED(speed, 15);
-    SET_CURRENT_SPEED(speed, 0);
+    randint = rand()%3;
+    int speed = 15 - 3*randint;
+    int global_speed = 0;
+    SET_SPEED(global_speed, speed);
+    SET_CURRENT_SPEED(global_speed, 0);
 
     randint = rand()%100;
     if (randint <= proba_road) {
         int car_number = 1 + (rand()%3);
         int car_size;
-        if (car_number < 3) {
+        if (car_number < 3 && speed >= 10) {
             car_size = 1 + (rand()%3);
         }
         else {
-            car_size = 1 + (rand()%2);
+            car_size = 1;
         }
-        int gap;
-        if ((car_number < 3)||(car_size < 2)) {
-            gap = 1 + rand()%2;
-        }
-        else {
-            gap = 1;
-        }
+        int gap = 2;
         
-        generate_road(speed, car_size, car_number, direction, gap, line);
+        
+        generate_road(global_speed, car_size, car_number, direction, gap, line);
     }
     else if (randint <= proba_road + proba_forest) {
         generate_forest(line);
         ITH_STATIC_ELEMENT(line, 5) = '#';
     }
     else if (randint <= proba_forest+proba_road+proba_river) {
-        generate_river(speed, direction, line);
+        generate_river(global_speed, direction, line);
     }
     else if (randint <= proba_river+proba_forest+proba_road+proba_train) {
-        SET_SPEED(speed, 0);
-        generate_train(line, direction, speed);
+        SET_SPEED(global_speed, 0);
+        generate_train(line, direction, global_speed);
     }
     else {
         generate_waterlily(line);
