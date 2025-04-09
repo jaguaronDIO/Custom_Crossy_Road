@@ -27,16 +27,28 @@ void changer_game_state_test(char game_state[10][11], struct Game *game) {
 // -----------------------------------------------------------------------------------------------------------------
 
 void initialization(struct Game *game) {
+    // initialisation des variables
     game->y_offset = 0;
     game->x_offset = 0;
     game->counter_offset_y = 0;
     game->velocity = 1;  // vitesse de déplacement de la carte
+    // initialisation du rectangle extérieur (bord de l'écran)
     game->outer_rect.x = 0;
     game->outer_rect.y = 0;
     game->outer_rect.w = SCREEN_WIDTH;
     game->outer_rect.h = SCREEN_HEIGHT;
+
+    // initialisation du rectangle de la fenêtre de jeu (rectangle intérieur)
+    int coef1 = (SCREEN_HEIGHT - RECTANGLE_HEIGHT) / 2;
+    int coef2 = (SCREEN_WIDTH - RECTANGLE_WIDTH - coef1 * 2) / 2;
+    game->boudary_window_game_rect.x = coef1 + coef2;
+    game->boudary_window_game_rect.y = coef1;
+    game->boudary_window_game_rect.w = SCREEN_WIDTH - 2 * (coef1 + coef2);
+    game->boudary_window_game_rect.h = SCREEN_HEIGHT - 2 * coef1;
+
+    // position initiale
     game->sprite_x_matrix = (MATRIX_WIDTH_ACCESS / 2);
-    game->sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 2;
+    game->sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 4;
 }
 
 int main(void) {
@@ -72,6 +84,8 @@ int main(void) {
 
         .pause_rect = {100, 50, 0, 0},
         .pause_text_image = NULL,
+        .death_rect = {100, 50, 0, 0},
+        .death_text_image = NULL,
 
         // pour le personnage
         .sprite_image = NULL,
@@ -80,6 +94,7 @@ int main(void) {
         // autres
         .keystate = SDL_GetKeyboardState(NULL),
         .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
+        .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
     };
 
     if (sdl_initialize(&game)) {
@@ -110,13 +125,13 @@ int main(void) {
     bool game_running = true;  // état du jeu
     bool init = true;  // pour le premier affichage
     bool pause = false;  // pour le texte de pause
+    bool death = false;  // pour le texte de mort
     initialization(&game);  // initialisation des variables
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
 
 
     while (true) {
         int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
-        clock_sprite += 1;  // incrémentation de l'horloge
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
             switch (event.type)
@@ -133,12 +148,15 @@ int main(void) {
                         
                         case SDL_SCANCODE_SPACE:
                             if (game_running) {
-                                game_running = false;
                                 pause = true;
-                                SDL_Delay(150);  // pour éviter les spams
                             } else {
+                                if (death) {  // reprise du jeu au début
+                                    initialization(&game);  // réinitialisation des variables
+                                    death = false;
+                                }
                                 game_running = true;
-                                SDL_Delay(150);  // pour éviter les spams
+                                pause = false;
+                                SDL_Delay(150);
                             }
                             break;
                         default:
@@ -151,15 +169,16 @@ int main(void) {
         }
         // Vérifie si le jeu est en pause
         if (game_running) {
+            clock_sprite += 1;  // incrémentation de l'horloge
             check_if_move(&game);  // vérifie si le personnage doit bouger (input clavier)
-            sprites_update(&game);  // met à jour la position des sprites
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites
             
             SDL_SetRenderDrawColor(game.renderer, 20, 60, 150, 255);  // Couleur du contour de la fenêtre du jeu
             DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
-            
+
+            sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
@@ -169,7 +188,7 @@ int main(void) {
             SDL_Delay(16);
 
             if (check_collision(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre ou autre collision
-                printf("Collision detected!\n");
+                death = true;
             }
 
             // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
@@ -190,27 +209,40 @@ int main(void) {
                 // On réadapte la position des sprites
                 // dans changer_game_state_test, on a incrémenté sprite_y_matrix
             }
-        }
-        // Affichage du texte de pause
-        if (pause) {
-            game.pause_rect.x = SCREEN_WIDTH / 2 - game.pause_rect.w / 2;
-            game.pause_rect.y = SCREEN_HEIGHT / 2 - game.pause_rect.h / 2;
-            SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
-            SDL_RenderPresent(game.renderer);
-            pause = false;
-        }
+            
 
-        if (init) {
-            init = false;
-            game_running = false;  // on arrête le jeu juste après le premier affichage
+            // -----------------------------------------------états du jeu -------------------------------------
+            // Affichage du texte de pause
+            if (pause) {
+                game.pause_rect.x = SCREEN_WIDTH / 2 - game.pause_rect.w / 2;
+                game.pause_rect.y = SCREEN_HEIGHT / 2 - game.pause_rect.h / 2;
+                SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
+                SDL_RenderPresent(game.renderer);
+                game_running = false;
+                SDL_Delay(150);  // pour éviter les spams
+            }
 
-            game.title_rect.x = SCREEN_WIDTH / 2 - game.title_rect.w / 2;  // centrer le texte
-            game.title_rect.y = SCREEN_HEIGHT / 2 - game.title_rect.h / 2;
-            SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
-            game.subtitle_rect.x = SCREEN_WIDTH / 2 - game.subtitle_rect.w / 2;
-            game.subtitle_rect.y = SCREEN_HEIGHT / 2 - game.subtitle_rect.h / 2 + TITLE_SIZE;
-            SDL_RenderCopy(game.renderer, game.subtitle_image, NULL, &game.subtitle_rect);
-            SDL_RenderPresent(game.renderer);
+            // Affichage du texte de mort
+            if (death) {
+                game.death_rect.x = SCREEN_WIDTH / 2 - game.death_rect.w / 2;
+                game.death_rect.y = SCREEN_HEIGHT / 2 - game.death_rect.h / 2;
+                SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
+                SDL_RenderPresent(game.renderer);
+                game_running = false;
+            }
+
+            if (init) {
+                init = false;  // l'initialisation est faite, on l'arrête
+                game_running = false;  // on arrête le jeu juste après le premier affichage
+
+                game.title_rect.x = SCREEN_WIDTH / 2 - game.title_rect.w / 2;  // centrer le texte
+                game.title_rect.y = SCREEN_HEIGHT / 2 - game.title_rect.h / 2;
+                SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
+                game.subtitle_rect.x = SCREEN_WIDTH / 2 - game.subtitle_rect.w / 2;
+                game.subtitle_rect.y = SCREEN_HEIGHT / 2 - game.subtitle_rect.h / 2 + TITLE_SIZE;
+                SDL_RenderCopy(game.renderer, game.subtitle_image, NULL, &game.subtitle_rect);
+                SDL_RenderPresent(game.renderer);
+            }
         }
     }
     return 0;
@@ -224,6 +256,7 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->title_image);
     SDL_DestroyTexture(game->subtitle_image);
     SDL_DestroyTexture(game->pause_text_image);
+    SDL_DestroyTexture(game->death_text_image);
     SDL_DestroyTexture(game->tileset);
     SDL_DestroyTexture(game->black);
     SDL_DestroyTexture(game->rock);
@@ -419,6 +452,20 @@ bool load_media(struct Game *game) {
     game->pause_text_image = SDL_CreateTextureFromSurface(game->renderer, surface);
     SDL_FreeSurface(surface);
     if (!game->pause_text_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading TextTexture: %s\n", SDL_GetError());
+        return true;
+    }
+
+    surface = TTF_RenderUTF8_Blended(game->subtitle_font, "Vous êtes mort (espace pour recommencer)", game->subtitle_color);
+    if (!surface) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Surface: %s\n", SDL_GetError());
+        return true;
+    }
+    game->death_rect.w = surface->w;
+    game->death_rect.h = surface->h;
+    game->death_text_image = SDL_CreateTextureFromSurface(game->renderer, surface);
+    SDL_FreeSurface(surface);
+    if (!game->death_text_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading TextTexture: %s\n", SDL_GetError());
         return true;
     }

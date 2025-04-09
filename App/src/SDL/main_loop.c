@@ -48,11 +48,20 @@ void check_if_move(struct Game *game) {
 }
 
 
-void sprites_update(struct Game *game) {
-    // mise à jour du sprite principal (le poulet)
+void sprites_update_collide(struct Game *game) {
     game->sprite_rect.w = SPRITE_WIDTH;
     game->sprite_rect.h = SPRITE_HEIGHT;
+
+    // Offsets de rotation (calculés par rapport au centre de la texture temporaire)
+    int offset_rot_x = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * cos(ROTATION * 3.1416 / 180.0f) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * sin(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2));
+    int offset_rot_y = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * sin(ROTATION * 3.1416 / 180.0f) + (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * cos(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2));
+
+    // Application des offsets + recentrage (comme la fentre du jeu est centrée)
+    game->sprite_rect.x += game->x_offset + offset_rot_x + ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_MOD_WIDTH) / 2);
+    game->sprite_rect.y += game->y_offset + offset_rot_y + ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_MOD_HEIGHT) / 2) - (TILE_MOD_HEIGHT / 2);
 }
+
+
 
 // Conversion du game_state en matrice de nombres
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
@@ -115,28 +124,43 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
 }
 
 bool check_collision(struct Game *game) {
-    // Vérifie si le sprite principal est en dessous du rectangle centré
-    
+    SDL_Rect sprite = game->sprite_rect;
+    SDL_Rect bounds = game->boudary_window_game_rect;
 
-  
+    // Si le sprite est en dehors du rectangle de la fenêtre de jeu
+    if (sprite.x + sprite.w < bounds.x ||          // à gauche
+        sprite.x > bounds.x + bounds.w ||          // à droite
+        sprite.y + sprite.h < bounds.y ||          // au-dessus
+        sprite.y > bounds.y + bounds.h) {          // en dessous
+        return true;
+    }
+
+    // Autres collisions avec les sprites :
 
     return false;
 }
 
+
+// Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprite en raison de la rotation)
 void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {
     SDL_Rect marker_rect;
 
-    // Centrer le rectangle sur le sprite
-    marker_rect.x = game->sprite_rect.x; // Position horizontale (alignée avec le sprite)
-    marker_rect.y = game->sprite_rect.y; // Position verticale ajustée avec le décalage
-    marker_rect.w = game->sprite_rect.w; // Largeur du rectangle (égale à celle du sprite)
-    marker_rect.h = game->sprite_rect.h; // Hauteur du rectangle (égale à celle du sprite)
+    // Centrer le rectangle sur le sprite et l'afficher
+    marker_rect.x = game->sprite_rect.x;
+    marker_rect.y = game->sprite_rect.y;
+    marker_rect.w = game->sprite_rect.w;
+    marker_rect.h = game->sprite_rect.h;
 
     // Définir la couleur rouge
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
 
     // Dessiner le rectangle
     SDL_RenderDrawRect(renderer, &marker_rect);
+
+    // Faire le contour de la fenêtre de jeu
+    SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);  // Couleur verte
+    SDL_RenderDrawRect(renderer, &game->boudary_window_game_rect);  // Dessiner le rectangle de la fenêtre de jeu
+
 
 }
 

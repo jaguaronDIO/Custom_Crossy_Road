@@ -4,7 +4,7 @@
 #include "main_sdl.h"
 
 // à chaque boucle de jeu
-void sprites_update(struct Game *game);
+void sprites_update_collide(struct Game *game);
 void check_if_move(struct Game *game);
 bool check_collision(struct Game *game);
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]);
