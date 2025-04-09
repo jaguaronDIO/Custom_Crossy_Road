@@ -306,14 +306,13 @@ int main(void) {
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
 
-
     while (!exit_game) {
 
       gettimeofday(&current_time, NULL);
 
       // calcule le temps passé depuis la dernière update en microsecondes
       time_diff = (current_time.tv_sec - last_update.tv_sec) *
-                          1000000 + // tv_sec est en secondes d'où le *1000000
+                          1000000 + // tv_sec est en secondes d'où le *1 000 000
                       (current_time.tv_usec -
                         last_update.tv_usec); // u_sec est en microsecondes donc
                                               // là rien besoin de changer
@@ -402,7 +401,6 @@ int main(void) {
 
 
         // Affichage
-        clear();
         if (game_over) { // Si le joueur est mort
           print_death_screen(best_score);
           if(exit_game){
