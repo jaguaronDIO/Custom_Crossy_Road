@@ -53,43 +53,42 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     for (int j = 0; j < ylength; j++) {
       switch (print_matrix[i][j]) {
       case 'X':
-        printw("%ls", L"🐔"); 
+        mvprintw(i, 2*j,"%ls", L"🐔"); 
         break;
       case 'o':
-        printw("%ls", L"🗿"); 
+        mvprintw(i, 2*j,"%ls", L"🗿"); 
         break;
       case '|':
-        printw("%ls", L"🌳"); 
+        mvprintw(i, 2*j,"%ls", L"🌳"); 
         break;
       case '#':
-        printw("%ls", L"🌱"); 
+        mvprintw(i, 2*j,"%ls", L"🌱"); 
         break;
       case '~':
-        printw("%ls", L"🌊"); 
+        mvprintw(i, 2*j,"%ls", L"🌊"); 
         break;
       case 'u':
-        printw("%ls", L"🌸"); 
+        mvprintw(i, 2*j,"%ls", L"🌸"); 
         break;
       case 'v':
-        printw("%ls", L"🚘"); 
+        mvprintw(i, 2*j,"%ls", L"🚘"); 
         break;
       case 't':
-        printw("%ls", L"🚃"); 
+        mvprintw(i, 2*j,"%ls", L"🚃"); 
         break;
       case 'b':
-        printw("%ls", L"🪵"); 
+        mvprintw(i, 2*j,"%ls", L"🪵"); 
         break;
       case '-':
-        printw("%ls", L"🔳"); 
+        mvprintw(i, 2*j,"%ls", L"🔳"); 
         break;
       case '=':
-        printw("%ls", L"🔲"); 
+        mvprintw(i, 2*j,"%ls", L"🔲"); 
         break;
       default:
-        printw("  "); 
+        mvprintw(i, 2*j,"  "); 
       }
     }
-    printw("\n");
   }
 
   mvprintw(0, 100, "Commandes du jeu :");
