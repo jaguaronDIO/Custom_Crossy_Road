@@ -92,10 +92,10 @@ void update_train(char* train){
     if (CURRENT_SPEED(TRAIN_SPEED(train)) == SPEED(TRAIN_SPEED(train))) {
         SET_CURRENT_SPEED(TRAIN_SPEED(train), 0);
         if (TRAIN_TIMER(train) == 0){
-            int next_position = TRAIN_HEAD_POSITION(train) + 1;
+            int next_position = TRAIN_HEAD_POSITION(train) + 2;
             if (next_position > 30){
                 TRAIN_HEAD_POSITION(train) = -1;
-                TRAIN_TIMER(train) = rand() % 21;
+                TRAIN_TIMER(train) = TRAIN_GENERATE_TIMER;
             } 
             else {
                 TRAIN_HEAD_POSITION(train) = next_position;

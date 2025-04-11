@@ -20,13 +20,13 @@ int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
 int paused = 0; // 0 = jeu en cours, 1 = jeu en pause
 
 
-void move_window(int xlength, int ylength, char game_state[xlength][ylength],int *x) {
+void move_window(int xlength, int ylength, char game_state[xlength][ylength],int *x, int difficulty) {
   // fait avancer la fenêtre
   for (int i = 8; i >= 0; i = i - 1) {
     copy_array(11, game_state[i], game_state[i + 1]);
   }
   (*x)++;
-  generate_new_line(game_state[1], game_state[0]);
+  generate_new_line(game_state[1], game_state[0], difficulty);
 }
 
 void print_death_screen(int best_score) {
@@ -273,6 +273,8 @@ int main(void) {
     int current_score = 0;            // Variable pour le score
     int best_score = 0;               // Variable pour le meilleur score
     int i = 0;                        // Compteur pour l'auto scrolling
+    int difficulty = 0;               // Variable pour la difficulté
+    int background_speed = 4;          // nombres de clocks avant d'updater l'arrière plan
       
 
 
@@ -298,7 +300,7 @@ int main(void) {
     }
 
     clear();
-    generate_start_board(10, 11, game_state);
+    generate_start_board(10, 11, game_state, difficulty);
     create_print_game_state(10, 11, game_state, p_matrix);
     p_matrix[x][y] = 'X';
     print_game(10, 10, p_matrix, current_score, best_score, mac);
@@ -350,10 +352,10 @@ int main(void) {
 
 
         // met à jour l'arrière plan (tour de l'arrière plan)
-        if (clock % 5 == 0) {
+        if (clock % background_speed == 0) {
           if (i == 60) {
             i = 0;
-            move_window(10, 11, game_state,&x);
+            move_window(10, 11, game_state,&x, difficulty);
           } else {
             i++;
           }
@@ -362,7 +364,7 @@ int main(void) {
           create_print_game_state(10, 11, game_state, p_matrix);
         }
         if (x < 3) {
-          move_window(10, 11, game_state,&x);
+          move_window(10, 11, game_state,&x, difficulty);
           create_print_game_state(10, 11, game_state, p_matrix);
         }
 
@@ -398,6 +400,22 @@ int main(void) {
           game_over = 1;
         }
 
+        // gestion de la difficulté
+        if (best_score > 250) {
+          background_speed = 1;
+        }
+        else if (best_score > 200) {
+          difficulty = 2;
+        }
+        else if (best_score > 150) {
+          background_speed = 2;
+        }
+        else if (best_score > 100) {
+          difficulty = 1;
+        }
+        else if (best_score > 50) {
+          background_speed = 3;
+        }
 
 
         // Affichage
