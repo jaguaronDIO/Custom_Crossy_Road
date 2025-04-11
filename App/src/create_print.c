@@ -129,10 +129,18 @@ void place_train(char* train, char* print_line){
 
 void create_print_train(char* train, char* print_line){
     // créer à partir d'un train du game_state une ligne exploitable par la matrice finale (que l'on va afficher)
-    for (int i = 0; i < 10; i ++){
-        print_line[i] = '=';
+    if (TRAIN_TIMER(train) > 0 && TRAIN_TIMER(train) <= 20) {
+        for (int i = 0; i < 10; i++) {
+            print_line[i] = 'a';
+        }
     }
-    place_train(train, print_line);
+    else {
+        for (int i = 0; i < 10; i ++){
+            print_line[i] = '=';
+        }
+        place_train(train, print_line);
+    }
+
 
 }
 
