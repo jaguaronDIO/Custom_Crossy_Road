@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include "../src/array.h"
+#include "test_array.h"
 
-void test_print_array() {
+void test_print_array(void) {
     printf("- Test de print_array:\n");
     char array[] = {'a', 'b', 'c'};
     printf("Résultat attendu : a b c\n");
@@ -9,7 +10,7 @@ void test_print_array() {
     print_array(3, array);
 }
 
-void test_print_matrix() {
+void test_print_matrix(void) {
     printf("- Test de print_matrix:\n");
     char matrix[2][2] = {
         {'1', '2'},
@@ -22,7 +23,7 @@ void test_print_matrix() {
     print_matrix(2, 2, matrix);
 }
 
-void test_print_array_digits() {
+void test_print_array_digits(void) {
     printf("- Test de print_array_digits:\n");
     char digits[] = {1, 2, 3};
     printf("Résultat attendu : 1 2 3\n");
@@ -30,7 +31,7 @@ void test_print_array_digits() {
     print_array_digits(3, digits);
 }
 
-void test_copy_array() {
+void test_copy_array(void) {
     printf("- Test de copy_array:\n");
     char source[] = {'x', 'y', 'z'};
     char dest[3];
@@ -44,7 +45,7 @@ void test_copy_array() {
     print_array(3, dest);
 }
 
-void test_is_equal() {
+void test_is_equal(void) {
     printf("- Test de is_equal:\n");
     char array1[] = {'a', 'b', 'c'};
     char array2[] = {'a', 'b', 'c'};
@@ -54,7 +55,7 @@ void test_is_equal() {
     printf("Résultat obtenu : %d %d\n", is_equal(array1, array2, 3), is_equal(array1, array3, 3));
 }
 
-void test_array() {
+void test_array(void) {
     printf("\nLancement de test_array...\n");
     
     test_print_array();

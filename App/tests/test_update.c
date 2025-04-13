@@ -2,8 +2,9 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../src/array.h"
+#include "test_update.h"
 
-void test_update_road() {
+void test_update_road(void) {
   // à droite
   char road_right[11] = {'d', 'r', 1, 2, 2, 'd', 2, 0};
   for (int i = 1; i<11; i++) {
@@ -21,7 +22,7 @@ void test_update_road() {
 
 }
 
-void test_update_river() {
+void test_update_river(void) {
   // à droite
   char river_right[11] = {'d', 'e', 1, 'd', 3, 0, 2, 3,2, 6, 2 };
   for (int i = 0; i < 10; i++) {
@@ -52,7 +53,7 @@ void test_update_river() {
 
 }
 
-void test_update_train() {
+void test_update_train(void) {
   // à droite
   char train_right[11] = {'d', 't', 'd', 1, 0, 3};
   for (int i = 0; i < 12; i++) {
@@ -82,7 +83,7 @@ void test_update_train() {
 
 }
 
-void test_update() {
+void test_update(void) {
   printf("\nLancement de test_update...\n");
 
   printf("Test de update_road : ");

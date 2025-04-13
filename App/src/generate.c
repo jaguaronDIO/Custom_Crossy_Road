@@ -1,7 +1,4 @@
 #include "generate.h"
-#include <ncurses.h>
-#include <stdlib.h>
-#include <unistd.h>
 
 // fonctions pour générer le game_state
 

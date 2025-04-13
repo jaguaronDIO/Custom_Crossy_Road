@@ -1,6 +1,5 @@
-#include <stdlib.h>
-#include <unistd.h>
 #include "generate.h"
+#include "update.h"
 
 // fonctions pour mettre à jour le game_state
 

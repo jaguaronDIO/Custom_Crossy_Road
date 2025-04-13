@@ -2,8 +2,9 @@
 #include <stdio.h>
 #include <assert.h>
 #include "../src/array.h"
+#include "test_generate.h"
 
-void test_generate_forest() {
+void test_generate_forest(void) {
   char line[11];
   generate_forest(line);
 
@@ -13,7 +14,7 @@ void test_generate_forest() {
   }
 }
 
-void test_generate_waterlily() {
+void test_generate_waterlily(void) {
   char line[11];
   generate_waterlily(line);
 
@@ -23,7 +24,7 @@ void test_generate_waterlily() {
   }
 }
 
-void test_generate_road() {
+void test_generate_road(void) {
   char line[11];
   int speed = 2;
   int car_size = 2;
@@ -39,7 +40,7 @@ void test_generate_road() {
          line[7] <= 9); // Position première voiture valide
 }
 
-void test_generate_river() {
+void test_generate_river(void) {
   char line[11];
   int speed = 1;
   char direction = 'd';
@@ -66,7 +67,7 @@ void test_generate_river() {
   }
 }
 
-void test_generate_train() {
+void test_generate_train(void) {
   char line[11];
   char direction = 'd';
   int speed = 3;
@@ -94,20 +95,20 @@ void test_generate_line(char line[11]) {
   }
 }
 
-void test_generate_new_line() {
+void test_generate_new_line(void) {
   char under_line[11];
   generate_line(under_line, 20, 20, 20, 20);
   char line[11];
-  generate_new_line(under_line, line);
+  generate_new_line(under_line, line, 1);
   test_generate_line(line);
 }
 
-void test_generate_start_board() {
+void test_generate_start_board(void) {
   int xlength = 10;
   int ylength = 11;
   char game_state[xlength][ylength];
 
-  generate_start_board(xlength, ylength, game_state);
+  generate_start_board(xlength, ylength, game_state, 1);
   char first_line[] = {'s', '|', '#', '#', '#', '#', '#', '#', '#', '#', '|'};
 
   for (int i = 0; i < 10; i++) {
@@ -120,7 +121,7 @@ void test_generate_start_board() {
   
 }
 
-void test_generate() {
+void test_generate(void) {
   printf("\nLancement de test_generate...\n");
 
   printf("- Test de generate_forest : ");
