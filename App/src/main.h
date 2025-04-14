@@ -160,6 +160,7 @@ void game_cleanup(struct Game *game, int exit_status);
 #include "generate.h"
 #include "update.h"
 #include "menu.h"
+#include "main_sdl.h"
 #include "draw_aux.h"
 #include "main_loop.h"
 
