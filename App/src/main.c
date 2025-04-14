@@ -1,11 +1,5 @@
 #include "main.h"
 
-
-// Définition des variables externes 
-int SCREEN_WIDTH = 100;  // est changé automatiquement lors de l'initialisation
-int SCREEN_HEIGHT = 100;
-
-
 void move_window(int xlength, int ylength, char game_state[xlength][ylength], int *x, int difficulty) {
   // fait avancer la fenêtre
   for (int i = MATRIX_HEIGHT_ACCESS - 2; i >= 0; i = i - 1) {
@@ -91,12 +85,6 @@ void initialization(struct Game *game) {
 
 
 int main(int argc, char *argv[]) {
-  char abs_path[4096];
-    if (realpath(argv[0], abs_path) != NULL) {
-        printf("Chemin absolu du programme : %s\n", abs_path);
-    } else {
-        perror("realpath");
-    }
   struct Game game = {  // Initialisation de la structure
       // SDL
       .window = NULL,
