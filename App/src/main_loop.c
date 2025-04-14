@@ -1,3 +1,4 @@
+#include "main.h"
 #include "main_loop.h"
 
 // Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression

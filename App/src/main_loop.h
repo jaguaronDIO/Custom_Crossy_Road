@@ -1,8 +1,6 @@
 #ifndef MAIN_LOOP_H
 #define MAIN_LOOP_H
 
-#include "main_sdl.h"
-
 // à chaque boucle de jeu
 void sprites_update_collide(struct Game *game);
 void check_if_move(struct Game *game);

@@ -1,8 +1,9 @@
+#include "main.h"
 #include "draw_aux.h"
-#include "main_sdl.h"
 #include "main_loop.h"
 #include <SDL2/SDL_pixels.h>
 #include <SDL2/SDL_render.h>
+
 
 // Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur. Le rectangle change de taille
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {

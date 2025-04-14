@@ -28,7 +28,7 @@ CFLAGS += $(shell pkg-config --cflags SDL2_mixer)
 LDFLAGS += $(shell pkg-config --libs SDL2_mixer)
 
 
-all: $(BINARY)
+all: $(BINARY) copy_assets
 
 $(BINARY): $(OBJS)
 	@mkdir -p $(dir $@)
@@ -42,10 +42,11 @@ clean:
 	rm -f $(OBJS) $(BINARY)
 	rm -f $(OBJS_test) $(BINARY)
 	rm -f bin/test
+	rm -rf bin/fonts bin/images
 
 .PHONY: all clean
 
-run: $(BINARY)
+run: $(BINARY) copy_assets
 	./$(BINARY)
 
 valgrind: $(BINARY)
@@ -57,3 +58,8 @@ test: $(OBJS_test)
 
 run_test: test
 	./bin/test
+
+copy_assets:
+	@mkdir -p bin/fonts bin/images
+	cp -r ressources/fonts/* bin/fonts/
+	cp -r ressources/images/* bin/images/

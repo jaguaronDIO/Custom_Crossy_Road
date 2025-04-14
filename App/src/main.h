@@ -1,7 +1,9 @@
-#ifndef MAIN_SDL_H
-#define MAIN_SDL_H
+#ifndef MAIN_H
+#define MAIN_H
 
-// Inclusion des librairies
+#define _POSIX_C_SOURCE 200112L
+
+// Inclusion des librairies externes
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_ttf.h>
@@ -9,8 +11,11 @@
 #include <SDL2/SDL_surface.h>
 #include <stdbool.h>
 #include <stdio.h>
-#include <time.h>
 #include <stdlib.h>
+#include <sys/time.h>
+#include <time.h>
+#include <unistd.h>
+#include <locale.h>
 
 // Valeurs par défaut pour la fenêtre (SCREEN_WIDTH et SCREEN_HEIGHT)
 #define WINDOW_TITLE "Crossy Road"
@@ -18,7 +23,7 @@ extern int SCREEN_WIDTH;  // il faut mettre extern car elle sera utilisée dans 
 extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initialize_screen_resolution
 
 // Valeurs par défaut pour les images, sons et polices
-#define TILESET_PATH "images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
+#define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
 #define TITLE_SIZE 150
 #define SUBTITLE_SIZE 40
@@ -147,7 +152,16 @@ bool load_media(struct Game *game);
 bool sdl_initialize(struct Game *game);
 void initialize_screen_resolution(void);
 void initialization(struct Game *game);
-
-// fin du jeu
 void game_cleanup(struct Game *game, int exit_status);
+
+// Inclusion des autres fichiers
+#include "array.h"
+#include "create_print.h"
+#include "generate.h"
+#include "update.h"
+#include "menu.h"
+#include "draw_aux.h"
+#include "main_loop.h"
+
+
 #endif
