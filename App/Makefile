@@ -18,14 +18,14 @@ LDFLAGS = -lm -v -I/usr/local/include/ncursesw -L/usr/local/lib -lncursesw
 # LDFLAGS = -lm -lncurses 
 
 # Libs
-# CFLAGS += $(shell pkg-config --cflags sdl2)
-# LDFLAGS += $(shell pkg-config --libs sdl2)
-# CFLAGS += $(shell pkg-config --cflags SDL2_image)
-# LDFLAGS += $(shell pkg-config --libs SDL2_image)
-# CFLAGS += $(shell pkg-config --cflags SDL2_ttf)
-# LDFLAGS += $(shell pkg-config --libs SDL2_ttf)
-# CFLAGS += $(shell pkg-config --cflags SDL2_mixer)
-# LDFLAGS += $(shell pkg-config --libs SDL2_mixer)
+CFLAGS += $(shell pkg-config --cflags sdl2)
+LDFLAGS += $(shell pkg-config --libs sdl2)
+CFLAGS += $(shell pkg-config --cflags SDL2_image)
+LDFLAGS += $(shell pkg-config --libs SDL2_image)
+CFLAGS += $(shell pkg-config --cflags SDL2_ttf)
+LDFLAGS += $(shell pkg-config --libs SDL2_ttf)
+CFLAGS += $(shell pkg-config --cflags SDL2_mixer)
+LDFLAGS += $(shell pkg-config --libs SDL2_mixer)
 
 
 all: $(BINARY)
