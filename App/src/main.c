@@ -78,9 +78,13 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xle
 
 int main(void) {
 
-  int sdl = 0;  // Variable pour savoir si on utilise la version graphique ou la version terminal
+  int mode_sdl = 0;  // Variable pour savoir si on utilise la version graphique ou la version terminal
+  printf("Voulez-vous utiliser le mode SDL (graphique) ? (1 pour Oui, 0 pour Non) [0 par défaut] : ");
+  if (scanf("%d", &mode_sdl) != 1 && (mode_sdl != 0)) {
+    mode_sdl = 0;  // Définit 0 par défaut si l'entrée est invalide
+  }
 
-  if (!sdl) {
+  if (!mode_sdl) {
     int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
 
     int clock = 0;                   // Variable pour savoir si on utilise la clock
@@ -279,9 +283,12 @@ int main(void) {
     }
     endwin();
   } 
-  
+  // ----------------------------------------------------------------------------------------------------------
+  // ----------------------------------------------------------------------------------------------------------
+  // ----------------------------------------------------------------------------------------------------------
+  // MODE SDL  
   else {
-    // Code pour SDL ici
+    
   }
 
   return 0;
