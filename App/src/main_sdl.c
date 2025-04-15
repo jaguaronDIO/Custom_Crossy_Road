@@ -23,8 +23,9 @@
     game->boudary_window_game_rect.h = SCREEN_HEIGHT - 2 * coef1;
   
     // position initiale
-    game->sprite_x_matrix = (MATRIX_WIDTH_ACCESS / 2);
-    game->sprite_y_matrix = MATRIX_HEIGHT_ACCESS - 4;
+    // la position du sprite /!\ X et Y inversés comparé à la version terminal
+    x = MATRIX_HEIGHT_ACCESS - 4;
+    y = MATRIX_WIDTH_ACCESS / 2;
 }
 
 
@@ -108,8 +109,6 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
     }
     SDL_SetWindowIcon(game->window, icon_surf);
     SDL_FreeSurface(icon_surf);
-
-    srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
     int mix_init = Mix_Init(MIXER_FLAGS);  // retourne un nombre binaire qui indique les formats d'images supportés
     if ((mix_init & MIXER_FLAGS) != MIXER_FLAGS) {

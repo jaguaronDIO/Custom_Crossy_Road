@@ -12,7 +12,7 @@ void check_if_move(struct Game *game) {
     
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth) {
-            game->sprite_y_matrix --;  // on monte d'une case mais normalement c'est la version du terminal qui gère ça (à adapter)
+            x --;
             move_up_auth = false;
         }
     }
@@ -21,7 +21,7 @@ void check_if_move(struct Game *game) {
     }
     if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
         if (move_down_auth) {
-            game->sprite_y_matrix ++;
+            x ++;
             move_down_auth = false;
         }
     }
@@ -30,7 +30,7 @@ void check_if_move(struct Game *game) {
     }
     if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
         if (move_left_auth) {
-            game->sprite_x_matrix --;
+            y --;
             move_left_auth = false;
         }
     }
@@ -39,7 +39,7 @@ void check_if_move(struct Game *game) {
     }
     if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
         if (move_right_auth) {
-            game->sprite_x_matrix ++;
+            y ++;
             move_right_auth = false;
         }
     }

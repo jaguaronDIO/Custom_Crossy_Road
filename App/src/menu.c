@@ -113,7 +113,7 @@ for (int i = 0; i < 28; i++) {
 
     mvprintw(35, 10, "Bienvenue dans le jeu !");
     mvprintw(37, 10, "Appuyez sur ESPACE pour commencer.");
-    mvprintw(39, 10, "Appuyez sur 'x' pour quitter.");
+    //mvprintw(39, 10, "Appuyez sur 'x' pour quitter.");
     refresh();
 
     flushinp(); // Vide le tampon d'entrée  

@@ -126,7 +126,7 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
     }
 
     // Affichage du personnage principal
-    if (line == game->sprite_y_matrix && col == (game->sprite_x_matrix + threshold)) {  // si le personnage est sur la case
+    if (line == x && col == (y + threshold)) {  // si le personnage est sur la case
         game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
         game->sprite_rect.y = (line * TILE_MOD_HEIGHT) - (SPRITE_HEIGHT - TILE_MOD_HEIGHT);
         SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect);
@@ -173,7 +173,7 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     }
     
 
-    render_sprite_mv(game, tiles, clock_sprite);  // Afficher les sprites dynamiques
+    //render_sprite_mv(game, tiles, clock_sprite);  // Afficher les sprites dynamiques
 
 
     // on va appliquer le sol final sur le rendu principal

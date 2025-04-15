@@ -22,6 +22,10 @@
 extern int SCREEN_WIDTH;  // il faut mettre extern car elle sera utilisée dans plusieurs fichiers
 extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initialize_screen_resolution
 
+// Pour la position du joueur
+extern int x;
+extern int y;
+
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
@@ -101,9 +105,6 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int x_offset;  // pour le décalage horizontal
     int counter_offset_y;  // pour le décalage horizontal
     int velocity;  // vitesse de déplacement de la carte
-
-    int sprite_x_matrix;  // pour savoir sur quelle case se trouve le sprite principal
-    int sprite_y_matrix;
 
     // SDL
     SDL_Window *window;

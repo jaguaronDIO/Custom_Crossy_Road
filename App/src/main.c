@@ -1,5 +1,7 @@
 #include "main.h"
 
+int x = MATRIX_WIDTH_ACCESS / 2, y = MATRIX_HEIGHT_ACCESS / 2;   // Position initiale du joueur
+
 
 void move_window(int xlength, int ylength, char game_state[xlength][ylength], int *x, int difficulty) {
   // fait avancer la fenêtre
@@ -104,6 +106,8 @@ int main(int argc, char *argv[]) {
       .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
     };
   
+  srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
+
 
   // Choix du mode
   int mode_sdl = 0;  // Variable pour savoir si on utilise la version graphique ou la version terminal
@@ -116,7 +120,6 @@ int main(int argc, char *argv[]) {
     int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
 
     int clock = 0;                   // Variable pour savoir si on utilise la clock
-    int x = MATRIX_WIDTH_ACCESS / 2, y = MATRIX_HEIGHT_ACCESS / 2;   // Position initiale du joueur
     int ch;                           // Variable pour les entrées
     int current_score = 0;            // Variable pour le score
     int best_score = 0;               // Variable pour le meilleur score
@@ -125,9 +128,7 @@ int main(int argc, char *argv[]) {
     int background_speed = 4;          // nombres de clocks avant d'updater l'arrière plan
       
 
-
     setlocale(LC_ALL, "en_US.UTF-8");
-    srand(time(NULL));
     char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
 
@@ -323,31 +324,19 @@ int main(int argc, char *argv[]) {
         game_cleanup(&game, EXIT_FAILURE);
     }
 
-    // test ------------------------------------------------------------------------------------
-
-    char game_state[10][11] = {
-        { 's', '|', '#', '|', 'o', 'o', '#', '#', '#', '#', '#' }, 
-        { 's', '|', '#', '|', 'o', 'o', 'o', 'o', 'o', 'o', '#' }, 
-        { 's', '~', 'u', '~', 'u', '~', '~', '~', 'u', '~', '~' }, 
-        {'d', 'r', 1, 2, 2, 'd', 2, 3, '*', '*', '*'},
-        {'d', 'r', 1, 2, 2, 'g', 2, 3, '*', '*', '*'},
-        {'d', 'e', 1, 'd', 2, 3, 2, 8, 3, '*', '*'},
-        {'d', 'e', 1, 'g', 2, 3, 2, 8, 3, '*', '*'}, 
-        {'d', 't', 'd', 1, 3, 3, '*', '*', '*', '*', '*'},
-        {'d', 't', 'g', 1, 3, 3, '*', '*', '*', '*', '*'},
-        {'d', 't', 'd', 1, 15, 3, '*', '|', '*', '*', '*'},
-        };
-    
-    // Normalement, il est passé en paramètre à main
-    // -------------------------------------------------------------------------------------------
+    char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
+    int difficulty = 0;
+    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
     
     bool game_running = true;  // état du jeu
     bool init = true;  // pour le premier affichage
     bool pause = false;  // pour le texte de pause
     bool death = false;  // pour le texte de mort
-    initialization(&game);  // initialisation des variables
+    initialization(&game);  // initialisation des variables propres à la structure Game
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
 
+    int current_score = 0;            // Variable pour le score
+    int best_score = 0;           // Variable pour le meilleur score
 
     while (true) {
         int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
@@ -424,13 +413,12 @@ int main(int argc, char *argv[]) {
                 game.y_offset = 0;
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
-                //changer_game_state_test(game_state, &game);  // A ENLEVER/ADAPTER C EST UN TEST /!| 
+                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, difficulty);
                 // On réadapte la position des sprites
-                // dans changer_game_state_test, on a incrémenté sprite_y_matrix
             }
             
 
-            // -----------------------------------------------états du jeu -------------------------------------
+            // -----------------------------------------------états du jeu-------------------------------------
             // Affichage du texte de pause
             if (pause) {
                 game.pause_rect.x = SCREEN_WIDTH / 2 - game.pause_rect.w / 2;
