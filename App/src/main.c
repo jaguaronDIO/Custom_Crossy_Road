@@ -12,7 +12,7 @@ void move_window(int xlength, int ylength, char game_state[xlength][ylength], in
   generate_new_line(game_state[1], game_state[0], difficulty);
 }
 
-void player_on_trunk(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength], int *x, int *y, int current_score, int best_score, int mac){
+void player_on_trunk(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength], int *x, int *y){
   // Met à jour la position du joueur s'il est sur une bûche
 if (IS_RIVER(game_state[*x]) && CURRENT_SPEED(RIVER_SPEED(game_state[*x])) == SPEED(RIVER_SPEED(game_state[*x]))) {
   if (RIVER_DIRECTION(game_state[*x]) == 'g' ) { // Si la direction est gauche
@@ -206,7 +206,7 @@ int main(int argc, char *argv[]) {
           } else {
             i++;
           }
-          player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix, &x, &y,current_score,best_score,mac);
+          player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix, &x, &y);
           update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
@@ -361,6 +361,11 @@ int main(int argc, char *argv[]) {
                                 if (death) {  // reprise du jeu au début
                                     initialization(&game);  // réinitialisation des variables
                                     death = false;
+                                    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                                    current_score = 0;  // réinitialisation du score
+                                    clock_sprite = 0;
+                                    difficulty = 0;  // réinitialisation de la difficulté
+
                                 }
                                 game_running = true;
                                 pause = false;
@@ -378,7 +383,10 @@ int main(int argc, char *argv[]) {
         // Vérifie si le jeu est en pause
         if (game_running) {
             clock_sprite += 1;  // incrémentation de l'horloge
-            check_if_move(&game);  // vérifie si le personnage doit bouger (input clavier)
+            check_if_move(&game, game_state);  // vérifie si le personnage doit bouger (input clavier)
+            
+            //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix, &x, &y,current_score,best_score,mac);
+            //update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites

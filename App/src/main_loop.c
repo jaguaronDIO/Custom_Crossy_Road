@@ -8,12 +8,18 @@ bool move_left_auth;
 bool move_right_auth;
 
 // Fonction gestionnaire des déplacements
-void check_if_move(struct Game *game) {
+void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
     
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth) {
             x --;
             move_up_auth = false;
+            if (valid_move_sdl(x, y, game_state) == 0) {  // si le mouvement est impossible
+                x ++;  // on annule le mouvement
+            }
+            else if (valid_move_sdl(x, y, game_state) == 1) {  // si le mouvement est mortel
+                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+            }
         }
     }
     else {
@@ -23,6 +29,12 @@ void check_if_move(struct Game *game) {
         if (move_down_auth) {
             x ++;
             move_down_auth = false;
+            if (valid_move_sdl(x, y, game_state) == 0) {  // si le mouvement est impossible
+                x --;  // on annule le mouvement
+            }
+            else if (valid_move_sdl(x, y, game_state) == 1) {  // si le mouvement est mortel
+                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+            }
         }
     }
     else {
@@ -32,6 +44,12 @@ void check_if_move(struct Game *game) {
         if (move_left_auth) {
             y --;
             move_left_auth = false;
+            if (valid_move_sdl(x, y, game_state) == 0) {  // si le mouvement est impossible
+                y ++;  // on annule le mouvement
+            }
+            else if (valid_move_sdl(x, y, game_state) == 1) {  // si le mouvement est mortel
+                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+            }
         }
     }
     else {
@@ -41,6 +59,12 @@ void check_if_move(struct Game *game) {
         if (move_right_auth) {
             y ++;
             move_right_auth = false;
+            if (valid_move_sdl(x, y, game_state) == 0) {  // si le mouvement est impossible
+                y --;  // on annule le mouvement
+            }
+            else if (valid_move_sdl(x, y, game_state) == 1) {  // si le mouvement est mortel
+                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+            }
         }
     }
     else {
@@ -48,6 +72,25 @@ void check_if_move(struct Game *game) {
     }
 }
 
+int valid_move_sdl(int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+      new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
+      // Si c'est un arbre (|), un rocher (o), ou de l'eau (~) on ne peut pas se déplacer
+      // renvoie 0 si on ne peut pas se déplacer
+      // renvoie 1 si le coup est mortel
+      // les collisions avec les sprites dynamiques seront gérées ailleurs
+  
+      if (game_state[new_x][new_y] == '|') {
+          return 0;
+      }
+      if (game_state[new_x][new_y] == 'o') {
+          return 0;
+      }
+        if (game_state[new_x][new_y] == '~') {
+        return 1;
+      }
+  
+      return 10;
+  }
 
 void sprites_update_collide(struct Game *game) {
     game->sprite_rect.w = SPRITE_WIDTH;
