@@ -1,8 +1,9 @@
+#include "main.h"
 #include "draw_aux.h"
-#include "main_sdl.h"
 #include "main_loop.h"
 #include <SDL2/SDL_pixels.h>
 #include <SDL2/SDL_render.h>
+
 
 // Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur. Le rectangle change de taille
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
@@ -23,7 +24,6 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
         i = i + 2;
     }
 }
-
 
 
 void render_sprite_mv(struct Game *game, int* gameset, int clock_sprite) {
@@ -90,42 +90,45 @@ void render_sprite_mv(struct Game *game, int* gameset, int clock_sprite) {
 
 
 void render_sprites(struct Game *game, int line, int col, int threshold, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
-    // Ordre d'affichage : commencer par les éléments du haut puis finir avec ceux du bas
+    // Ordre d'affichage : commencer par les éléments du haut puis finir avec ceux du bas et faire de gauche à droite sur une ligne
     // Rappel : le seuil (threshold) est le nombre de cases sur chaque côtés où le joueur ne peut pas aller
     int ind_gs_j = col - threshold + 1;  // indice de la matrice game_state. + 1 car on enlève la première colonne pour le game_state qui dit uniquement si ligne statique ou dynamique.
-    if (game_state[line][ind_gs_j] == 'o') {  // rocher
-        SDL_Rect rock_rect = game->rock_rect;
-        rock_rect.w = ROCK_WIDTH;
-        rock_rect.h = ROCK_HEIGHT;
 
-        // Centrer le rocher horizontalement dans la case
-        rock_rect.x = (col * TILE_MOD_WIDTH) - ((ROCK_WIDTH - TILE_MOD_WIDTH) / 2); // Ajuster pour que le rocher déborde sur les côtés
-        rock_rect.y = (line * TILE_MOD_HEIGHT) - (ROCK_HEIGHT - TILE_MOD_HEIGHT);  // Ajuster pour que le rocher déborde vers le haut
+    if (game_state[line][0] == 's') {  // si c'est une ligne dynamique, on n'affiche pas de sprites statique dessus !
+        if (game_state[line][ind_gs_j] == 'o') {  // rocher
+            SDL_Rect rock_rect = game->rock_rect;
+            rock_rect.w = ROCK_WIDTH;
+            rock_rect.h = ROCK_HEIGHT;
 
-        SDL_RenderCopy(game->renderer, game->rock, NULL, &rock_rect);
-    }
-    if (game_state[line][ind_gs_j] == 'u') {  // nunuphar
-        SDL_Rect nunu_rect = game->nunu_rect;
-        nunu_rect.w = NUNU_WIDTH;
-        nunu_rect.h = NUNU_HEIGHT;
+            // Centrer le rocher horizontalement dans la case
+            rock_rect.x = (col * TILE_MOD_WIDTH) - ((ROCK_WIDTH - TILE_MOD_WIDTH) / 2); // Ajuster pour que le rocher déborde sur les côtés
+            rock_rect.y = (line * TILE_MOD_HEIGHT) - (ROCK_HEIGHT - TILE_MOD_HEIGHT);  // Ajuster pour que le rocher déborde vers le haut
 
-        nunu_rect.x = (col * TILE_MOD_WIDTH) - ((NUNU_WIDTH - TILE_MOD_WIDTH) / 2);
-        nunu_rect.y = (line * TILE_MOD_HEIGHT) - ((NUNU_HEIGHT - TILE_MOD_HEIGHT) / 2);
+            SDL_RenderCopy(game->renderer, game->rock, NULL, &rock_rect);
+        }
+        if (game_state[line][ind_gs_j] == 'u') {  // nunuphar
+            SDL_Rect nunu_rect = game->nunu_rect;
+            nunu_rect.w = NUNU_WIDTH;
+            nunu_rect.h = NUNU_HEIGHT;
 
-        SDL_RenderCopy(game->renderer, game->nunu, NULL, &nunu_rect);
-    }
-    if (game_state[line][ind_gs_j] == '|') {  // arbre
-        SDL_Rect tree_rect = game->tree_rect;
-        tree_rect.w = TREE_WIDTH;
-        tree_rect.h = TREE_HEIGHT;
+            nunu_rect.x = (col * TILE_MOD_WIDTH) - ((NUNU_WIDTH - TILE_MOD_WIDTH) / 2);
+            nunu_rect.y = (line * TILE_MOD_HEIGHT) - ((NUNU_HEIGHT - TILE_MOD_HEIGHT) / 2);
 
-        tree_rect.x = (col * TILE_MOD_WIDTH) - ((TREE_WIDTH - TILE_MOD_WIDTH) / 2);
-        tree_rect.y = (line * TILE_MOD_HEIGHT) - (TREE_HEIGHT - TILE_MOD_HEIGHT);
-        SDL_RenderCopy(game->renderer, game->tree, NULL, &tree_rect);
+            SDL_RenderCopy(game->renderer, game->nunu, NULL, &nunu_rect);
+        }
+        if (game_state[line][ind_gs_j] == '|') {  // arbre
+            SDL_Rect tree_rect = game->tree_rect;
+            tree_rect.w = TREE_WIDTH;
+            tree_rect.h = TREE_HEIGHT;
+
+            tree_rect.x = (col * TILE_MOD_WIDTH) - ((TREE_WIDTH - TILE_MOD_WIDTH) / 2);
+            tree_rect.y = (line * TILE_MOD_HEIGHT) - (TREE_HEIGHT - TILE_MOD_HEIGHT);
+            SDL_RenderCopy(game->renderer, game->tree, NULL, &tree_rect);
+        }
     }
 
     // Affichage du personnage principal
-    if (line == game->sprite_y_matrix && col == (game->sprite_x_matrix + threshold)) {  // si le personnage est sur la case
+    if (line == x && col == (y + threshold)) {  // si le personnage est sur la case
         game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
         game->sprite_rect.y = (line * TILE_MOD_HEIGHT) - (SPRITE_HEIGHT - TILE_MOD_HEIGHT);
         SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect);
@@ -171,8 +174,8 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
         }
     }
     
-
-    render_sprite_mv(game, tiles, clock_sprite);  // Afficher les sprites dynamiques
+    // ligne temporairement désactivée
+    //render_sprite_mv(game, tiles, clock_sprite);  // Afficher les sprites dynamiques
 
 
     // on va appliquer le sol final sur le rendu principal

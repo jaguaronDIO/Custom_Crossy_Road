@@ -1,5 +1,4 @@
-#include <ncurses.h>
-
+#include "array.h"
 // fonctions pour manipuler des tableaux/matrices.
 
 void print_arrayw(int length, char array[length]) {

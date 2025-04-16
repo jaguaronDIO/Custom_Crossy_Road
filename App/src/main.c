@@ -1,295 +1,90 @@
-#define _POSIX_C_SOURCE 200112L
-#define SIZE 10
-#include <ncurses.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/time.h>
-#include <time.h>
-#include <unistd.h>
-#include <locale.h>
+#include "main.h"
 
-#include "array.h"
-#include "create_print.h"
-#include "generate.h"
-#include "update.h"
+int x = 0, y = 0;   // Position du joueur (variables globales)
 
 
-int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
-int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
-int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
-int paused = 0; // 0 = jeu en cours, 1 = jeu en pause
+int main(int argc, char *argv[]) {
+  struct Game game = {  // Initialisation de la structure (version SDL)
+      .window = NULL,
+      .renderer = NULL,
+
+      // graphiques principaux
+      .tileset = NULL,
+      .black = NULL,
+
+      // pour les sprites
+      .rock = NULL,
+      .rock_rect = {0, 0, ROCK_WIDTH, ROCK_HEIGHT},
+      .nunu = NULL,
+      .nunu_rect = {0, 0, NUNU_WIDTH, NUNU_HEIGHT},
+      .tree = NULL,
+      .tree_rect = {0, 0, TREE_WIDTH, TREE_HEIGHT},
+      .spruce = NULL,
+      .spruce_rect = {0, 0, SPRUCE_WIDTH, SPRUCE_HEIGHT},
 
 
-void move_window(int xlength, int ylength, char game_state[xlength][ylength],int *x, int difficulty) {
-  // fait avancer la fenêtre
-  for (int i = 8; i >= 0; i = i - 1) {
-    copy_array(11, game_state[i], game_state[i + 1]);
-  }
-  (*x)++;
-  generate_new_line(game_state[1], game_state[0], difficulty);
-}
+      // pour le texte crossy road
+      .title_font = NULL,
+      .subtitle_font = NULL,
+      .title_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
+      .title_rect = {100, 10, 0, 0},  // rectangle pour le texte x, y, largeur, hauteur
+      .title_image = NULL,
+      .subtitle_color = {255, 255, 255, 255},
+      .subtitle_rect = {100, 50, 0, 0},
+      .subtitle_image = NULL,
 
-void print_death_screen(int best_score) {
-  // affiche l'écran de mort
-  clear();
+      .pause_rect = {100, 50, 0, 0},
+      .pause_text_image = NULL,
+      .death_rect = {100, 50, 0, 0},
+      .death_text_image = NULL,
 
-  char* POULE[]={
+      // pour le personnage
+      .sprite_image = NULL,
+      .sprite_rect = {0, 0, 0, 0},
 
-    "                                                           ############//*%                         ",
-    "                                    #(///######////..  ##########((((((((#//.                       ",
-    "                                 %//###(((((((((((#############((((((///(((#/(/                     ",
-    "                                /(##(((((((((/////(((##########(((((((///(((#//                     ",
-    "                               *###(((((((((((((////(((#########((((((((((((#//                     ",
-    "                               /###(((((((((((((((///((##########(((((((((((#//                     ",
-    "                               ############((((((((/*,,,/##########(((((((###/(                     ",
-    "                           (##############,,,,,,..................##########,                       ",
-    "                        #############(,,,,,............................### ..                       ",
-    "                      .((#########,,,,......................................                         ",
-    "                      ((((((####,,,,...........................................                ",
-    "                     (((((((((,,,.................................................               ",
-    "                     (((((((,,,....................................................             ",
-    "                      (((((,,,.....................................................                ",
-    "                       (((,,,.......................................................               ",
-    "                         ,,,........................................................              ",
-    "                  ,,,,,,,,,,...........%%%%........................................                ",
-    "               ,....,,,,,,,...........%&%%%%........................................              ",
-    "            ,,.......,,,,,.............#&&&.........................................               ",
-    "           ,.......,,,,,,............................................................              ",
-    "          ,,.....,,,,,,,,............................................................              ",
-    "         ,,,.,,,,,,,,,,,..............................................................             ",
-    "         ***************,..............................................................           ",
-    "            ************,..............................................................           ",
-    "                 *******,...............................................................            ",
-    "                 (######................................................................           ",
-    "               ((##(####,................................................................          ",
-    "              %(##(#####,................................................................         ",
-    "              (#########,.................................................................         ",
-    "              ###(######...................................................................        ",
-    "              ######### ,,,................................................................        ",
-    "                        ,,,,,..............................................................         ",
-    "                         ,,,,,.......,,,,,,,,,,...,.,,,,,,,,,,,............................        ",
-    "                          ,,,,,,,,,,,,,,  ,,,,,,,,,,,,,,,  ,,,,,,,,,,,,,,   ,.............          ",
-    "                                                                                                    ",
-    
-    
-  };
-
-  for (int i = 0; i < 35; i++) {
-    mvprintw(i + 2, 2, "%s", POULE[i]);
-  }
-
-  printw("\n");
-  printw("\n");
-  printw("\n");
-  printw("\n");
-
-
-  mvprintw(25, 110, "You died! Your score was: %d\n", best_score);
-  mvprintw(26, 110, "Press 'x' to exit\n");
-
-  refresh();
-  flushinp(); // Vide le tampon d'entrée
-
-  // Attendre que l'utilisateur appuie sur 'x' pour continuer
-  while (getch() != 'x');
-  exit_game = 1; // Indique que le programme doit se terminer
-}
-
-void print_start_menu(void) {
-    clear();
-
-
-    char* LOGO [] ={
-      "                                                                                                                        ",
-      "     @@@@@@@@@@@%,                                                                                                      ",
-      "   ,@@@@@@@@@@@@@@@@@@@@@@%.                                                                                            ",
-      "  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@/                                                                                   ",
-      " @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@.,&/                                                                          ",
-      " @%         /@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&.                                                               ",
-      " @%      @%*      @@@,#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ &@(.                                                     ",
-      " @%      @@@@@@@@@@@@,         .%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@(                                             ",
-      " @%      @@@@@@@@@@@@,     .@@/    .%@@@@@&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&,                                  ",
-      " @%      @@@@@@@@@@@@,      ,#@      @@@          ./@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#,                        ",
-      " @@@@,          (@@@@,             (@@@@      %@@#     /@@@@*#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#               ",
-      "   /&@@@@@@@@@%,  @@@,     .@@@     .@@@      #@@#     .@@@           ,%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&/     ",
-      "            ./@@@@@@@@@@#. .@@@      @@@      #@@#     .@@@@*      .%@@@@@@@@#            (@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-      "                    @,.%@@@@@@@@@@*  @@@,     #@@#     .@@@@*      .%@@@@@@@@#            (@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-      "                    @,          ,%@@@@@@@@@&*          .@@@@@@@@@@(.     @@@@#      @@@@%,   @@@.  ,#@@@@@@@@@@@@@@@@@@@",
-      "                    @,     .@@@      @@@@&*@@@@@@@@@@&@@@@@      %@@.     /@@@@        (@@@@@@@@.     .@@@   .&@@@@@@@@@",
-      "                    @,       ,%      @@@            (@@@@@@@@@@(.         /@@@@@@@@@@%,    .&@@@.     .@@@      @@@@@@@@",
-      "                    @,     .(      (@@@@      %@@#     .@@@@*.#@@@@@@@@@&@@@@#     ./@@      @@@@@              @@@@@@@@",
-      "                    @,       .@@@      @@@      %@@#     .@@@            *&@@@@@@@@@&,         @@@@@@@@         (,@@@@@@",
-      "                    @@@@@(..@@@      @@@      %@@#     .@@@      @@@.     /@@#   /&@@@@@@@@@@@@@@@@@@      &@@@@@@@@@    ",
-      "                        %@@@@@@@@@@* @@@&     *@@#     .@@@               /@@#             #@@@@@@@@@@(    &@@@@@.      ",
-      "                                *%@@@@@@@@@%,         .@@@      @@/      /@@#      @@@      @@@@@@@@%@@@@@@@@@@        ",
-      "                                          /@@@@@@@@@@@@@@@      @@@.     /@@#      @@@      @@@@@@@@         .         ",
-      "                                                    #@@@@@@@@@@/@@@.     /@@#      @@@      @@@@@@@@                   ",
-      "                                                              ,%@@@@@@@@@&%@@#      ./@      @@@@@@@.                   ",
-      "                                                                        ,@@@@@@@@@@&.        @@@@@@                     ",
-      "                                                                                  (&@@@@@@@@@@@@@#                        ",
-      "                                                                                           .(@@                          ",
+      // autres
+      .keystate = SDL_GetKeyboardState(NULL),
+      .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
+      .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
     };
-
-  for (int i = 0; i < 28; i++) {
-    mvprintw(i + 2, 2, "%s", LOGO[i]);
-  }
-
-
-    mvprintw(35, 10, "Bienvenue dans le jeu !");
-    mvprintw(37, 10, "Appuyez sur ESPACE pour commencer.");
-    mvprintw(39, 10, "Appuyez sur 'x' pour quitter.");
-    refresh();
-
-    flushinp(); // Vide le tampon d'entrée  
-    int ch;
-    while ((ch = getch()) != ' ') {
-        // Attente que l'utilisateur appuie sur espace
-    }
-    start_game = 1; // Indique que le jeu a commencé
-}
-
-void print_pause_menu(void){
-    clear();
-
-    char* WAITING_POULE[]={
-
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&&&%(/(%&&&&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&&%#(//////((#%&&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&&(/////////(((((((&&,#&&&&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&%(*&&***(#%%#(((((((((&&    .*(%&&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&#     &&****/#(((((((((#&&#          ,#&&&@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&.         %&(****#((##%%&#/,           .**..&&@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&            ./&&&&&&#,             *%*......&&@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                             .* ............&&@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                         *%*................&&@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                    .//,....................&&@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&    ,#&&#,          ,*......................&&@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&#&%#(////(#%%/      ,*.....#&&&.............&&@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&/////////#%#(/&&      ,*.....&&#,.............&&@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&,,*/#%#(//////&&      ,*......................&&&&&@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&,,,,/#////////&&      ,*......................&&   *%&&&@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&*****/(////(&&      ,*......................&&#&&#/,.&&@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&   .,//,            ,*....................*(#&((%%(*,&&@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                    ,*...............,(&&#,        .(&&&@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                    ,*.........,*(%%(*.          ,**..&&@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                    ,*.....*#&&(.           ./........&&@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                    ,*....&&           ,***,..........&&@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                    ,*....&&       *%*................&&@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                    ,*....&&      ,*..................&&@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&                    ,*....&&      ,*...............,/&&&@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&&#(,                ,*....&&      ,*..........*(#&&&@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&&&&/.           ,*....&&.     ,*.....,/&&&&&@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&&&&&&&&&&&&&&&&&&&&&&&&&&&&&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-    "@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@"
-
-
-    };
-
-  for (int i = 0; i < 34; i++) {
-    mvprintw(i + 2, 2, "%s", WAITING_POULE[i]);
-  }
-
-
-    mvprintw(40, 10, "Jeu en pause. Appuyez sur 'ESPACE' pour reprendre.");
-    mvprintw(42, 10, "Appuyez sur 'x' pour quitter.");
-    refresh();
-
-    paused = 0; // Reprendre le jeu
-}
-
-
-
-void player_on_trunk(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[xlength][xlength], int *x, int *y, int current_score, int best_score, int mac){
-  // Met à jour la position du joueur s'il est sur une bûche
-if (IS_RIVER(game_state[*x]) && CURRENT_SPEED(RIVER_SPEED(game_state[*x])) == SPEED(RIVER_SPEED(game_state[*x]))) {
-  if (RIVER_DIRECTION(game_state[*x]) == 'g' ) { // Si la direction est gauche
-      if (*y > 0) {
-          (*y)--;
-      } else {
-          game_over = 1; // Indique que le jeu doit se terminer
-      }
-  } else if (RIVER_DIRECTION(game_state[*x]) == 'd') { // Si la direction est droite
-      if (*y < xlength - 1) {
-          (*y)++;
-      } else {
-          game_over = 1; // Indique que le jeu doit se terminer
-      }
-  }
-}
-}
-
-int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[xlength][xlength]) {
-
-  // vérifie si le mouvement est dans le terrain
-  if (new_x < 0 || new_x >= xlength || new_y < 0 || new_y >= ylength) {
-    return 0;
-  }
-
-    //Si c'est un arbre (|), un rocher (o), une voiture (v), un train (t) ou de l'eau (~) on ne peut pas se déplacer
-    // renvoie 0 si on ne peut pas se déplacer
-    // renvoie 1 si le coup est mortel
-
-    if (p_matrix[new_x][new_y] == '|') {
-        return 0;
-    }
-    if (p_matrix[new_x][new_y] == 'v') {
-        return 1;
-    }
-    if (p_matrix[new_x][new_y] == 'o') {
-        return 0;
-    }
-        if (p_matrix[new_x][new_y] == 't') {
-        return 1;
-    }
-        if (p_matrix[new_x][new_y] == '~') {
-        return 1;
-    }
-
-    return 10;
-}
-
-
-
-int main(void) {
-
-
-  int sdl = 0;
-
-  if (!sdl) {
   
-  
+  srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
-    int mac = 0;                     // Variable pour savoir si on est sur un mac
 
-    int clock = 0;                   // Variable pour savoir si on utilise la clock
-    int x = SIZE / 2, y = SIZE / 2;   // Position initiale du joueur
-    int ch;                           // Variable pour les entrées
-    int current_score = 0;            // Variable pour le score
-    int best_score = 0;               // Variable pour le meilleur score
+  // Choix du mode
+  int mode_sdl = 0;  // Variable pour savoir si on utilise la version graphique ou la version terminal
+  printf("Voulez-vous utiliser le mode SDL (graphique) ? (1 pour Oui, 0 pour Non) [0 par défaut] : ");
+  if (scanf("%d", &mode_sdl) != 1 && (mode_sdl != 0)) {
+    mode_sdl = 0;  // Définit 0 par défaut si l'entrée est invalide
+  }
+  // ----------------------------------------------------------------------
+  // Initialisation commune aux 2 modes :
+  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
+  int difficulty = 0;
+  int current_score = 0;            // Variable pour le score
+  int best_score = 0;               // Variable pour le meilleur score
+  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+
+  // ----------------------------------------------------------------------
+  if (!mode_sdl) {
+    int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
+
+    int ch;                           // Variable pour les caractères entrés dans le terminal
     int i = 0;                        // Compteur pour l'auto scrolling
-    int difficulty = 0;               // Variable pour la difficulté
+    int clock = 0;                   // Variable pour calculer quand refresh
     int background_speed = 4;          // nombres de clocks avant d'updater l'arrière plan
-      
+    
+    char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+    x = MATRIX_HEIGHT_ACCESS / 2;
+    y = MATRIX_WIDTH_ACCESS / 2;
 
-
+    // Paramétrage de ncurses
     setlocale(LC_ALL, "en_US.UTF-8");
-    srand(time(NULL));
-    char game_state[10][11];
-    char p_matrix[10][10];
-
-
-
     initscr();             // met en plein écran
     start_color();         // active les couleurs
     raw();                 // récupère les caractères spéciaux
     noecho();              // cache ce qui se passe dans le terminal
-    curs_set(0);           // chache la souris
+    curs_set(0);           // cache la souris
     keypad(stdscr, TRUE);  // autorise les touches spéciales
     nodelay(stdscr, TRUE); // getch ne bloque pas le programme
     use_default_colors();  // utilise les couleurs par défaut
@@ -300,16 +95,15 @@ int main(void) {
     }
 
     clear();
-    generate_start_board(10, 11, game_state, difficulty);
-    create_print_game_state(10, 11, game_state, p_matrix);
+    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+    create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
-    print_game(10, 10, p_matrix, current_score, best_score, mac);
+    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
     struct timeval last_update, current_time;
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
 
     while (!exit_game) {
-
       gettimeofday(&current_time, NULL);
 
       // calcule le temps passé depuis la dernière update en microsecondes
@@ -319,59 +113,53 @@ int main(void) {
                         last_update.tv_usec); // u_sec est en microsecondes donc
                                               // là rien besoin de changer
       if (time_diff > 16000) { // 16ms = 60fps
-        
-      
         // récupère le caractère préssé (tour du joueur)
         ch = getch();
         switch (ch) {
-        // PAUSE 
-        case ' ': 
-          paused = 1; // Mettre le jeu en pause
-          break;
-        // Gauche
-        case 'q':
-          y--;
-          break;
-        // Droite
-        case 'd':
-          y++;
-          break;
-        //Haut
-        case 'z':
-          x--;
-          break;
-        //Bas
-        case 's':
-          x++;
-          break;
-        case 'x':
-          endwin();
-          return 0;
+          // PAUSE 
+          case ' ': 
+            paused = 1; // Mettre le jeu en pause
+            break;
+          // Gauche
+          case 'q':
+            y--;
+            break;
+          // Droite
+          case 'd':
+            y++;
+            break;
+          //Haut
+          case 'z':
+            x--;
+            break;
+          //Bas
+          case 's':
+            x++;
+            break;
+          case 'x':
+            endwin();
+            return 0;
         }
-
-
 
         // met à jour l'arrière plan (tour de l'arrière plan)
         if (clock % background_speed == 0) {
           if (i == 60) {
             i = 0;
-            move_window(10, 11, game_state,&x, difficulty);
+            move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
           } else {
             i++;
           }
-          player_on_trunk(10, 11, game_state, p_matrix, &x, &y,current_score,best_score,mac);
-          update_game_state(10, 11, game_state);
-          create_print_game_state(10, 11, game_state, p_matrix);
+          player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
-        if (x < 3) {
-          move_window(10, 11, game_state,&x, difficulty);
-          create_print_game_state(10, 11, game_state, p_matrix);
+        if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
+          move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
-
-
 
         // collisions + calcul score
-        if (valid_move(x, y, 10, 10, p_matrix) == 0) { // pas valide
+        if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 0) { // n'est pas valide, on annule le déplacement
           if (ch == 'q') {
             y++;
           } else if (ch == 'd') {
@@ -382,7 +170,7 @@ int main(void) {
             x--;
           }
         }
-        else if (valid_move(x, y, 10, 10, p_matrix) == 1) { // mortel
+        else if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1) { // n'est pas valide et est mortel
           game_over = 1;
         }
         else { // valide
@@ -396,7 +184,7 @@ int main(void) {
             current_score--;
           }
         }
-        if (x == 10 && i == 0) { // l'écran à rattrapé le joueur
+        if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
           game_over = 1;
         }
 
@@ -426,18 +214,17 @@ int main(void) {
           }
         }
         else { // Affiche le jeu
-          create_print_game_state(10, 11, game_state, p_matrix);
+          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
-          print_game(10, 10, p_matrix, current_score, best_score, mac);
+          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
           refresh();
         }
-
 
         // Gestion du temps
         clock++;
         last_update = current_time;
       }
-
+      // ----------------
       if (paused) {
         clear();
         print_pause_menu();
@@ -455,17 +242,188 @@ int main(void) {
 
         paused = 0; // Reprendre le jeu
         clear();
-        print_game(10, 10, p_matrix, current_score, best_score, mac);
+        print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
         refresh();
         continue; // Revenir au début de la boucle principale
       }
     }
     endwin();
-  } 
-  
-  else {
-    // Code pour SDL ici
   }
+  // ----------------------------------------------------------------------------------------------------------
+  // ----------------------------------------------------------------------------------------------------------
+  // ----------------------------------------------------------------------------------------------------------
+  // MODE SDL 
+  else {
+    if (sdl_initialize(&game)) {
+        game_cleanup(&game, EXIT_FAILURE);
+    }
+    if (load_media(&game)) {
+        game_cleanup(&game, EXIT_FAILURE);
+    }
 
+    bool game_running = true;  // état du jeu
+    bool init = true;  // pour le premier affichage
+    bool pause = false;  // pour le texte de pause
+    bool death = false;  // pour le texte de mort
+    int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
+    int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
+    initialization(&game);  // initialisation des variables propres à la structure Game
+    int xold = 0;  // pour regarder si le joueur a avancé pour augmenter le score
+
+    while (true) {
+        SDL_Event event;
+        while(SDL_PollEvent(&event)) {
+            switch (event.type)
+            {
+                case SDL_QUIT:  // action de fermer la fenêtre
+                    game_cleanup(&game, EXIT_SUCCESS);
+                
+                case SDL_KEYDOWN:  // action de presser une touche
+                    switch (event.key.keysym.scancode)
+                    {
+                        case SDL_SCANCODE_ESCAPE:
+                            game_cleanup(&game, EXIT_SUCCESS);
+                            break;
+                        
+                        case SDL_SCANCODE_SPACE:
+                            if (game_running) {
+                                pause = true;
+                            } else {
+                                if (death) {  // reprise du jeu au début
+                                    initialization(&game);  // réinitialisation des variables
+                                    death = false;
+                                    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                                    tiles = conversion(game_state);
+                                    current_score = 0;  // réinitialisation du score
+                                    clock_sprite = 0;
+                                    difficulty = 0;  // réinitialisation de la difficulté
+                                    init = true;
+
+                                }
+                                game_running = true;
+                                pause = false;
+                                SDL_Delay(150);
+                            }
+                            break;
+                        default:
+                            break;
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+        // Vérifie si le jeu est en cours
+        if (game_running) {
+            clock_sprite += 1;  // incrémentation de l'horloge
+            check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
+            
+            // Vérifie si le joueur a avancé pour augmenter le score
+            if (x > xold) {
+                current_score++;
+                if (current_score > best_score) {
+                    best_score = current_score;
+                }
+            }
+            else if (x < xold) {
+                current_score--;
+            }
+            xold = x;  // met à jour la position du joueur
+            // gestion de la difficulté
+            if (best_score > 200) {
+              difficulty = 2;
+            }
+            else if (best_score > 100) {
+              difficulty = 1;
+            }
+            // gestion de la vitesse de défilement si le joueur avance vite
+            if (x < 3) {
+              game.velocity = 5;
+            }
+            else if ( x < 5 ) {
+              game.velocity = 3;
+            }
+            else {
+              game.velocity = 2;
+            }
+
+
+            //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix;
+            //update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+            SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
+            
+            render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites
+            
+            SDL_SetRenderDrawColor(game.renderer, 20, 60, 150, 255);  // Couleur du contour de la fenêtre du jeu
+            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
+
+            sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
+            // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
+            render_rect_sprites_debug(game.renderer, &game);
+            // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
+            
+            SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
+
+            SDL_Delay(16);
+
+            if (check_collision(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre ou autre collision
+                death = true;
+            }
+
+            // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
+            game.y_offset += game.velocity;
+            game.counter_offset_y += game.velocity;
+            if (ROTATION != 0.0) {  // décalage horizontal que si il y a une rotation
+                while(game.counter_offset_y >= MAGIC_COOLDOWN) {
+                    game.x_offset -= 1;  // décalage horizontal
+                    game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
+                }
+            }
+        
+            if (game.y_offset >= TILE_MOD_HEIGHT) {  // on passe les lignes et on remonte le ground tile
+                game.y_offset = 0;
+                game.x_offset = 0;
+                // Recrée le sol avec une nouvelle matrice
+                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
+                // On réadapte la position des sprites
+            }
+            
+
+            // -----------------------------------------------états du jeu-------------------------------------
+            // Affichage du texte de pause
+            if (pause) {
+                game.pause_rect.x = SCREEN_WIDTH / 2 - game.pause_rect.w / 2;
+                game.pause_rect.y = SCREEN_HEIGHT / 2 - game.pause_rect.h / 2;
+                SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
+                SDL_RenderPresent(game.renderer);
+                game_running = false;
+                SDL_Delay(150);  // pour éviter les spams
+            }
+
+            // Affichage du texte de mort
+            if (death) {
+                game.death_rect.x = SCREEN_WIDTH / 2 - game.death_rect.w / 2;
+                game.death_rect.y = SCREEN_HEIGHT / 2 - game.death_rect.h / 2;
+                SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
+                SDL_RenderPresent(game.renderer);
+                game_running = false;
+            }
+
+            if (init) {
+                init = false;  // l'initialisation est faite, on l'arrête
+                game_running = false;  // on arrête le jeu juste après le premier affichage
+
+                game.title_rect.x = SCREEN_WIDTH / 2 - game.title_rect.w / 2;  // centrer le texte
+                game.title_rect.y = SCREEN_HEIGHT / 2 - game.title_rect.h / 2;
+                SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
+                game.subtitle_rect.x = SCREEN_WIDTH / 2 - game.subtitle_rect.w / 2;
+                game.subtitle_rect.y = SCREEN_HEIGHT / 2 - game.subtitle_rect.h / 2 + TITLE_SIZE;
+                SDL_RenderCopy(game.renderer, game.subtitle_image, NULL, &game.subtitle_rect);
+                SDL_RenderPresent(game.renderer);
+            }
+        }
+      }
+    }
   return 0;
 }

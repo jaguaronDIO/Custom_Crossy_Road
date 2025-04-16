@@ -1,4 +1,7 @@
-#pragma once
+#ifndef GENERATE_H
+#define GENERATE_H
+#include <stdlib.h>
+#include <unistd.h>
 
 #define SPEED(speed) ((speed >> 4) & 0x0F)
 #define CURRENT_SPEED(speed) (speed & 0x0F)
@@ -47,3 +50,4 @@ void generate_line(char *line, int proba_road, int proba_river, int proba_train,
 void generate_new_line(char *under_line, char *line, int difficulty);
 void generate_start_board(int xlength, int ylength,
                           char game_state[xlength][ylength],int difficulty);
+#endif

@@ -13,22 +13,22 @@ OBJS_test = $(OBJS_without_main) $(patsubst %.c, obj/%.o, $(SRCS_test))
 
 # Compilation
 CC = clang
-CFLAGS = -std=gnu11 -Wall -pedantic -O3 -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw
+CFLAGS = -std=gnu11 -Wall -fno-omit-frame-pointer -pedantic -O3 -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw
 LDFLAGS = -lm -v -I/usr/local/include/ncursesw -L/usr/local/lib -lncursesw
 # LDFLAGS = -lm -lncurses 
 
 # Libs
-# CFLAGS += $(shell pkg-config --cflags sdl2)
-# LDFLAGS += $(shell pkg-config --libs sdl2)
-# CFLAGS += $(shell pkg-config --cflags SDL2_image)
-# LDFLAGS += $(shell pkg-config --libs SDL2_image)
-# CFLAGS += $(shell pkg-config --cflags SDL2_ttf)
-# LDFLAGS += $(shell pkg-config --libs SDL2_ttf)
-# CFLAGS += $(shell pkg-config --cflags SDL2_mixer)
-# LDFLAGS += $(shell pkg-config --libs SDL2_mixer)
+CFLAGS += $(shell pkg-config --cflags sdl2)
+LDFLAGS += $(shell pkg-config --libs sdl2)
+CFLAGS += $(shell pkg-config --cflags SDL2_image)
+LDFLAGS += $(shell pkg-config --libs SDL2_image)
+CFLAGS += $(shell pkg-config --cflags SDL2_ttf)
+LDFLAGS += $(shell pkg-config --libs SDL2_ttf)
+CFLAGS += $(shell pkg-config --cflags SDL2_mixer)
+LDFLAGS += $(shell pkg-config --libs SDL2_mixer)
 
 
-all: $(BINARY)
+all: $(BINARY) copy_assets
 
 $(BINARY): $(OBJS)
 	@mkdir -p $(dir $@)
@@ -42,10 +42,11 @@ clean:
 	rm -f $(OBJS) $(BINARY)
 	rm -f $(OBJS_test) $(BINARY)
 	rm -f bin/test
+	rm -rf bin/fonts bin/images
 
 .PHONY: all clean
 
-run: $(BINARY)
+run: $(BINARY) copy_assets
 	./$(BINARY)
 
 valgrind: $(BINARY)
@@ -57,3 +58,8 @@ test: $(OBJS_test)
 
 run_test: test
 	./bin/test
+
+copy_assets:
+	@mkdir -p bin/fonts bin/images
+	cp -r ressources/fonts/* bin/fonts/
+	cp -r ressources/images/* bin/images/

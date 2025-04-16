@@ -2,8 +2,10 @@
 #include "../src/array.h"
 #include <assert.h>
 #include <stdio.h>
+#include "test_create_print.h"
+#include "../src/menu.h"
 
-void test_create_print_static() {
+void test_create_print_static(void) {
     char static_line[11] = {'s', '|', '#', '~', 'u', 'o', '#', '#', '#', '#', '#'}; // ligne statique avec tous les éléments possibles
     char print_line[10];
     create_print_static(static_line, print_line);
@@ -11,7 +13,7 @@ void test_create_print_static() {
     assert(is_equal(print_line, expected, 10));
 }
 
-void test_place_cars() {
+void test_place_cars(void) {
     // à droite
     char road_right[11] = {'d', 'r', 1, 2, 2, 'd', 2, 3}; // 2 voitures de taille 2, espacées de 2, commençant à la position 3, route vers la droite
     char print_line[10] = {'-', '-', '-', '-', '-', '-', '-', '-', '-', '-'};
@@ -27,7 +29,7 @@ void test_place_cars() {
     assert(is_equal(print_line_left, expected_left, 10));
 }
 
-void test_create_print_road() {
+void test_create_print_road(void) {
     char road[11] = {'d', 'r', 1, 2, 1, 'd', 2, 3}; // 1 voitures de taille 2, espacement sans importance, commençant à la position 3, route vers la droite
     char print_line[10];
     create_print_road(road, print_line);
@@ -35,7 +37,7 @@ void test_create_print_road() {
     assert(is_equal(print_line, expected, 10));
 }
 
-void test_place_trunk() {
+void test_place_trunk(void) {
     char river[11] = {'d', 'e', 1, 'd', 2, 3, 2, 8, 3}; // 2 troncs: position 3 longueur 2, position 8 longueur 3 en mettant le 0 à gauche
     char print_line[10] = {'~', '~', '~', '~', '~', '~', '~', '~', '~', '~'};
     place_trunk(river, print_line);
@@ -49,7 +51,7 @@ void test_place_trunk() {
     assert(is_equal(print_line_left, expected_left, 10));
 }
 
-void test_create_print_river() {
+void test_create_print_river(void) {
     char river[11] = {'d', 'e', 1, 'd', 3, 1, 2, 4, 2, 8, 2};
     char print_line[10];
     create_print_river(river, print_line);
@@ -57,7 +59,7 @@ void test_create_print_river() {
     assert(is_equal(print_line, expected, 10));
 }
 
-void test_place_train() {
+void test_place_train(void) {
     // train au début de la ligne à gauche
     char train[11] = {'d', 't', 'd', 1, 3, 3};
     char print_line[10] = {'=', '=', '=', '=', '=', '=', '=', '=', '=', '='};
@@ -80,7 +82,7 @@ void test_place_train() {
     assert(is_equal(print_line_full, expected_full, 10));
 }
 
-void test_create_print_train() {
+void test_create_print_train(void) {
     char train[11] = {'d', 't', 'd', 1, 3, 3};
     char print_line[10];
     create_print_train(train, print_line);
@@ -88,7 +90,7 @@ void test_create_print_train() {
     assert(is_equal(print_line, expected, 10));
 }
 
-void test_create_print() {
+void test_create_print(void) {
     printf("\nLancement de test_create_print...\n");
 
     printf("Test de create_print_static : ");

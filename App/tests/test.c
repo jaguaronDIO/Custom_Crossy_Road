@@ -4,7 +4,7 @@
 #include "test_update.h"
 
 
-int main() {
+int main(void) {
   test_array();
   test_create_print();
   test_generate();
