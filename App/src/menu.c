@@ -110,7 +110,6 @@ for (int i = 0; i < 28; i++) {
     mvprintw(i + 2, 2, "%s", LOGO[i]);
 }
 
-
     mvprintw(35, 10, "Bienvenue dans le jeu !");
     mvprintw(37, 10, "Appuyez sur ESPACE pour commencer.");
     //mvprintw(39, 10, "Appuyez sur 'x' pour quitter.");
@@ -170,7 +169,6 @@ void print_pause_menu(void){
 for (int i = 0; i < 34; i++) {
     mvprintw(i + 2, 2, "%s", WAITING_POULE[i]);
 }
-
 
     mvprintw(40, 10, "Jeu en pause. Appuyez sur 'ESPACE' pour reprendre.");
     mvprintw(42, 10, "Appuyez sur 'x' pour quitter.");

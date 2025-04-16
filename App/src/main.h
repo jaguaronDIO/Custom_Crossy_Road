@@ -147,15 +147,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 };
 
 
-// Déclaration des fonctions
-// initialisation
-bool load_media(struct Game *game);
-bool sdl_initialize(struct Game *game);
-void initialize_screen_resolution(void);
-void initialization(struct Game *game);
-void game_cleanup(struct Game *game, int exit_status);
-
 // Inclusion des autres fichiers
+#include "main_aux.h"
 #include "array.h"
 #include "create_print.h"
 #include "generate.h"

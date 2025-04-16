@@ -26,7 +26,6 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
 }
 
 
-
 void render_sprite_mv(struct Game *game, int* gameset, int clock_sprite) {
 
     SDL_Rect src_rect = {0, 0, 600, 400};  // Rectangle source pour les tuiles
