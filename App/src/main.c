@@ -265,9 +265,11 @@ int main(int argc, char *argv[]) {
     bool init = true;  // pour le premier affichage
     bool pause = false;  // pour le texte de pause
     bool death = false;  // pour le texte de mort
-    initialization(&game);  // initialisation des variables propres à la structure Game
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
+    initialization(&game);  // initialisation des variables propres à la structure Game
+    int xold = 0;  // pour regarder si le joueur a avancé pour augmenter le score
+
     while (true) {
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
@@ -316,6 +318,36 @@ int main(int argc, char *argv[]) {
             clock_sprite += 1;  // incrémentation de l'horloge
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
             
+            // Vérifie si le joueur a avancé pour augmenter le score
+            if (x > xold) {
+                current_score++;
+                if (current_score > best_score) {
+                    best_score = current_score;
+                }
+            }
+            else if (x < xold) {
+                current_score--;
+            }
+            xold = x;  // met à jour la position du joueur
+            // gestion de la difficulté
+            if (best_score > 200) {
+              difficulty = 2;
+            }
+            else if (best_score > 100) {
+              difficulty = 1;
+            }
+            // gestion de la vitesse de défilement si le joueur avance vite
+            if (x < 3) {
+              game.velocity = 5;
+            }
+            else if ( x < 5 ) {
+              game.velocity = 3;
+            }
+            else {
+              game.velocity = 2;
+            }
+
+
             //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix;
             //update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       

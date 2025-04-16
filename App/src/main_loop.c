@@ -14,19 +14,6 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth) {
-            // temporaire
-            printf("\n\nGame state :\n");
-            for (int i = 0; i < MATRIX_HEIGHT_ACCESS; i++) {
-                for (int j = 0; j < GS_WIDTH; j++) {
-                    if (game_state[i][0] == 's') {
-                    printf("%c", game_state[i][j]);
-                    }
-                    else {
-                        printf("d");
-                    }
-                }
-            printf("\n");
-            }
             move_up_auth = false;
             int test = check_move_sdl(x - 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
