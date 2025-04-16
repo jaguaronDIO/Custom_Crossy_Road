@@ -58,18 +58,22 @@ int main(int argc, char *argv[]) {
     mode_sdl = 0;  // Définit 0 par défaut si l'entrée est invalide
   }
   // ----------------------------------------------------------------------
+  // Initialisation commune aux 2 modes :
+  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
+  int difficulty = 0;
+  int current_score = 0;            // Variable pour le score
+  int best_score = 0;               // Variable pour le meilleur score
+  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+
+  // ----------------------------------------------------------------------
   if (!mode_sdl) {
     int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
 
     int ch;                           // Variable pour les caractères entrés dans le terminal
-    int current_score = 0;            // Variable pour le score
-    int best_score = 0;               // Variable pour le meilleur score
     int i = 0;                        // Compteur pour l'auto scrolling
-    int difficulty = 0;               // Variable pour la difficulté
     int clock = 0;                   // Variable pour calculer quand refresh
     int background_speed = 4;          // nombres de clocks avant d'updater l'arrière plan
     
-    char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     x = MATRIX_HEIGHT_ACCESS / 2;
     y = MATRIX_WIDTH_ACCESS / 2;
@@ -244,7 +248,7 @@ int main(int argc, char *argv[]) {
       }
     }
     endwin();
-  } 
+  }
   // ----------------------------------------------------------------------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
@@ -257,22 +261,14 @@ int main(int argc, char *argv[]) {
         game_cleanup(&game, EXIT_FAILURE);
     }
 
-    char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
-    int difficulty = 0;
-    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-    
     bool game_running = true;  // état du jeu
     bool init = true;  // pour le premier affichage
     bool pause = false;  // pour le texte de pause
     bool death = false;  // pour le texte de mort
     initialization(&game);  // initialisation des variables propres à la structure Game
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
-
-    int current_score = 0;            // Variable pour le score
-    int best_score = 0;           // Variable pour le meilleur score
-
+    int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     while (true) {
-        int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
             switch (event.type)
@@ -295,9 +291,11 @@ int main(int argc, char *argv[]) {
                                     initialization(&game);  // réinitialisation des variables
                                     death = false;
                                     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                                    tiles = conversion(game_state);
                                     current_score = 0;  // réinitialisation du score
                                     clock_sprite = 0;
                                     difficulty = 0;  // réinitialisation de la difficulté
+                                    init = true;
 
                                 }
                                 game_running = true;
@@ -313,10 +311,10 @@ int main(int argc, char *argv[]) {
                     break;
             }
         }
-        // Vérifie si le jeu est en pause
+        // Vérifie si le jeu est en cours
         if (game_running) {
             clock_sprite += 1;  // incrémentation de l'horloge
-            check_if_move(&game, game_state);  // vérifie si le personnage doit bouger (input clavier)
+            check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
             
             //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix;
             //update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
@@ -343,7 +341,7 @@ int main(int argc, char *argv[]) {
             // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
             game.y_offset += game.velocity;
             game.counter_offset_y += game.velocity;
-            if (ROTATION != 0.0) {  // décalage horizontal si rotation
+            if (ROTATION != 0.0) {  // décalage horizontal que si il y a une rotation
                 while(game.counter_offset_y >= MAGIC_COOLDOWN) {
                     game.x_offset -= 1;  // décalage horizontal
                     game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
@@ -355,6 +353,7 @@ int main(int argc, char *argv[]) {
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
                 // On réadapte la position des sprites
             }
             

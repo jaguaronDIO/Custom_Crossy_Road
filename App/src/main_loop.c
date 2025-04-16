@@ -7,17 +7,32 @@ bool move_down_auth;
 bool move_left_auth;
 bool move_right_auth;
 
+int grass_modulo = 0;  // pour alterner les textures de l'herbe au bon moment
+
 // Fonction gestionnaire des déplacements
 void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
     
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth) {
-            x --;
-            move_up_auth = false;
-            if (valid_move_sdl(x, y, game_state) == 0) {  // si le mouvement est impossible
-                x ++;  // on annule le mouvement
+            // temporaire
+            printf("\n\nGame state :\n");
+            for (int i = 0; i < MATRIX_HEIGHT_ACCESS; i++) {
+                for (int j = 0; j < GS_WIDTH; j++) {
+                    if (game_state[i][0] == 's') {
+                    printf("%c", game_state[i][j]);
+                    }
+                    else {
+                        printf("d");
+                    }
+                }
+            printf("\n");
             }
-            else if (valid_move_sdl(x, y, game_state) == 1) {  // si le mouvement est mortel
+            move_up_auth = false;
+            int test = check_move_sdl(x - 1, y, game_state);
+            if (test == 10) {  // si le mouvement est possible
+                x --;
+            }
+            else if (test == 1) {  // si le mouvement est mortel
                 y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
             }
         }
@@ -27,12 +42,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     }
     if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
         if (move_down_auth) {
-            x ++;
             move_down_auth = false;
-            if (valid_move_sdl(x, y, game_state) == 0) {  // si le mouvement est impossible
-                x --;  // on annule le mouvement
+            int test = check_move_sdl(x + 1, y, game_state);
+            if (test == 10) {  // si le mouvement est possible
+                x ++;
             }
-            else if (valid_move_sdl(x, y, game_state) == 1) {  // si le mouvement est mortel
+            else if (test == 1) {  // si le mouvement est mortel
                 y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
             }
         }
@@ -42,12 +57,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     }
     if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
         if (move_left_auth) {
-            y --;
             move_left_auth = false;
-            if (valid_move_sdl(x, y, game_state) == 0) {  // si le mouvement est impossible
-                y ++;  // on annule le mouvement
+            int test = check_move_sdl(x, y - 1, game_state);
+            if (test == 10) {  // si le mouvement est possible
+                y --;
             }
-            else if (valid_move_sdl(x, y, game_state) == 1) {  // si le mouvement est mortel
+            else if (test == 1) {  // si le mouvement est mortel
                 y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
             }
         }
@@ -57,12 +72,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     }
     if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
         if (move_right_auth) {
-            y ++;
             move_right_auth = false;
-            if (valid_move_sdl(x, y, game_state) == 0) {  // si le mouvement est impossible
-                y --;  // on annule le mouvement
+            int test = check_move_sdl(x, y + 1,  game_state);
+            if (test == 10) {  // si le mouvement est possible
+                y ++;
             }
-            else if (valid_move_sdl(x, y, game_state) == 1) {  // si le mouvement est mortel
+            else if (test == 1) {  // si le mouvement est mortel
                 y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
             }
         }
@@ -72,27 +87,31 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     }
 }
 
-int valid_move_sdl(int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
-      new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
-      // Si c'est un arbre (|), un rocher (o), ou de l'eau (~) on ne peut pas se déplacer
-      // renvoie 0 si on ne peut pas se déplacer
-      // renvoie 1 si le coup est mortel
-      // les collisions avec les sprites dynamiques seront gérées ailleurs
-  
-      if (game_state[new_x][new_y] == '|') {
-          return 0;
-      }
-      if (game_state[new_x][new_y] == 'o') {
-          return 0;
-      }
-        if (game_state[new_x][new_y] == '~') {
-        return 1;
-      }
-  
-      return 10;
+int check_move_sdl(int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+    new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
+    // Si c'est un arbre (|), un rocher (o), ou de l'eau (~) on ne peut pas se déplacer
+    // renvoie 0 si on ne peut pas se déplacer
+    // renvoie 1 si le coup est mortel (tombé dans l'eau statique)
+    // les collisions avec les sprites dynamiques seront gérées ailleurs
+    if (game_state[new_x][0] == 'd') {  // si c'est une ligne dynamique, on ne vérifie pas et on dit oui
+        return 10;
+    }
+
+    if (game_state[new_x][new_y] == '|') {
+        return 0;
+    }
+    if (game_state[new_x][new_y] == 'o') {
+        return 0;
+    }
+    if (game_state[new_x][new_y] == '~') {
+    return 1;
+    }
+
+    return 10;
   }
 
 void sprites_update_collide(struct Game *game) {
+    // Sert à modifier le rectangle du sprite principal pour qu'il soit superposé sur l'affichage principal de ce dit sprite
     game->sprite_rect.w = SPRITE_WIDTH;
     game->sprite_rect.h = SPRITE_HEIGHT;
 
@@ -110,9 +129,8 @@ void sprites_update_collide(struct Game *game) {
 // Conversion du game_state en matrice de nombres
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
     static int ground_matrix[MATRIX_HEIGHT][MATRIX_WIDTH];
-    
-    int grass_modulo = 0;  // pour alterner les textures de l'herbe
     int road_modulo = 0;  // pour alterner les textures de la route
+    grass_modulo = (grass_modulo + 1) % 2;
 
     for (int i = 0; i < MATRIX_HEIGHT; i++) {  // pour chaque ligne du game_state on va la convertir en texture de sol
         if (game_state[i][1] == 'r'){  // si la ligne est une route
@@ -139,28 +157,25 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
             }
         }
         else {  // parcourir pour lignes non dynamiques
-                if (game_state[i][1] == 'o' || game_state[i][1] == '|' || game_state[i][1] == '#') {  // pour l'herbe
-                    for (int j = 0; j < MATRIX_WIDTH; j++) {
-                        if (grass_modulo == 0) {
-                            ground_matrix[i][j] = GRASS;
-                            
-                        }
-                        else {
-                            ground_matrix[i][j] = GRASS_bis;
-                        }
+            if (game_state[i][1] == 'o' || game_state[i][1] == '|' || game_state[i][1] == '#') {  // pour l'herbe
+                for (int j = 0; j < MATRIX_WIDTH; j++) {
+                    if (((i + grass_modulo) % 2) == 0) {
+                        ground_matrix[i][j] = GRASS;
+                    } else {
+                        ground_matrix[i][j] = GRASS_bis;
                     }
                 }
-                else if (game_state[i][1] == 'u' || game_state[i][1] == '~') {  // pour les rivières statiques
-                    for (int j = 0; j < MATRIX_WIDTH; j++) {
-                        ground_matrix[i][j] = WATER;
-                    }
+            }
+            else if (game_state[i][1] == 'u' || game_state[i][1] == '~') {  // pour les rivières statiques
+                for (int j = 0; j < MATRIX_WIDTH; j++) {
+                    ground_matrix[i][j] = WATER;
                 }
-                else {  // si on ne trouve pas de correspondance, on met la texture par défaut
-                    for (int j = 0; j < MATRIX_WIDTH; j++) {
-                        ground_matrix[i][j] = DEFAULT;
-                    }
+            }
+            else {  // si on ne trouve pas de correspondance, on met la texture par défaut
+                for (int j = 0; j < MATRIX_WIDTH; j++) {
+                    ground_matrix[i][j] = DEFAULT;
                 }
-                grass_modulo = (grass_modulo + 1) % 2;  // on alterne les textures de l'herbe
+            }
         }
         road_modulo = 0; // on réinitialise le modulo pour les routes sinon bug graphique à la prochaine ligne de route
     }

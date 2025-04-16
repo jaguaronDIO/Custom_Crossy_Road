@@ -6,6 +6,6 @@ void sprites_update_collide(struct Game *game);
 void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
 bool check_collision(struct Game *game);
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]);
-void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game);  // temporaire
-int valid_move_sdl(int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
+int check_move_sdl(int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
+void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game);  // temporaire (sert à visualiser le rectangle des sprites)
 #endif
