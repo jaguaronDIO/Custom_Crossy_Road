@@ -1,6 +1,8 @@
 #include "main.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
+int current_score = 0;  // Score actuel
+int best_score = 0;  // Meilleur score
 
 
 int main(int argc, char *argv[]) {
@@ -61,8 +63,6 @@ int main(int argc, char *argv[]) {
   // Initialisation commune aux 2 modes :
   char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
   int difficulty = 0;
-  int current_score = 0;            // Variable pour le score
-  int best_score = 0;               // Variable pour le meilleur score
   generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
 
   // ----------------------------------------------------------------------
@@ -268,7 +268,6 @@ int main(int argc, char *argv[]) {
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     initialization(&game);  // initialisation des variables propres à la structure Game
-    int xold = 0;  // pour regarder si le joueur a avancé pour augmenter le score
 
     while (true) {
         SDL_Event event;
@@ -317,18 +316,7 @@ int main(int argc, char *argv[]) {
         if (game_running) {
             clock_sprite += 1;  // incrémentation de l'horloge
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
-            
-            // Vérifie si le joueur a avancé pour augmenter le score
-            if (x > xold) {
-                current_score++;
-                if (current_score > best_score) {
-                    best_score = current_score;
-                }
-            }
-            else if (x < xold) {
-                current_score--;
-            }
-            xold = x;  // met à jour la position du joueur
+         
             // gestion de la difficulté
             if (best_score > 200) {
               difficulty = 2;
@@ -347,6 +335,11 @@ int main(int argc, char *argv[]) {
               game.velocity = 2;
             }
 
+            // gestion meilleur score
+            if (current_score > best_score) {
+                best_score = current_score;
+            }
+
 
             //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix;
             //update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
@@ -362,8 +355,11 @@ int main(int argc, char *argv[]) {
             render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
-            SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
+            // affiche le score
+            render_score(&game, current_score);
 
+            SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
+    
             SDL_Delay(16);
 
             if (check_collision(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre ou autre collision

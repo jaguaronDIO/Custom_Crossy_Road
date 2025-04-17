@@ -193,3 +193,23 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     // libérer la texture temporaire
     SDL_DestroyTexture(tile_texture);
 }
+
+void render_score(struct Game *game, int current_score) {
+    char score_text[32];
+    sprintf(score_text, "Score : %d", current_score);
+
+    SDL_Color color = {255, 255, 255, 255};
+    SDL_Surface* score_surface = TTF_RenderText_Blended(game->subtitle_font, score_text, color);
+    if (score_surface) {
+        SDL_Texture* score_texture = SDL_CreateTextureFromSurface(game->renderer, score_surface);
+        SDL_Rect score_rect = {
+            30, 30,  // Position en haut à gauche
+            score_surface->w, score_surface->h
+        };
+        SDL_FreeSurface(score_surface);
+        if (score_texture) {
+            SDL_RenderCopy(game->renderer, score_texture, NULL, &score_rect);
+            SDL_DestroyTexture(score_texture);
+        }
+    }
+}

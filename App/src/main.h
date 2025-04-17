@@ -26,6 +26,9 @@ extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initia
 extern int x;
 extern int y;
 
+extern int current_score;            // Variable pour le score
+extern int best_score;               // Variable pour le meilleur score
+
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
