@@ -88,7 +88,7 @@ extern int y;
 #define CAR_LEFT 3*SPRITE_MV_WIDTH
 #define CAR_RIGHT 4*SPRITE_MV_WIDTH
 #define TRAIN 5*SPRITE_MV_WIDTH
-#define LOG 6*SPRITE_MV_WIDTH
+#define TRUNK 6*SPRITE_MV_WIDTH
 
 
 
