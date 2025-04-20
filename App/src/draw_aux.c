@@ -79,7 +79,7 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int clock_spr
         }
         else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a une voiture
             dest_rect.w = TILE_MOD_WIDTH*ROAD_CAR_SIZE(game_line);
-            dest_rect.h = TILE_MOD_HEIGHT;
+            dest_rect.h = TILE_MOD_HEIGHT*ROAD_CAR_SIZE(game_line);
             dest_rect.y = i_line * TILE_MOD_HEIGHT;
             if (ROAD_DIRECTION(game_line) == 'd') {  // si la route va vers la droite
                 if (ROAD_CAR_SIZE(game_line) == 1) { // si c'est une voiture
