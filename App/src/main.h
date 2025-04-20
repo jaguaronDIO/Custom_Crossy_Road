@@ -72,8 +72,8 @@ extern int best_score;               // Variable pour le meilleur score
 // Taille pour les sprites
 #define SPRITE_WIDTH 64  // pour le sprite principal (le poulet)
 #define SPRITE_HEIGHT 64
-#define TREE_WIDTH 140  // pour les autres sprites
-#define TREE_HEIGHT 200
+#define TREE_WIDTH 80  // pour les autres sprites
+#define TREE_HEIGHT 150
 #define ROCK_WIDTH 80
 #define ROCK_HEIGHT 80
 #define SPRUCE_WIDTH 128
