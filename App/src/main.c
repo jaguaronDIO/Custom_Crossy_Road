@@ -1,4 +1,4 @@
-#include "main.h"
+#include "dependencies.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 

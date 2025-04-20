@@ -1,4 +1,3 @@
-#include "main.h"
 #include "main_sdl.h"
 
  

@@ -1,4 +1,4 @@
-#include "main_aux.h"
+#include "dependencies.h"
 
 
 void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty) {
