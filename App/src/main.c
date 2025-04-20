@@ -356,7 +356,7 @@ int main(int argc, char *argv[]) {
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
             // affiche le score
-            render_score(&game, current_score);
+            render_score(&game, current_score, best_score);
 
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     
