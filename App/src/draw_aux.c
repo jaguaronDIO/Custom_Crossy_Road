@@ -78,14 +78,17 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int clock_spr
             }
         }
         else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a une voiture
-            dest_rect.w = TILE_MOD_WIDTH*ROAD_CAR_SIZE(game_line);
-            dest_rect.h = TILE_MOD_HEIGHT*ROAD_CAR_SIZE(game_line);
-            dest_rect.y = i_line * TILE_MOD_HEIGHT;
+            dest_rect.w = TILE_MOD_WIDTH*ROAD_CAR_SIZE(game_line)*1.5;
+            dest_rect.h = TILE_MOD_HEIGHT*2;
+            dest_rect.y = i_line * TILE_MOD_HEIGHT - TILE_MOD_HEIGHT/2;
             if (ROAD_DIRECTION(game_line) == 'd') {  // si la route va vers la droite
-                if (ROAD_CAR_SIZE(game_line) == 1) { // si c'est une voiture
+                if (ROAD_CAR_SIZE(game_line) != 3) { // si c'est une voiture
+
                     src_rect.x = CAR_RIGHT;
                 }
                 else { // si c'est un camion
+                    dest_rect.h *= 1.5;
+                    dest_rect.y -= TILE_MOD_WIDTH/2;
                     src_rect.x = TRUCK_RIGHT;
                 }
                 for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion
@@ -94,10 +97,12 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int clock_spr
                 }
             }
             if (ROAD_DIRECTION(game_line) == 'g') {  // si la voiture va vers la gauche
-                if (ROAD_CAR_SIZE(game_line) == 1) {
+                if (ROAD_CAR_SIZE(game_line) != 3) {
                     src_rect.x = CAR_LEFT;
                 }
                 else {
+                    dest_rect.h *= 1.5;
+                    dest_rect.y -= TILE_MOD_WIDTH/2;
                     src_rect.x = TRUCK_LEFT;
                 }
                 for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion

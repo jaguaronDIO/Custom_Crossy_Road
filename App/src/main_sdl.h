@@ -79,8 +79,8 @@ extern int y;
 #define NUNU_HEIGHT 64
 
 
-#define SPRITE_MV_WIDTH 600
-#define SPRITE_MV_HEIGHT 400
+#define SPRITE_MV_WIDTH 180
+#define SPRITE_MV_HEIGHT 120
 
 // Valeurs pour les sprites en mouvement
 #define TRUCK_RIGHT 0*SPRITE_MV_WIDTH
