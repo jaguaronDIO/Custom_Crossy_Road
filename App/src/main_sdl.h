@@ -58,6 +58,7 @@ extern int y;
 
 // Valeurs pour les types de données
 #define GS_WIDTH 11  // = Game State Width
+#define GS_HEIGHT 10 
 #define GRASS 0
 #define GRASS_bis 1
 #define ROAD_1 2

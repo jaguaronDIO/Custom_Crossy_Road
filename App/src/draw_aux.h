@@ -7,4 +7,7 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w);
 void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_sprite);
 void render_sprites(struct Game *game, int line, int col, int threshold, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
 void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int clock_sprite, int i_line);
+float speed_sprite(int global_speed, int clock_sprite);
+void switch_clocks(int* clock_line[GS_HEIGHT]);
+void increase_clock(int* clock_line[GS_HEIGHT], int* clock_sprite);
 #endif

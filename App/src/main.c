@@ -1,4 +1,6 @@
 #include "dependencies.h"
+#include "draw_aux.h"
+#include "main_sdl.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 
@@ -266,10 +268,10 @@ int main(int argc, char *argv[]) {
     bool pause = false;  // pour le texte de pause
     bool death = false;  // pour le texte de mort
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
+    int* clock_line[GS_HEIGHT] = {0};
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     initialization(&game);  // initialisation des variables propres à la structure Game
     int xold = 0;  // pour regarder si le joueur a avancé pour augmenter le score
-
     while (true) {
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
@@ -314,8 +316,8 @@ int main(int argc, char *argv[]) {
             }
         }
         // Vérifie si le jeu est en cours
-        if (game_running) {
-            clock_sprite += 1;  // incrémentation de l'horloge
+        if (game_running) {  
+            increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
             
             // Vérifie si le joueur a avancé pour augmenter le score
@@ -347,9 +349,11 @@ int main(int argc, char *argv[]) {
               game.velocity = 2;
             }
 
+            //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix;*
+            if (clock_sprite % 4 == 0){  
+              update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
 
-            //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix;
-            //update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+            }
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites
@@ -385,6 +389,7 @@ int main(int argc, char *argv[]) {
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                switch_clocks(clock_line);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
                 // On réadapte la position des sprites
             }
