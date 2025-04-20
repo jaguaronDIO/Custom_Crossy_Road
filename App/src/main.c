@@ -268,7 +268,7 @@ int main(int argc, char *argv[]) {
     bool pause = false;  // pour le texte de pause
     bool death = false;  // pour le texte de mort
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
-    int* clock_line[GS_HEIGHT] = {0};
+    int clock_line[GS_HEIGHT] = {0};
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     initialization(&game);  // initialisation des variables propres à la structure Game
     int xold = 0;  // pour regarder si le joueur a avancé pour augmenter le score
