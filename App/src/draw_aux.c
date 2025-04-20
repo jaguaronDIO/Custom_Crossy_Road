@@ -32,7 +32,7 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
 void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int clock_sprite, int i_line) {
 
     SDL_Rect src_rect = {0, 0, SPRITE_MV_WIDTH, SPRITE_MV_HEIGHT};  // Rectangle source pour les tuiles
-    SDL_Rect dest_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
+    SDL_Rect dest_rect = {0, 0, TILE_MOD_HEIGHT, TILE_MOD_WIDTH}; // Rectangle destination pour les tuiles (taille identique)
 
     // Affichage des sprites dynamiques, c'est a-dire les troncs, les voitures, les camions et les trains, en fonction du
     // game state. Pour chaque ligne, selon si l'objet se deplace vers la droite ou vers la gauche, on incremente sa position
@@ -47,40 +47,40 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int clock_spr
             print_array_digits(11, game_line);
             print_array(11, game_line);
             src_rect.x = TRAIN; 
-            dest_rect.w = TILE_WIDTH;
-            dest_rect.h = TILE_HEIGHT;
-            dest_rect.x = TRAIN_HEAD_POSITION(game_line) * TILE_WIDTH;
+            dest_rect.w = TILE_MOD_WIDTH;
+            dest_rect.h = TILE_MOD_HEIGHT;
+            dest_rect.x = TRAIN_HEAD_POSITION(game_line) * TILE_MOD_WIDTH;
             if (TRAIN_DIRECTION(game_line) == 'd') {  
                 dest_rect.x += TRAIN_SPEED(game_line);
             }
             else {
                 dest_rect.x -= SPEED(TRAIN_SPEED(game_line));
             }
-            dest_rect.y = (i_line-1) * TILE_HEIGHT;
+            dest_rect.y = i_line* TILE_MOD_HEIGHT;
             SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
         }
         else if (IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
             for (int j = 0; j < RIVER_TRUNK_NUMBER(game_line); ++j) { // pour chaque tronc
                 for (int k = 0; k < RIVER_ITH_TRUNK_SIZE(game_line, j); ++k) { // pour chaque case du tronc
                     src_rect.x = TRUNK;
-                    dest_rect.w = TILE_WIDTH;
-                    dest_rect.h = TILE_HEIGHT;
-                    dest_rect.x = RIVER_ITH_TRUNK_POSITION(game_line, j) * TILE_WIDTH;
+                    dest_rect.w = TILE_MOD_WIDTH;
+                    dest_rect.h = TILE_MOD_HEIGHT;
+                    dest_rect.x = RIVER_ITH_TRUNK_POSITION(game_line, j) * TILE_MOD_WIDTH;
                     if (RIVER_DIRECTION(game_line) == 'd') {  // si la rivière va vers la droite 
-                        dest_rect.x += RIVER_SPEED(game_line) + k*TILE_WIDTH;
+                        dest_rect.x += RIVER_SPEED(game_line) + k*TILE_MOD_WIDTH;
                     }
                     else {  // si la rivière va vers la gauche
-                        dest_rect.x -= (RIVER_SPEED(game_line) + k*TILE_WIDTH);
+                        dest_rect.x -= (RIVER_SPEED(game_line) + k*TILE_MOD_WIDTH);
                     }
-                    dest_rect.y = (i_line-1) * TILE_HEIGHT; 
+                    dest_rect.y = i_line * TILE_MOD_HEIGHT; 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -20, NULL, SDL_FLIP_NONE);
                 }
             }
         }
         else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a une voiture
-            dest_rect.w = TILE_WIDTH*ROAD_CAR_SIZE(game_line);
-            dest_rect.h = TILE_HEIGHT;
-            dest_rect.y = (i_line-0.5) * TILE_HEIGHT;
+            dest_rect.w = TILE_MOD_WIDTH*ROAD_CAR_SIZE(game_line);
+            dest_rect.h = TILE_MOD_HEIGHT;
+            dest_rect.y = i_line * TILE_MOD_HEIGHT;
             if (ROAD_DIRECTION(game_line) == 'd') {  // si la route va vers la droite
                 if (ROAD_CAR_SIZE(game_line) == 1) { // si c'est une voiture
                     src_rect.x = CAR_RIGHT;
@@ -89,7 +89,7 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int clock_spr
                     src_rect.x = TRUCK_RIGHT;
                 }
                 for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion
-                    dest_rect.x = (ROAD_FIRST_CAR_POSITION(game_line)- j * (ROAD_GAP(game_line))) * TILE_WIDTH  + ROAD_SPEED(game_line);
+                    dest_rect.x = (ROAD_FIRST_CAR_POSITION(game_line)- j * (ROAD_GAP(game_line))) * TILE_MOD_WIDTH  + ROAD_SPEED(game_line);
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
                 }
             }
@@ -101,7 +101,7 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int clock_spr
                     src_rect.x = TRUCK_LEFT;
                 }
                 for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion
-                    dest_rect.x = (ROAD_FIRST_CAR_POSITION(game_line) + j * (ROAD_GAP(game_line))) * TILE_WIDTH - ROAD_SPEED(game_line);
+                    dest_rect.x = (ROAD_FIRST_CAR_POSITION(game_line) + j * (ROAD_GAP(game_line))) * TILE_MOD_WIDTH - ROAD_SPEED(game_line);
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
                 }
             }   
