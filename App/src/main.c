@@ -341,13 +341,13 @@ int main(int argc, char *argv[]) {
             }
             // gestion de la vitesse de défilement si le joueur avance vite
             if (x < 3) {
-              game.velocity = 5;
+              game.velocity = 2*GS_HEIGHT - x;
             }
-            else if ( x < 5 ) {
-              game.velocity = 3;
+            else if ( x < 7 ) {
+              game.velocity = 0.75*GS_HEIGHT - x;
             }
             else {
-              game.velocity = 2;
+              game.velocity = 1;
             }
 
             //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix;*
