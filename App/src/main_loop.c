@@ -18,6 +18,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             int test = check_move_sdl(x - 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
                 x --;
+                current_score ++; // on incrémente le score si le joueur avance
             }
             else if (test == 1) {  // si le mouvement est mortel
                 y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
@@ -33,6 +34,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             int test = check_move_sdl(x + 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
                 x ++;
+                current_score --; // on décrémente le score si le joueur recule
             }
             else if (test == 1) {  // si le mouvement est mortel
                 y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt

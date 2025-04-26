@@ -193,3 +193,38 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     // libérer la texture temporaire
     SDL_DestroyTexture(tile_texture);
 }
+
+void render_score(struct Game *game, int current_score, int best_score) {
+    char score_text[32];
+    sprintf(score_text, "%d", current_score);
+
+    char top_score_text[32];
+    sprintf(top_score_text, "Meilleur : %d", best_score);
+
+    SDL_Color color = {255, 255, 255, 255};
+    SDL_Surface* score_surface1 = TTF_RenderText_Blended(game->title_font, score_text, color);
+    SDL_Surface* score_surface2 = TTF_RenderText_Blended(game->subtitle_font, top_score_text, color);
+
+    if (score_surface1 && score_surface2) {
+        SDL_Texture* score_texture1 = SDL_CreateTextureFromSurface(game->renderer, score_surface1);
+        SDL_Texture* score_texture2 = SDL_CreateTextureFromSurface(game->renderer, score_surface2);
+
+        SDL_Rect score_rect = {
+            30, 30,  // Position en haut à gauche
+            score_surface1->w, score_surface1->h
+        };
+        SDL_FreeSurface(score_surface1);
+        if (score_texture1) {
+            SDL_RenderCopy(game->renderer, score_texture1, NULL, &score_rect);
+            SDL_DestroyTexture(score_texture1);
+        }
+        score_rect.y += score_surface1->h + 10;  // Décalage pour le meilleur score
+        score_rect.w = score_surface2->w;
+        score_rect.h = score_surface2->h;
+        SDL_FreeSurface(score_surface2);
+        if (score_texture2) {
+            SDL_RenderCopy(game->renderer, score_texture2, NULL, &score_rect);
+            SDL_DestroyTexture(score_texture2);
+        }
+    }
+}
