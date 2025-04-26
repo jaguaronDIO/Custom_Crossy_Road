@@ -8,15 +8,15 @@ void generate_forest(char *line){
     LINE_STATE(line) = 's'; // la ligne est statique pas besoin de l'update
     int randint;
     for (int i = 0; i < 10; i++){
-        randint = rand() % 4;
+        randint = rand() % 6;
         if (randint == 0){
             ITH_STATIC_ELEMENT(line, i) = '|'; // la case est un arbre
         }
-        else if (randint >= 2) {
-            ITH_STATIC_ELEMENT(line, i) = '#'; // la case est une herbe
+        else if (randint == 1) {
+            ITH_STATIC_ELEMENT(line, i) = 'o'; // la case est une pierre
         }
         else{
-            ITH_STATIC_ELEMENT(line, i) = 'o'; // la case est une pierre
+            ITH_STATIC_ELEMENT(line, i) = '#'; // la case est une herbe
         }
     }
 } 
@@ -27,8 +27,8 @@ void generate_waterlily(char *line){
     LINE_STATE(line) = 's'; // la ligne est statique pas besoin de l'update
     int randint;
     for (int i = 0; i < 10; i++){
-        randint = rand() % 3;
-        if (randint <= 1){
+        randint = rand() % 4;
+        if (randint <= 2){
             ITH_STATIC_ELEMENT(line, i) = '~'; // la case est de l'eau
         }
         else{
