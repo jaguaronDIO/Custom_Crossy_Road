@@ -44,6 +44,15 @@ int main(int argc, char *argv[]) {
       .sprite_image = NULL,
       .sprite_rect = {0, 0, 0, 0},
 
+      // sons
+      .bell_sound = NULL,
+      .train_sound = NULL,
+      .plouf_sound = NULL,
+      .dead_sound = NULL,
+      .menu_music = NULL,
+      .game_music = NULL,
+      .doom_music = NULL,
+
       // autres
       .keystate = SDL_GetKeyboardState(NULL),
       .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
@@ -285,8 +294,9 @@ int main(int argc, char *argv[]) {
                             break;
                         
                         case SDL_SCANCODE_SPACE:
-                            if (game_running) {
+                            if (game_running) {  // début de la pause
                                 pause = true;
+                                Mix_PauseMusic();
                             } else {
                                 if (death) {  // reprise du jeu au début
                                     initialization(&game);  // réinitialisation des variables
@@ -298,9 +308,18 @@ int main(int argc, char *argv[]) {
                                     difficulty = 0;  // réinitialisation de la difficulté
                                     init = true;
 
-                                }
+                                } 
+                                else if (init) {  // démarrage du jeu
+                                  init = false;  // l'initialisation est faite, on l'arrête
+                                  Mix_HaltMusic();  // on arrête la musique de fond
+                                  if (Mix_PlayMusic(game.game_music, -1)) { // -1 = infini boucles
+                                    fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
+                                    return true;
+                                  }
+                                }// reprise du jeu
                                 game_running = true;
                                 pause = false;
+                                Mix_ResumeMusic();
                                 SDL_Delay(150);
                             }
                             break;
@@ -407,7 +426,7 @@ int main(int argc, char *argv[]) {
             }
 
             if (init) {
-                init = false;  // l'initialisation est faite, on l'arrête
+                Mix_HaltMusic();  // on arrête la musique de fond
                 game_running = false;  // on arrête le jeu juste après le premier affichage
 
                 game.title_rect.x = SCREEN_WIDTH / 2 - game.title_rect.w / 2;  // centrer le texte
@@ -417,6 +436,11 @@ int main(int argc, char *argv[]) {
                 game.subtitle_rect.y = SCREEN_HEIGHT / 2 - game.subtitle_rect.h / 2 + TITLE_SIZE;
                 SDL_RenderCopy(game.renderer, game.subtitle_image, NULL, &game.subtitle_rect);
                 SDL_RenderPresent(game.renderer);
+
+                if (Mix_PlayMusic(game.menu_music, -1)) { // -1 = infini boucles
+                  fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
+                      return true;
+                }
             }
         }
       }

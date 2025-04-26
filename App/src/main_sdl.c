@@ -48,6 +48,13 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
+
+    Mix_FreeMusic(game->doom_music);
+    Mix_FreeMusic(game->menu_music);
+    Mix_FreeMusic(game->game_music);
+    Mix_FreeChunk(game->bell_sound);
+    Mix_FreeChunk(game->train_sound);
+
     Mix_HaltMusic();
     Mix_HaltChannel(-1);  // -1 = tous
     Mix_CloseAudio();
@@ -246,6 +253,48 @@ bool load_media(struct Game *game) {
     SDL_FreeSurface(surface);
     if (!game->death_text_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading TextTexture: %s\n", SDL_GetError());
+        return true;
+    }
+
+    game->bell_sound = Mix_LoadWAV("bin/sounds/bell_sound.ogg");
+    if (!game->bell_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->train_sound = Mix_LoadWAV("bin/sounds/train_sound.ogg");
+    if (!game->train_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->plouf_sound = Mix_LoadWAV("bin/sounds/plouf_sound.ogg");
+    if (!game->plouf_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->dead_sound = Mix_LoadWAV("bin/sounds/dead_sound.ogg");
+    if (!game->dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->doom_music = Mix_LoadMUS("bin/sounds/doom_music.ogg");
+    if (!game->doom_music) {
+        fprintf(stderr, "Error loading Music : %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->game_music = Mix_LoadMUS("bin/sounds/game_music.ogg");
+    if (!game->game_music) {
+        fprintf(stderr, "Error loading Music : %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->menu_music = Mix_LoadMUS("bin/sounds/menu_music.ogg");
+    if (!game->menu_music) {
+        fprintf(stderr, "Error loading Music : %s\n", Mix_GetError());
         return true;
     }
 

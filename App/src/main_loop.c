@@ -15,7 +15,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth) {
             move_up_auth = false;
-            int test = check_move_sdl(x - 1, y, game_state);
+            int test = check_move_sdl(game, x - 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
                 x --;
                 current_score ++; // on incrémente le score si le joueur avance
@@ -31,7 +31,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
         if (move_down_auth) {
             move_down_auth = false;
-            int test = check_move_sdl(x + 1, y, game_state);
+            int test = check_move_sdl(game, x + 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
                 x ++;
                 current_score --; // on décrémente le score si le joueur recule
@@ -47,7 +47,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
         if (move_left_auth) {
             move_left_auth = false;
-            int test = check_move_sdl(x, y - 1, game_state);
+            int test = check_move_sdl(game, x, y - 1, game_state);
             if (test == 10) {  // si le mouvement est possible
                 y --;
             }
@@ -62,7 +62,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
         if (move_right_auth) {
             move_right_auth = false;
-            int test = check_move_sdl(x, y + 1,  game_state);
+            int test = check_move_sdl(game, x, y + 1,  game_state);
             if (test == 10) {  // si le mouvement est possible
                 y ++;
             }
@@ -76,7 +76,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     }
 }
 
-int check_move_sdl(int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
     new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
     // Si c'est un arbre (|), un rocher (o), ou de l'eau (~) on ne peut pas se déplacer
     // renvoie 0 si on ne peut pas se déplacer
@@ -93,7 +93,8 @@ int check_move_sdl(int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][
         return 0;
     }
     if (game_state[new_x][new_y] == '~') {
-    return 1;
+        Mix_PlayChannel(-1, game->plouf_sound, 0);  // -1 = tous les canaux
+        return 1;
     }
 
     return 10;
@@ -180,6 +181,9 @@ bool check_collision(struct Game *game) {
         sprite.x > bounds.x + bounds.w ||          // à droite
         sprite.y + sprite.h < bounds.y ||          // au-dessus
         sprite.y > bounds.y + bounds.h) {          // en dessous
+
+        // son de mort
+        Mix_PlayChannel(-1, game->dead_sound, 0);  // -1 = tous les canaux
         return true;
     }
 

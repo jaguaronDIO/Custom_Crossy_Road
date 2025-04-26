@@ -42,7 +42,7 @@ clean:
 	rm -f $(OBJS) $(BINARY)
 	rm -f $(OBJS_test) $(BINARY)
 	rm -f bin/test
-	rm -rf bin/fonts bin/images
+	rm -rf bin/fonts bin/images bin/sounds
 
 .PHONY: all clean
 
@@ -60,6 +60,7 @@ run_test: test
 	./bin/test
 
 copy_assets:
-	@mkdir -p bin/fonts bin/images
+	@mkdir -p bin/fonts bin/images bin/sounds
 	cp -r ressources/fonts/* bin/fonts/
 	cp -r ressources/images/* bin/images/
+	cp -r ressources/sounds/* bin/sounds/
