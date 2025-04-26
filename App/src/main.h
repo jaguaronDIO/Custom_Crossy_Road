@@ -146,6 +146,12 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *sprite_image;
     SDL_Rect sprite_rect;
 
+    Mix_Chunk *bell_sound;
+    Mix_Chunk *train_sound;
+    Mix_Music *menu_music;
+    Mix_Music *game_music;
+    Mix_Music *doom_music;
+
     const Uint8* keystate;
 };
 
