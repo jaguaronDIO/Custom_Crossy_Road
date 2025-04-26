@@ -47,6 +47,8 @@ int main(int argc, char *argv[]) {
       // sons
       .bell_sound = NULL,
       .train_sound = NULL,
+      .plouf_sound = NULL,
+      .dead_sound = NULL,
       .menu_music = NULL,
       .game_music = NULL,
       .doom_music = NULL,
