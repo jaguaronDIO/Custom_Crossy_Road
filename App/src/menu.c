@@ -60,8 +60,8 @@ void print_death_screen(int best_score) {
     printw("\n");
   
   
-    mvprintw(25, 110, "You died! Your score was: %d\n", best_score);
-    mvprintw(26, 110, "Press 'x' to exit\n");
+    mvprintw(25, 110, "Vous êtes mort ! Votre score : %d\n", best_score);
+    mvprintw(26, 110, "Appuyez sur 'x' pour quitter\n");
   
     refresh();
     flushinp(); // Vide le tampon d'entrée
