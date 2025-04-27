@@ -1,41 +1,19 @@
+#include "array.h"
 #include "main.h" // dependencies
-
-// void game_state_to_collision_matrix(int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int collision_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
-//     // Convertit le game_state en matrice de collision
-//     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-//     for (int i = 0; i < MATRIX_HEIGHT_ACCESS; i++) {
-//         for (int j = 0; j < MATRIX_WIDTH_ACCESS; j++) {
-//             if (p_matrix[i][j] == '|' || p_matrix[i][j] == 'o' || p_matrix[i][j] == 'v' || p_matrix[i][j] == 't' || p_matrix[i][j] == '~') {
-//                 collision_matrix[i][j] = 1; // obstacle
-//             }
-//             else {
-//                 collision_matrix[i][j] = 0; // case accessible
-//             }
-//         }
-//     }
-// }
+#include "ai.h"
 
 int eval_score(int x, int y){
+    int score = x+9 - 2*x;
     if (y == 5 || y == 4){
-        return x + 2;
+        return score + 2;
     }
     else if (y == 3 || y == 6) {
-        return x + 1;
+        return score + 1;
     }
     else {
-        return x;
+        return score;
     }
 }
-
-// int simulation(int x, int y, int xlength, int ylength, char game_state[xlength][ylength], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
-//     // Simule le mouvement du joueur
-//     if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 10) {
-//         return 1; // valide
-//     }
-//     else {
-//         return 0; // non valide
-//     }
-// }
 
 void ai_player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int *x, int *y){
     // Met à jour la position du joueur s'il est sur une bûche
@@ -65,9 +43,12 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
     }
 
     // met à jour l'arrière plan (tour de l'arrière plan)
-    if (clock % background_speed == 0) {
-        ai_player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix, &x, &y);
-        update_game_state(xlength, ylength, game_state);
+    for (int i = 0; i < AI_SPEED; i++) {
+        if (clock % background_speed == 0) {
+            ai_player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix, &x, &y);
+            update_game_state(xlength, ylength, game_state);
+        }
+        clock++;
     }
 
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
@@ -99,7 +80,7 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
             new_x = x + possible_plays[i][0]; // tour du joueur
             player_best_score = current_player_score + possible_plays[i][0]; // ajout au score global
             new_y = y + possible_plays[i][1];
-            current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, depth+1, max_depth, clock+1, background_speed, current_player_score, player_best_score, p_matrix);
+            current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, depth+1, max_depth, clock, background_speed, current_player_score, player_best_score, p_matrix);
             if (current_score > best_score) {
                 best_score = current_score;
             }
@@ -113,25 +94,30 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
     
 }
 
-void minimax(int xlength, int ylength, char game_state[xlength][ylength], int *x, int *y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
+char minimax(int xlength, int ylength, char game_state[xlength][ylength], int *x, int *y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
     int possible_plays[5][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {0, 0}}; // bas, haut, droite, gauche, attendre
+    char possible_moves[5] = {'s', 'z', 'd', 'q', ' '}; // bas, haut, droite, gauche, attendre
     int best_score = -1;
     int current_score = 0;
     int best_x = *x;
     int best_y = *y;
     int new_x;
     int new_y;
-    create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+    int best_index = 0;
+    char game_state_copy[xlength][ylength];
+    copy_matrix(xlength, ylength, game_state, game_state_copy);
     for (int i = 0; i < 5; i++) {
         new_x = *x + possible_plays[i][0];
         new_y = *y + possible_plays[i][1];
-        current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, 0, max_depth, clock, background_speed, current_player_score, current_player_best_score, p_matrix);
+        current_score = minimax_aux(xlength, ylength, game_state_copy, new_x, new_y, 0, max_depth, clock, background_speed, current_player_score, current_player_best_score, p_matrix);
         if (current_score > best_score) {
             best_score = current_score;
             best_x = new_x;
             best_y = new_y;
+            best_index = i;
         }
     }
     *x = best_x;
     *y = best_y;
+    return possible_moves[best_index]; // renvoie le meilleur coup
 }
