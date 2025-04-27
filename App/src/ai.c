@@ -41,7 +41,7 @@ void ai_player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_
     // Met à jour la position du joueur s'il est sur une bûche
   if (IS_RIVER(game_state[*x]) && CURRENT_SPEED(RIVER_SPEED(game_state[*x])) == SPEED(RIVER_SPEED(game_state[*x]))) {
     if (RIVER_DIRECTION(game_state[*x]) == 'g' ) { // Si la direction est gauche
-        if (y > 0) {
+        if (*y > 0) {
             *y = *y-1;
         } else {
             game_over = 1; // Indique que le jeu doit se terminer
@@ -99,7 +99,7 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
             new_x = x + possible_plays[i][0]; // tour du joueur
             player_best_score = current_player_score + possible_plays[i][0]; // ajout au score global
             new_y = y + possible_plays[i][1];
-            current_score = minimax_aux(xlength, ylength, game_state, x, y, depth+1, max_depth, clock+1, background_speed, current_player_score, player_best_score, p_matrix);
+            current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, depth+1, max_depth, clock+1, background_speed, current_player_score, player_best_score, p_matrix);
             if (current_score > best_score) {
                 best_score = current_score;
             }

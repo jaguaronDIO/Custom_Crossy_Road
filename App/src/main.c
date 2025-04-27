@@ -129,7 +129,7 @@ int main(int argc, char *argv[]) {
       if (time_diff > 16000) { // 16ms = 60fps
 
         if (ia) {
-          minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y, 3, clock, background_speed, p_matrix);
+          minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y, 1, clock, background_speed, current_score, best_score, p_matrix);
         }
         else {
           // récupère le caractère préssé (tour du joueur)
