@@ -1,7 +1,11 @@
-#ifndef MAIN_LOOP_H
-#define MAIN_LOOP_H
+#ifndef MAIN_SDL_H
 
 #include "main_sdl.h"
+
+#endif
+
+#ifndef MAIN_LOOP_H
+#define MAIN_LOOP_H
 
 // à chaque boucle de jeu
 void sprites_update_collide(struct Game *game);

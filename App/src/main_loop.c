@@ -202,6 +202,8 @@ void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {
 
     // Dessiner le rectangle
     SDL_RenderDrawRect(renderer, &marker_rect);
+    SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect); // affichage du personnage
+
 
     // Faire le contour de la fenêtre de jeu
     SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);  // Couleur verte

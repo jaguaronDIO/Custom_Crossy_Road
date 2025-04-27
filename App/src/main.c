@@ -270,7 +270,7 @@ int main(int argc, char *argv[]) {
     bool pause = false;  // pour le texte de pause
     bool death = false;  // pour le texte de mort
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
-    int clock_line[GS_HEIGHT] = {0};  // pour deplacement des obstacles dynamiques
+    int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     initialization(&game);  // initialisation des variables propres à la structure Game
     int xold = 0;  // pour regarder si le joueur a avancé pour augmenter le score
@@ -302,7 +302,9 @@ int main(int argc, char *argv[]) {
                                     clock_sprite = 0;
                                     difficulty = 0;  // réinitialisation de la difficulté
                                     init = true;
-
+                                    for(int i=0; i<GS_HEIGHT; i++){
+                                        clock_line[i] = clock_sprite%4;  // pour deplacement des obstacles dynamiques
+                                    }
                                 }
                                 game_running = true;
                                 pause = false;
@@ -337,7 +339,7 @@ int main(int argc, char *argv[]) {
               difficulty = 2;
             }
             else if (best_score > 100) {
-              difficulty = 1;
+              difficulty = 2;
             }
             // gestion de la vitesse de défilement si le joueur avance vite
             if (x < 3) {
