@@ -3,6 +3,11 @@
 #include <ncurses.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h> 
+#include "string.h"
+#include <sys/ioctl.h> // Pour ioctl et TIOCGWINSZ
+
+
 void print_array(int length, char array[length]);
 void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]);
 void print_arrayw(int length, char array[length]);
@@ -11,4 +16,11 @@ void print_array_digits(int length, char array[length]);
 void copy_array(int length, char array1[length], char array2[length]);
 int is_equal(char array1[], char array2[], int length);
 void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score,int mac);
+void enable_alternate_screen(void);
+void disable_alternate_screen(void) ;
+int command_exists(const char *cmd) ;
+void get_terminal_size(int *rows, int *cols);
+int is_probably_fullscreen(void);
+void try_fullscreen(void);
+
 #endif
