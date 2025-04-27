@@ -112,15 +112,11 @@ for (int i = 0; i < 28; i++) {
 
     mvprintw(35, 10, "Bienvenue dans le jeu !");
     mvprintw(37, 10, "Appuyez sur ESPACE pour commencer.");
-    //mvprintw(39, 10, "Appuyez sur 'x' pour quitter.");
+    mvprintw(39, 10, "Appuyez sur 'x' pour quitter.");
     refresh();
 
     flushinp(); // Vide le tampon d'entrée  
-    int ch;
-    while ((ch = getch()) != ' ') {
-        // Attente que l'utilisateur appuie sur espace
-    }
-    start_game = 1; // Indique que le jeu a commencé
+
 }
 
 void print_pause_menu(void){

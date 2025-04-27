@@ -1,4 +1,5 @@
 #include "main.h"
+#include "menu.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 
@@ -90,9 +91,24 @@ int main(int argc, char *argv[]) {
     use_default_colors();  // utilise les couleurs par défaut
     setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
-    while (!start_game){
-      print_start_menu();
+while (!start_game) {
+    print_start_menu(); 
+    int ch;
+    while ((ch = getch()) != ' ') {
+        // Attente que l'utilisateur appuie sur espace
+        if (ch == 'x') {
+            exit_game = 1; // Indique que l'utilisateur veut quitter
+            endwin();      // Ferme proprement ncurses
+            exit(0);
+        }
     }
+    if (exit_game) {
+        break; // Quitte la boucle principale si exit_game est activé
+    }
+    start_game = 1; // Indique que le jeu a commencé
+}
+
+
 
     clear();
     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
