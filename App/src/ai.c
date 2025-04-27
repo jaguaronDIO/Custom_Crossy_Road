@@ -50,6 +50,10 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
         if (clock % background_speed == 0) {
             ai_player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix, &x, &y);
             update_game_state(xlength, ylength, game_state_copy);
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix);
+            if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10){
+                return -1; // coup non valide
+            }
         }
         clock++;
     }
