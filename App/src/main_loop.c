@@ -77,11 +77,16 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
 }
 
 int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
-    new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
-    // Si c'est un arbre (|), un rocher (o), ou de l'eau (~) on ne peut pas se déplacer
     // renvoie 0 si on ne peut pas se déplacer
     // renvoie 1 si le coup est mortel (tombé dans l'eau statique)
     // les collisions avec les sprites dynamiques seront gérées ailleurs
+    // regarde sur les côtés
+    if (new_y < 0 || new_y >= MATRIX_WIDTH_ACCESS) {  // si on sort de la matrice
+        return 0;
+    }
+
+    new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
+    // Si c'est un arbre (|), un rocher (o), ou de l'eau (~) on ne peut pas se déplacer
     if (game_state[new_x][0] == 'd') {  // si c'est une ligne dynamique, on ne vérifie pas et on dit oui
         return 10;
     }
@@ -96,7 +101,6 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
         Mix_PlayChannel(-1, game->plouf_sound, 0);  // -1 = tous les canaux
         return 1;
     }
-
     return 10;
   }
 
@@ -177,8 +181,7 @@ bool check_collision(struct Game *game) {
     SDL_Rect bounds = game->boudary_window_game_rect;
 
     // Si le sprite est en dehors du rectangle de la fenêtre de jeu
-    if (sprite.x + sprite.w < bounds.x ||          // à gauche
-        sprite.x > bounds.x + bounds.w ||          // à droite
+    if (
         sprite.y + sprite.h < bounds.y ||          // au-dessus
         sprite.y > bounds.y + bounds.h) {          // en dessous
 
