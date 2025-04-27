@@ -374,12 +374,12 @@ int main(int argc, char *argv[]) {
             
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites
             
-            SDL_SetRenderDrawColor(game.renderer, 20, 60, 150, 255);  // Couleur du contour de la fenêtre du jeu
+            SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
             DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
-            render_rect_sprites_debug(game.renderer, &game);
+            //render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
             // affiche le score

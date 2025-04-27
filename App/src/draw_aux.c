@@ -211,32 +211,35 @@ void render_score(struct Game *game, int current_score_max, int best_score) {
     sprintf(score_text, "%d", current_score_max);
 
     char top_score_text[32];
-    sprintf(top_score_text, "Meilleur : %d", best_score);
+    sprintf(top_score_text, "Meilleur score : %d", best_score);
 
-    SDL_Color color = {255, 255, 255, 255};
-    SDL_Surface* score_surface1 = TTF_RenderText_Blended(game->title_font, score_text, color);
-    SDL_Surface* score_surface2 = TTF_RenderText_Blended(game->subtitle_font, top_score_text, color);
+    SDL_Color color_current = {255, 255, 255, 255};  // Couleur du texte (blanc)
+    SDL_Surface* current_score_surface = TTF_RenderText_Blended(game->title_font, score_text, color_current);
+    SDL_Color color_top = {190, 200, 20, 255};  // Couleur du texte (jaune)
+    SDL_Surface* top_score_surface = TTF_RenderText_Blended(game->subtitle_font, top_score_text, color_top);
 
-    if (score_surface1 && score_surface2) {
-        SDL_Texture* score_texture1 = SDL_CreateTextureFromSurface(game->renderer, score_surface1);
-        SDL_Texture* score_texture2 = SDL_CreateTextureFromSurface(game->renderer, score_surface2);
+    if (current_score_surface && top_score_surface) {
+        SDL_Texture* current_score_texture = SDL_CreateTextureFromSurface(game->renderer, current_score_surface);
+        SDL_Texture* top_score_texture = SDL_CreateTextureFromSurface(game->renderer, top_score_surface);
 
-        SDL_Rect score_rect = {
+        SDL_Rect top_score_rect = {
             30, 30,  // Position en haut à gauche
-            score_surface1->w, score_surface1->h
+            top_score_surface->w, top_score_surface->h
         };
-        SDL_FreeSurface(score_surface1);
-        if (score_texture1) {
-            SDL_RenderCopy(game->renderer, score_texture1, NULL, &score_rect);
-            SDL_DestroyTexture(score_texture1);
+        SDL_FreeSurface(top_score_surface);
+        if (top_score_texture) {
+            SDL_RenderCopy(game->renderer, top_score_texture, NULL, &top_score_rect);
+            SDL_DestroyTexture(top_score_texture);
         }
-        score_rect.y += score_surface1->h + 10;  // Décalage pour le meilleur score
-        score_rect.w = score_surface2->w;
-        score_rect.h = score_surface2->h;
-        SDL_FreeSurface(score_surface2);
-        if (score_texture2) {
-            SDL_RenderCopy(game->renderer, score_texture2, NULL, &score_rect);
-            SDL_DestroyTexture(score_texture2);
+
+        SDL_Rect current_score_rect = {
+            RECTANGLE_TOP_LEFT_X + 30, RECTANGLE_TOP_LEFT_Y,  // Position en haut à gauche de la fenetre du jeu
+            current_score_surface->w, current_score_surface->h
+        };
+        SDL_FreeSurface(current_score_surface);
+        if (current_score_texture) {
+            SDL_RenderCopy(game->renderer, current_score_texture, NULL, &current_score_rect);
+            SDL_DestroyTexture(current_score_texture);
         }
     }
 }

@@ -197,7 +197,7 @@ bool check_collision(struct Game *game) {
 
 
 // Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprite en raison de la rotation)
-void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {
+void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {  // TEMPORAIRE
     SDL_Rect marker_rect;
 
     // Centrer le rectangle sur le sprite et l'afficher
