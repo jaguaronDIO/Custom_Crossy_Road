@@ -156,6 +156,13 @@ void copy_array(int length, char array1[length], char array2[length]) {
   }
 }
 
+void copy_matrix(int xlength, int ylength, char matrix1[xlength][ylength], char matrix2[xlength][ylength]) {
+  // copie la matrice1 dans la matrice2
+  for (int i = 0; i < xlength; i++) {
+    copy_array(ylength, matrix1[i], matrix2[i]);
+  }
+}
+
 int is_equal(char array1[], char array2[], int length) {
   // compare deux tableaux de caractères
   for (int i = 0; i < length; i++) {

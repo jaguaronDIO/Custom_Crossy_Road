@@ -1,5 +1,5 @@
 #include "main.h"
-#include "ia.h" // à mettre dans dependencies
+#include "ai.h" // à mettre dans dependencies
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 int current_score = 0;  // Score actuel
@@ -129,7 +129,7 @@ int main(int argc, char *argv[]) {
       if (time_diff > 16000) { // 16ms = 60fps
 
         if (ia) {
-          minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y);
+          minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y, 3, clock, background_speed, p_matrix);
         }
         else {
           // récupère le caractère préssé (tour du joueur)
