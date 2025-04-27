@@ -42,16 +42,19 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
         return eval_score(x, y);
     }
 
+    char game_state_copy[xlength][ylength];
+    copy_matrix(xlength, ylength, game_state, game_state_copy);
+
     // met à jour l'arrière plan (tour de l'arrière plan)
     for (int i = 0; i < AI_SPEED; i++) {
         if (clock % background_speed == 0) {
-            ai_player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix, &x, &y);
-            update_game_state(xlength, ylength, game_state);
+            ai_player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix, &x, &y);
+            update_game_state(xlength, ylength, game_state_copy);
         }
         clock++;
     }
 
-    create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+    create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix);
 
     if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 10){ // collisions
 
@@ -80,7 +83,7 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
             new_x = x + possible_plays[i][0]; // tour du joueur
             player_best_score = current_player_score + possible_plays[i][0]; // ajout au score global
             new_y = y + possible_plays[i][1];
-            current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, depth+1, max_depth, clock, background_speed, current_player_score, player_best_score, p_matrix);
+            current_score = minimax_aux(xlength, ylength, game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, current_player_score, player_best_score, p_matrix);
             if (current_score > best_score) {
                 best_score = current_score;
             }
