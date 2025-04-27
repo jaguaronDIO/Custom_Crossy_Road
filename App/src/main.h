@@ -59,8 +59,12 @@ extern int best_score;               // Variable pour le meilleur score
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
 
+// Récupération du point haut gauche du rectangle de la fenêtre de jeu
 #define RECTANGLE_TOP_LEFT_X (SCREEN_WIDTH / 2 - RECTANGLE_WIDTH / 2)
 #define RECTANGLE_TOP_LEFT_Y (SCREEN_HEIGHT / 2 - RECTANGLE_HEIGHT / 2)
+
+// Pour les animations
+#define SCROLL_TITLE 5  // vitesse de montée du titre
 
 
 // Valeurs pour les types de données

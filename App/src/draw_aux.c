@@ -223,7 +223,7 @@ void render_score(struct Game *game, int current_score_max, int best_score) {
         SDL_Texture* top_score_texture = SDL_CreateTextureFromSurface(game->renderer, top_score_surface);
 
         SDL_Rect top_score_rect = {
-            30, 30,  // Position en haut à gauche
+            RECTANGLE_TOP_LEFT_X, RECTANGLE_TOP_LEFT_Y - SUBTITLE_SIZE - 10,  // Position en haut à gauche
             top_score_surface->w, top_score_surface->h
         };
         SDL_FreeSurface(top_score_surface);
@@ -242,4 +242,20 @@ void render_score(struct Game *game, int current_score_max, int best_score) {
             SDL_DestroyTexture(current_score_texture);
         }
     }
+}
+
+void render_title(struct Game *game, bool init) {
+    if (init) {
+        game->title_rect.x = SCREEN_WIDTH / 2 - game->title_rect.w / 2;  // centrer le texte (affichage initial)
+        game->title_rect.y = SCREEN_HEIGHT / 2 - game->title_rect.h / 2;
+        game->subtitle_rect.x = SCREEN_WIDTH / 2 - game->subtitle_rect.w / 2;
+        game->subtitle_rect.y = SCREEN_HEIGHT / 2 - game->subtitle_rect.h / 2 + TITLE_SIZE;
+        SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
+        SDL_RenderCopy(game->renderer, game->subtitle_image, NULL, &game->subtitle_rect);  // sous titre
+        return;
+    }
+    if (game->title_rect.y > RECTANGLE_TOP_LEFT_Y - TITLE_SIZE) {  // si le titre n'est pas encore en haut de l'écran
+        game->title_rect.y -= SCROLL_TITLE;
+    }
+    SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
 }

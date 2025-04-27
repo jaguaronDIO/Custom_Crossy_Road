@@ -385,6 +385,9 @@ int main(int argc, char *argv[]) {
             // affiche le score
             render_score(&game, current_score_max, best_score);
 
+            // affiche le titre
+            render_title(&game, init);  // affiche le titre du jeu
+
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     
             SDL_Delay(16);
@@ -412,7 +415,6 @@ int main(int argc, char *argv[]) {
                 // On réadapte la position des sprites
             }
             
-
             // -----------------------------------------------états du jeu-------------------------------------
             // Affichage du texte de pause
             if (pause) {
@@ -436,14 +438,6 @@ int main(int argc, char *argv[]) {
             if (init) {
                 Mix_HaltMusic();  // on arrête la musique de fond
                 game_running = false;  // on arrête le jeu juste après le premier affichage
-
-                game.title_rect.x = SCREEN_WIDTH / 2 - game.title_rect.w / 2;  // centrer le texte
-                game.title_rect.y = SCREEN_HEIGHT / 2 - game.title_rect.h / 2;
-                SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // affiche le texte. Rectangle source = NULL car on prend son contenu en entier. Rectangle destination : prendre l'adresse
-                game.subtitle_rect.x = SCREEN_WIDTH / 2 - game.subtitle_rect.w / 2;
-                game.subtitle_rect.y = SCREEN_HEIGHT / 2 - game.subtitle_rect.h / 2 + TITLE_SIZE;
-                SDL_RenderCopy(game.renderer, game.subtitle_image, NULL, &game.subtitle_rect);
-                SDL_RenderPresent(game.renderer);
 
                 if (Mix_PlayMusic(game.menu_music, -1)) { // -1 = infini boucles
                   fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
