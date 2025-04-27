@@ -47,6 +47,9 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->tree);
     SDL_DestroyTexture(game->spruce);
     SDL_DestroyTexture(game->spriteset);
+    SDL_DestroyTexture(game->music_icon);
+    SDL_DestroyTexture(game->music_mute_icon);
+    SDL_DestroyTexture(game->paused_icon);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
@@ -134,6 +137,7 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
 }
 
 bool load_media(struct Game *game) {
+    // images ----------------------------------------------------------------
     game->tileset = IMG_LoadTexture(game->renderer, TILESET_PATH);
     if (!game->tileset) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
@@ -182,6 +186,24 @@ bool load_media(struct Game *game) {
         return true;
     }
 
+    game->music_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/music.png");
+    if (!game->music_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône musique : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->music_mute_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/music_mute.png");
+    if (!game->music_mute_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône musique : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->paused_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/pause-play.png");
+    if (!game->paused_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône pause : %s\n", IMG_GetError());
+        return true;
+    }
+
     SDL_Surface *temp_surface = IMG_Load("bin/images/sprite_iso/tileset_sprite_en_mvt.png");
     // Convert the surface to a texture
     game->spriteset = SDL_CreateTextureFromSurface(game->renderer, temp_surface);
@@ -195,7 +217,7 @@ bool load_media(struct Game *game) {
     SDL_SetTextureBlendMode(game->spriteset, SDL_BLENDMODE_BLEND);
 
 
-
+    // textes ----------------------------------------------------------------
     game->title_font = TTF_OpenFont("bin/fonts/Micro5.ttf", TITLE_SIZE);
     if (!game->title_font) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Font: %s\n", TTF_GetError());
@@ -264,6 +286,7 @@ bool load_media(struct Game *game) {
         return true;
     }
 
+    // sons ----------------------------------------------------------------
     game->bell_sound = Mix_LoadWAV("bin/sounds/bell_sound.ogg");
     if (!game->bell_sound) {
         fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());

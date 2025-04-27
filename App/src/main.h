@@ -30,6 +30,8 @@ extern int current_score;            // Variable pour le score
 extern int current_score_max;       // Variable pour le score maximum actuel
 extern int best_score;               // Variable pour le meilleur score
 
+extern bool mute;                   // Variable pour savoir si le son est coupé ou non
+
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
@@ -63,8 +65,9 @@ extern int best_score;               // Variable pour le meilleur score
 #define RECTANGLE_TOP_LEFT_X (SCREEN_WIDTH / 2 - RECTANGLE_WIDTH / 2)
 #define RECTANGLE_TOP_LEFT_Y (SCREEN_HEIGHT / 2 - RECTANGLE_HEIGHT / 2)
 
-// Pour les animations
-#define SCROLL_TITLE 5  // vitesse de montée du titre
+// pour les interfaces
+#define SCROLL_TITLE 8  // vitesse de montée du titre
+#define BUTTON_SIZE 40  // taille des boutons
 
 
 // Valeurs pour les types de données
@@ -167,6 +170,12 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;
+
+    SDL_Rect mute_button_rect;  // rectangle pour le bouton de son
+    SDL_Texture *music_icon; // icône du bouton mute
+    SDL_Texture *music_mute_icon; // icône du bouton son
+    SDL_Rect paused_button_rect;  // rectangle pour le bouton de pause
+    SDL_Texture *paused_icon; // icône du bouton pause    
 
     const Uint8* keystate;
 };

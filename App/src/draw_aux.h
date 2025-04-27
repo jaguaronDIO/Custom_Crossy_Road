@@ -7,4 +7,6 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
 void render_sprite_mv(struct Game *game, int* gameset, int clock_sprite);
 void render_score(struct Game *game, int current_score_max, int best_score);
 void render_title(struct Game *game, bool init);
+void render_interface(struct Game *game);
+void initialize_interface(struct Game *game);
 #endif

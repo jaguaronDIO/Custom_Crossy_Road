@@ -259,3 +259,34 @@ void render_title(struct Game *game, bool init) {
     }
     SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
 }
+
+void render_interface(struct Game *game) {
+    // Afficher l'icône dans le bouton
+    if (game->music_icon && game->music_mute_icon) {
+        SDL_Rect icon_rect = game->mute_button_rect;
+        if (mute){
+            SDL_RenderCopy(game->renderer, game->music_mute_icon, NULL, &icon_rect);
+        }
+        else {
+            SDL_RenderCopy(game->renderer, game->music_icon, NULL, &icon_rect);
+        }
+    }
+
+    // Afficher l'icône de pause
+    if (game->paused_icon) {
+        SDL_RenderCopy(game->renderer, game->paused_icon, NULL, &game->paused_button_rect);
+    }
+}
+
+void initialize_interface(struct Game *game) {
+    // boutons de droite à gauche
+    game->mute_button_rect.x = SCREEN_WIDTH / 2 + (RECTANGLE_WIDTH / 2) - BUTTON_SIZE;
+    game->mute_button_rect.y = RECTANGLE_TOP_LEFT_Y - BUTTON_SIZE - 10;
+    game->mute_button_rect.h = BUTTON_SIZE;
+    game->mute_button_rect.w = BUTTON_SIZE;
+
+    game->paused_button_rect.x = game->mute_button_rect.x - BUTTON_SIZE - 10;
+    game->paused_button_rect.y = game->mute_button_rect.y;
+    game->paused_button_rect.h = BUTTON_SIZE;
+    game->paused_button_rect.w = BUTTON_SIZE;    
+}
