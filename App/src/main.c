@@ -23,6 +23,9 @@ int main(int argc, char *argv[]) {
       .tree_rect = {0, 0, TREE_WIDTH, TREE_HEIGHT},
       .spruce = NULL,
       .spruce_rect = {0, 0, SPRUCE_WIDTH, SPRUCE_HEIGHT},
+      .spriteset = NULL,
+      .lights = NULL,
+      .lights_rect = {0, 0, LIGHT_WIDTH, LIGHT_HEIGHT},
 
 
       // pour le texte crossy road

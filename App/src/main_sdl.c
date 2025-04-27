@@ -41,6 +41,8 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->tileset);
     SDL_DestroyTexture(game->black);
     SDL_DestroyTexture(game->rock);
+    SDL_DestroyTexture(game->sprite_image);
+    SDL_DestroyTexture(game->lights);
     SDL_DestroyTexture(game->nunu);
     SDL_DestroyTexture(game->tree);
     SDL_DestroyTexture(game->spruce);
@@ -146,6 +148,12 @@ bool load_media(struct Game *game) {
 
     game->rock = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/rock.png");
     if (!game->rock) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->lights = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/lights.png");
+    if (!game->lights) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }

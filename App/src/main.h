@@ -80,6 +80,10 @@ extern int best_score;               // Variable pour le meilleur score
 #define SPRUCE_HEIGHT 128
 #define NUNU_WIDTH 64
 #define NUNU_HEIGHT 64
+#define LIGHT_WIDTH 40
+#define LIGHT_HEIGHT 100
+#define LIGHT_IMAGE_W 400
+#define LIGHT_IMAGE_H 1000
 
 
 #define SPRITE_MV_WIDTH 600
@@ -125,6 +129,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *spruce;
     SDL_Rect spruce_rect;
     SDL_Texture *spriteset;
+    SDL_Texture *lights;
+    SDL_Rect lights_rect;
 
     TTF_Font *title_font;
     TTF_Font *subtitle_font;

@@ -126,6 +126,18 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
             SDL_RenderCopy(game->renderer, game->tree, NULL, &tree_rect);
         }
     }
+    else if (game_state[line][1] == 't' && col == (threshold + (MATRIX_WIDTH_ACCESS / 2))) {  // affichage du feu
+        SDL_Rect light_rect = game->lights_rect;
+        light_rect.w = LIGHT_WIDTH;
+        light_rect.h = LIGHT_HEIGHT;
+
+        SDL_Rect source_rect = {0, 0, LIGHT_IMAGE_W, LIGHT_IMAGE_H};  // Rectangle source pour les feux
+        //source_rect.x = LIGHT_IMAGE_W;  // on prend la deuxième image du sprite si on veut le feu rouge
+
+        light_rect.x = (col * TILE_MOD_WIDTH);  // le feu est centré entre 2 cases
+        light_rect.y = (line * TILE_MOD_HEIGHT) - (LIGHT_HEIGHT - TILE_MOD_HEIGHT);
+        SDL_RenderCopy(game->renderer, game->lights, &source_rect, &light_rect);
+    }
 
     // Affichage du personnage principal
     if (line == x && col == (y + threshold)) {  // si le personnage est sur la case
