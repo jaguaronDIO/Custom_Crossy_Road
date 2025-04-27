@@ -27,7 +27,10 @@ extern int x;
 extern int y;
 
 extern int current_score;            // Variable pour le score
+extern int current_score_max;       // Variable pour le score maximum actuel
 extern int best_score;               // Variable pour le meilleur score
+
+extern bool mute;                   // Variable pour savoir si le son est coupé ou non
 
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
@@ -58,6 +61,14 @@ extern int best_score;               // Variable pour le meilleur score
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
 
+// Récupération du point haut gauche du rectangle de la fenêtre de jeu
+#define RECTANGLE_TOP_LEFT_X (SCREEN_WIDTH / 2 - RECTANGLE_WIDTH / 2)
+#define RECTANGLE_TOP_LEFT_Y (SCREEN_HEIGHT / 2 - RECTANGLE_HEIGHT / 2)
+
+// pour les interfaces
+#define SCROLL_TITLE 8  // vitesse de montée du titre
+#define BUTTON_SIZE 40  // taille des boutons
+
 
 // Valeurs pour les types de données
 #define GS_WIDTH 11  // = Game State Width
@@ -80,6 +91,10 @@ extern int best_score;               // Variable pour le meilleur score
 #define SPRUCE_HEIGHT 128
 #define NUNU_WIDTH 64
 #define NUNU_HEIGHT 64
+#define LIGHT_WIDTH 40
+#define LIGHT_HEIGHT 100
+#define LIGHT_IMAGE_W 400
+#define LIGHT_IMAGE_H 1000
 
 
 #define SPRITE_MV_WIDTH 600
@@ -125,6 +140,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *spruce;
     SDL_Rect spruce_rect;
     SDL_Texture *spriteset;
+    SDL_Texture *lights;
+    SDL_Rect lights_rect;
 
     TTF_Font *title_font;
     TTF_Font *subtitle_font;
@@ -153,6 +170,12 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;
+
+    SDL_Rect mute_button_rect;  // rectangle pour le bouton de son
+    SDL_Texture *music_icon; // icône du bouton mute
+    SDL_Texture *music_mute_icon; // icône du bouton son
+    SDL_Rect paused_button_rect;  // rectangle pour le bouton de pause
+    SDL_Texture *paused_icon; // icône du bouton pause    
 
     const Uint8* keystate;
 };

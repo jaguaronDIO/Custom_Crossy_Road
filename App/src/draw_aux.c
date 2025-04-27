@@ -126,6 +126,18 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
             SDL_RenderCopy(game->renderer, game->tree, NULL, &tree_rect);
         }
     }
+    else if (game_state[line][1] == 't' && col == (threshold + (MATRIX_WIDTH_ACCESS / 2))) {  // affichage du feu
+        SDL_Rect light_rect = game->lights_rect;
+        light_rect.w = LIGHT_WIDTH;
+        light_rect.h = LIGHT_HEIGHT;
+
+        SDL_Rect source_rect = {0, 0, LIGHT_IMAGE_W, LIGHT_IMAGE_H};  // Rectangle source pour les feux
+        //source_rect.x = LIGHT_IMAGE_W;  // on prend la deuxième image du sprite si on veut le feu rouge
+
+        light_rect.x = (col * TILE_MOD_WIDTH);  // le feu est centré entre 2 cases
+        light_rect.y = (line * TILE_MOD_HEIGHT) - (LIGHT_HEIGHT - TILE_MOD_HEIGHT);
+        SDL_RenderCopy(game->renderer, game->lights, &source_rect, &light_rect);
+    }
 
     // Affichage du personnage principal
     if (line == x && col == (y + threshold)) {  // si le personnage est sur la case
@@ -194,37 +206,87 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     SDL_DestroyTexture(tile_texture);
 }
 
-void render_score(struct Game *game, int current_score, int best_score) {
+void render_score(struct Game *game, int current_score_max, int best_score) {
     char score_text[32];
-    sprintf(score_text, "%d", current_score);
+    sprintf(score_text, "%d", current_score_max);
 
     char top_score_text[32];
-    sprintf(top_score_text, "Meilleur : %d", best_score);
+    sprintf(top_score_text, "Meilleur score : %d", best_score);
 
-    SDL_Color color = {255, 255, 255, 255};
-    SDL_Surface* score_surface1 = TTF_RenderText_Blended(game->title_font, score_text, color);
-    SDL_Surface* score_surface2 = TTF_RenderText_Blended(game->subtitle_font, top_score_text, color);
+    SDL_Color color_current = {255, 255, 255, 255};  // Couleur du texte (blanc)
+    SDL_Surface* current_score_surface = TTF_RenderText_Blended(game->title_font, score_text, color_current);
+    SDL_Color color_top = {190, 200, 20, 255};  // Couleur du texte (jaune)
+    SDL_Surface* top_score_surface = TTF_RenderText_Blended(game->subtitle_font, top_score_text, color_top);
 
-    if (score_surface1 && score_surface2) {
-        SDL_Texture* score_texture1 = SDL_CreateTextureFromSurface(game->renderer, score_surface1);
-        SDL_Texture* score_texture2 = SDL_CreateTextureFromSurface(game->renderer, score_surface2);
+    if (current_score_surface && top_score_surface) {
+        SDL_Texture* current_score_texture = SDL_CreateTextureFromSurface(game->renderer, current_score_surface);
+        SDL_Texture* top_score_texture = SDL_CreateTextureFromSurface(game->renderer, top_score_surface);
 
-        SDL_Rect score_rect = {
-            30, 30,  // Position en haut à gauche
-            score_surface1->w, score_surface1->h
+        SDL_Rect top_score_rect = {
+            RECTANGLE_TOP_LEFT_X, RECTANGLE_TOP_LEFT_Y - SUBTITLE_SIZE - 10,  // Position en haut à gauche
+            top_score_surface->w, top_score_surface->h
         };
-        SDL_FreeSurface(score_surface1);
-        if (score_texture1) {
-            SDL_RenderCopy(game->renderer, score_texture1, NULL, &score_rect);
-            SDL_DestroyTexture(score_texture1);
+        SDL_FreeSurface(top_score_surface);
+        if (top_score_texture) {
+            SDL_RenderCopy(game->renderer, top_score_texture, NULL, &top_score_rect);
+            SDL_DestroyTexture(top_score_texture);
         }
-        score_rect.y += score_surface1->h + 10;  // Décalage pour le meilleur score
-        score_rect.w = score_surface2->w;
-        score_rect.h = score_surface2->h;
-        SDL_FreeSurface(score_surface2);
-        if (score_texture2) {
-            SDL_RenderCopy(game->renderer, score_texture2, NULL, &score_rect);
-            SDL_DestroyTexture(score_texture2);
+
+        SDL_Rect current_score_rect = {
+            RECTANGLE_TOP_LEFT_X + 30, RECTANGLE_TOP_LEFT_Y,  // Position en haut à gauche de la fenetre du jeu
+            current_score_surface->w, current_score_surface->h
+        };
+        SDL_FreeSurface(current_score_surface);
+        if (current_score_texture) {
+            SDL_RenderCopy(game->renderer, current_score_texture, NULL, &current_score_rect);
+            SDL_DestroyTexture(current_score_texture);
         }
     }
+}
+
+void render_title(struct Game *game, bool init) {
+    if (init) {
+        game->title_rect.x = SCREEN_WIDTH / 2 - game->title_rect.w / 2;  // centrer le texte (affichage initial)
+        game->title_rect.y = SCREEN_HEIGHT / 2 - game->title_rect.h / 2;
+        game->subtitle_rect.x = SCREEN_WIDTH / 2 - game->subtitle_rect.w / 2;
+        game->subtitle_rect.y = SCREEN_HEIGHT / 2 - game->subtitle_rect.h / 2 + TITLE_SIZE;
+        SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
+        SDL_RenderCopy(game->renderer, game->subtitle_image, NULL, &game->subtitle_rect);  // sous titre
+        return;
+    }
+    if (game->title_rect.y > RECTANGLE_TOP_LEFT_Y - TITLE_SIZE) {  // si le titre n'est pas encore en haut de l'écran
+        game->title_rect.y -= SCROLL_TITLE;
+    }
+    SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
+}
+
+void render_interface(struct Game *game) {
+    // Afficher l'icône dans le bouton
+    if (game->music_icon && game->music_mute_icon) {
+        SDL_Rect icon_rect = game->mute_button_rect;
+        if (mute){
+            SDL_RenderCopy(game->renderer, game->music_mute_icon, NULL, &icon_rect);
+        }
+        else {
+            SDL_RenderCopy(game->renderer, game->music_icon, NULL, &icon_rect);
+        }
+    }
+
+    // Afficher l'icône de pause
+    if (game->paused_icon) {
+        SDL_RenderCopy(game->renderer, game->paused_icon, NULL, &game->paused_button_rect);
+    }
+}
+
+void initialize_interface(struct Game *game) {
+    // boutons de droite à gauche
+    game->mute_button_rect.x = SCREEN_WIDTH / 2 + (RECTANGLE_WIDTH / 2) - BUTTON_SIZE;
+    game->mute_button_rect.y = RECTANGLE_TOP_LEFT_Y - BUTTON_SIZE - 10;
+    game->mute_button_rect.h = BUTTON_SIZE;
+    game->mute_button_rect.w = BUTTON_SIZE;
+
+    game->paused_button_rect.x = game->mute_button_rect.x - BUTTON_SIZE - 10;
+    game->paused_button_rect.y = game->mute_button_rect.y;
+    game->paused_button_rect.h = BUTTON_SIZE;
+    game->paused_button_rect.w = BUTTON_SIZE;    
 }
