@@ -1,4 +1,5 @@
 #include "main.h"
+#include "ia.h" // à mettre dans dependencies
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 int current_score = 0;  // Score actuel
@@ -76,8 +77,12 @@ int main(int argc, char *argv[]) {
 
   // ----------------------------------------------------------------------
   if (!mode_sdl) {
+    int ia = 0;
+    printf("Voulez-vous qu'une ia joue à votre place? (1 pour Oui, 0 pour Non) [0 par défaut] : ");
+    if (scanf("%d", &ia) != 1 && (ia != 0)) {
+      ia = 0;  // Définit 0 par défaut si l'entrée est invalide
+    }
     int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
-
     int ch;                           // Variable pour les caractères entrés dans le terminal
     int i = 0;                        // Compteur pour l'auto scrolling
     int clock = 0;                   // Variable pour calculer quand refresh
@@ -122,33 +127,40 @@ int main(int argc, char *argv[]) {
                         last_update.tv_usec); // u_sec est en microsecondes donc
                                               // là rien besoin de changer
       if (time_diff > 16000) { // 16ms = 60fps
-        // récupère le caractère préssé (tour du joueur)
-        ch = getch();
-        switch (ch) {
-          // PAUSE 
-          case ' ': 
-            paused = 1; // Mettre le jeu en pause
-            break;
-          // Gauche
-          case 'q':
-            y--;
-            break;
-          // Droite
-          case 'd':
-            y++;
-            break;
-          //Haut
-          case 'z':
-            x--;
-            break;
-          //Bas
-          case 's':
-            x++;
-            break;
-          case 'x':
-            endwin();
-            return 0;
+
+        if (ia) {
+          minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y);
         }
+        else {
+          // récupère le caractère préssé (tour du joueur)
+          ch = getch();
+          switch (ch) {
+            // PAUSE 
+            case ' ': 
+              paused = 1; // Mettre le jeu en pause
+              break;
+            // Gauche
+            case 'q':
+              y--;
+              break;
+            // Droite
+            case 'd':
+              y++;
+              break;
+            //Haut
+            case 'z':
+              x--;
+              break;
+            //Bas
+            case 's':
+              x++;
+              break;
+            case 'x':
+              endwin();
+              return 0;
+          }
+        }
+        
 
         // met à jour l'arrière plan (tour de l'arrière plan)
         if (clock % background_speed == 0) {
