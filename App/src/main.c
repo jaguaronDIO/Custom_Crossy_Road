@@ -4,6 +4,63 @@
 int x = 0, y = 0;   // Position du joueur (variables globales)
 
 
+
+
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h> // pour sleep()
+#include "string.h"
+
+// Fonction pour passer en "plein écran" (mode alternatif)
+void enable_alternate_screen() {
+    printf("\033[?1049h\033[H"); // Écran alternatif + curseur en haut
+    fflush(stdout);
+}
+
+// Fonction pour quitter le mode alternatif
+void disable_alternate_screen() {
+    printf("\033[?1049l");
+    fflush(stdout);
+}
+
+// Fonction pour vérifier si une commande existe sur le système
+int command_exists(const char *cmd) {
+    char buffer[256];
+    snprintf(buffer, sizeof(buffer), "command -v %s >/dev/null 2>&1", cmd);
+    return system(buffer) == 0;
+}
+
+// Tentative d'envoi d'un raccourci clavier Alt+Entrée
+void try_fullscreen() {
+#ifdef __APPLE__
+    // Sous Mac, utiliser AppleScript
+    system("osascript -e 'tell application \"Terminal\" to activate' -e 'tell application \"System Events\" to keystroke \"f\" using {command down, control down}'");
+#elif __linux__
+    // Sous Linux, vérifier si xdotool existe avant
+    if (command_exists("xdotool")) {
+        system("xdotool key Alt+Return");
+    } else {
+        printf("xdotool n'est pas installé. Plein écran non forcé.\n");
+    }
+#endif
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int main(int argc, char *argv[]) {
   struct Game game = {  // Initialisation de la structure (version SDL)
       .window = NULL,
@@ -50,6 +107,17 @@ int main(int argc, char *argv[]) {
     };
   
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
+
+
+
+
+  // Passer en écran alternatif
+  enable_alternate_screen();
+
+  // Essayer d'aller en plein écran
+  try_fullscreen();
+
+
 
 
   // Choix du mode
