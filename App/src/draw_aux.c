@@ -206,9 +206,9 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     SDL_DestroyTexture(tile_texture);
 }
 
-void render_score(struct Game *game, int current_score, int best_score) {
+void render_score(struct Game *game, int current_score_max, int best_score) {
     char score_text[32];
-    sprintf(score_text, "%d", current_score);
+    sprintf(score_text, "%d", current_score_max);
 
     char top_score_text[32];
     sprintf(top_score_text, "Meilleur : %d", best_score);

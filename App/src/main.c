@@ -2,6 +2,7 @@
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 int current_score = 0;  // Score actuel
+int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
 
 
@@ -307,6 +308,7 @@ int main(int argc, char *argv[]) {
                                     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
                                     tiles = conversion(game_state);
                                     current_score = 0;  // réinitialisation du score
+                                    current_score_max = 0;  // réinitialisation du score max
                                     clock_sprite = 0;
                                     difficulty = 0;  // réinitialisation de la difficulté
                                     init = true;
@@ -357,7 +359,10 @@ int main(int argc, char *argv[]) {
               game.velocity = 2;
             }
 
-            // gestion meilleur score
+            // gestion meilleur score et score max actuel
+            if (current_score > current_score_max) {
+                current_score_max = current_score;
+            }
             if (current_score > best_score) {
                 best_score = current_score;
             }
@@ -378,7 +383,7 @@ int main(int argc, char *argv[]) {
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
             // affiche le score
-            render_score(&game, current_score, best_score);
+            render_score(&game, current_score_max, best_score);
 
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     

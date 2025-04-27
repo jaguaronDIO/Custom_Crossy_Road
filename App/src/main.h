@@ -27,6 +27,7 @@ extern int x;
 extern int y;
 
 extern int current_score;            // Variable pour le score
+extern int current_score_max;       // Variable pour le score maximum actuel
 extern int best_score;               // Variable pour le meilleur score
 
 // Valeurs par défaut pour les images, sons et polices
