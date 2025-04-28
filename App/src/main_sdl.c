@@ -50,6 +50,7 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->music_icon);
     SDL_DestroyTexture(game->music_mute_icon);
     SDL_DestroyTexture(game->paused_icon);
+    SDL_DestroyTexture(game->doom_button_icon);
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
@@ -201,6 +202,12 @@ bool load_media(struct Game *game) {
     game->paused_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/pause-play.png");
     if (!game->paused_icon) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône pause : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->doom_button_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/difficult.png");
+    if (!game->doom_button_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône difficult : %s\n", IMG_GetError());
         return true;
     }
 

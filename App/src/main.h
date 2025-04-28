@@ -176,6 +176,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *music_mute_icon; // icône du bouton son
     SDL_Rect paused_button_rect;  // rectangle pour le bouton de pause
     SDL_Texture *paused_icon; // icône du bouton pause    
+    SDL_Rect doom_button_rect;
+    SDL_Texture *doom_button_icon; // icône du bouton doom
 
     const Uint8* keystate;
 };
