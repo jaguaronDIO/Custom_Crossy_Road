@@ -153,7 +153,7 @@ int main(int argc, char *argv[]) {
           } else {
             i++;
           }
-          player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
@@ -360,9 +360,9 @@ int main(int argc, char *argv[]) {
 
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
 
-            if (clock_sprite % 4 == 0){  
+            if (clock_sprite % 4 == 0){ 
+              player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
-
             }
             
             SDL_SetRenderDrawColor(game.renderer, 20, 60, 150, 255);  // Couleur du contour de la fenêtre du jeu

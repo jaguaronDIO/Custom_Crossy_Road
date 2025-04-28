@@ -80,8 +80,8 @@ extern int y;
 #define NUNU_HEIGHT 64
 
 
-#define SPRITE_MV_HEIGHT 180
 #define SPRITE_MV_WIDTH TILE_MOD_WIDTH*0.8
+#define SPRITE_MV_HEIGHT TILE_MOD_HEIGHT*0.8 
 
 // Valeurs pour les sprites en mouvement
 #define TRAIN_LENGHT 341

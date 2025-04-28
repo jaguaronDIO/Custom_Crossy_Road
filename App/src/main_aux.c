@@ -10,7 +10,7 @@ void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS]
     generate_new_line(game_state[1], game_state[0], difficulty);
 }
   
-void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
+void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]){
     // Met à jour la position du joueur s'il est sur une bûche
   if (IS_RIVER(game_state[x]) && CURRENT_SPEED(RIVER_SPEED(game_state[x])) == SPEED(RIVER_SPEED(game_state[x]))) {
     if (RIVER_DIRECTION(game_state[x]) == 'g' ) { // Si la direction est gauche

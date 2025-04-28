@@ -1,6 +1,7 @@
 #include "main_sdl.h"
 #include "generate.h"
 #include "draw_aux.h"
+#include "main_aux.h"
 #include <SDL2/SDL_pixels.h>
 #include <SDL2/SDL_render.h>
 #include <stdio.h>
@@ -56,9 +57,11 @@ float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
 
 
 void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT]) {
-    bool player_on_trunk = false; // pour savoir si le joueur est sur un tronc
+    bool is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc
+    int rotation; // rotation des sprites pour matche la position de la map
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source pour les tuiles
     SDL_Rect dest_rect = {0, 0, SPRITE_MV_WIDTH, TILE_MOD_HEIGHT}; // Rectangle destination pour les tuiles (taille identique)
+    SDL_Rect hitbox_rect = {0, 0, SPRITE_MV_WIDTH, SPRITE_MV_HEIGHT}; // Rectangle de collision pour le joueur
 
     // Affichage des sprites dynamiques, c'est a-dire les troncs, les voitures, les camions et les trains, en fonction du
     // game state. Pour chaque ligne, selon si l'objet se deplace vers la droite ou vers la gauche, on incremente sa position
@@ -68,50 +71,66 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
         if (IS_TRAIN(game_line) && TRAIN_HEAD_POSITION(game_line) != -1) { // si c'est une ligne de train
             src_rect.x = TRAIN_POS;
             src_rect.w = TRAIN_LENGHT;
-            dest_rect.h = TILE_MOD_HEIGHT;
-            if (TRAIN_DIRECTION(game_line) == 'd') { 
+            dest_rect.w *= MATRIX_WIDTH_ACCESS;
+            // rotation = -70;
+            if (TRAIN_DIRECTION(game_line) == 'd') {
+                hitbox_rect.x = 10;
                 dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
                 dest_rect.x += TRAIN_HEAD_POSITION(game_line) * TILE_MOD_WIDTH;
                 dest_rect.x += speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);
             }
             else {
+                hitbox_rect.x = -10;
                 dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 + RECTANGLE_WIDTH ; // on met le décalage horizontal
                 dest_rect.x += SCREEN_WIDTH - TRAIN_HEAD_POSITION(game_line) * TILE_MOD_WIDTH;
                 dest_rect.x -= speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);
             }
             dest_rect.y = i_line* TILE_MOD_HEIGHT;
-            if (check_collision_joueur(game, &dest_rect) == true) {
+            hitbox_rect.x += dest_rect.x;
+            hitbox_rect.y = dest_rect.y;
+            hitbox_rect.w = dest_rect.w*0.9;
+            if (check_collision_joueur(game, &hitbox_rect) == true) {
                 game->sprite_rect.x = 0;
                 game->sprite_rect.y = 0;
             }
-            SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
+            SDL_RenderDrawRect(game->renderer, &dest_rect);            
+            SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
         }
         else if (IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
             for (int j = 0; j < RIVER_TRUNK_NUMBER(game_line); ++j) { // pour chaque tronc
                 for (int k = RIVER_ITH_TRUNK_SIZE(game_line, j); k > 0; k--) { // pour chaque case du tronc
+                    rotation = -30;
                     src_rect.x = TRUNK_POS;
                     src_rect.w = TRUNK_LENGTH;
                     dest_rect.h = TILE_MOD_HEIGHT;
+                    hitbox_rect.y = dest_rect.y;
+                    hitbox_rect.w = dest_rect.w*0.9;
                     if (RIVER_DIRECTION(game_line) == 'd') {  // si la rivière va vers la droite
                         dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
                         dest_rect.x += (RIVER_ITH_TRUNK_POSITION(game_line, j) - k) * TILE_MOD_WIDTH ;
                         dest_rect.x += speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
+                        hitbox_rect.x = dest_rect.x +10;
+                        if (check_collision_joueur(game, &dest_rect) == true && is_player_on_trunk == false) {
+                            // game->sprite_rect.x += speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
+                            is_player_on_trunk = true;
+                        }
                     }
                     else {  // si la rivière va vers la gauche
                         dest_rect.x = RECTANGLE_WIDTH + ((SCREEN_WIDTH - RECTANGLE_WIDTH)/2) - 3*TILE_MOD_WIDTH; // on met le décalage horizontal
                         dest_rect.x -= (RIVER_ITH_TRUNK_POSITION(game_line, j) + k) * TILE_MOD_WIDTH;
                         dest_rect.x -= speed_sprite(RIVER_SPEED(game_line),i_line, clock_line);
+                        hitbox_rect.x = dest_rect.x -10;
+                        if (check_collision_joueur(game, &dest_rect) == true && is_player_on_trunk == false) {
+                            // game->sprite_rect.x -= speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
+                            is_player_on_trunk = true;
+                        }
                     }
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
-                    if (check_collision_joueur(game, &dest_rect) == true) {
-                        game->sprite_rect.x += speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
-                        
-                        player_on_trunk = true;
-                    }
-                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -30, NULL, SDL_FLIP_NONE);
+                    SDL_RenderDrawRect(game->renderer, &dest_rect);            
+                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                 }
             }
-            if (player_on_trunk != true) {
+            if (is_player_on_trunk != true) {
                 game->sprite_rect.x = 0;
                 game->sprite_rect.y = 0;
             }
@@ -126,11 +145,15 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
 
                     src_rect.x = CAR_RIGHT_POS;
                     src_rect.w = CAR_RIGHT_LENGTH;
+                    rotation = -25;
                 }
                 else { // si c'est un camion
                     src_rect.x = TRUCK_RIGHT_POS;
                     src_rect.w = TRUCK_RIGHT_LENGTH;
+                    rotation = -25;
                 }
+                hitbox_rect.y = dest_rect.y;
+                hitbox_rect.w = dest_rect.w*0.9;
                 for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion
                     if (clock_line[i_line] < 100){
                         dest_rect.x += (ROAD_FIRST_CAR_POSITION(game_line) - j * (ROAD_GAP(game_line))) * TILE_MOD_WIDTH  + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
@@ -141,11 +164,13 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     if (j>0) {
                         dest_rect.x -= ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
                     }
-                    if (check_collision_joueur(game, &dest_rect) == true) {
+                    hitbox_rect.x = dest_rect.x +10;
+                    if (check_collision_joueur(game, &hitbox_rect) == true) {
                         game->sprite_rect.x = 0;
                         game->sprite_rect.y = 0;
                     }
-                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
+                    SDL_RenderDrawRect(game->renderer, &dest_rect);            
+                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                     dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
                 }
             }
@@ -153,11 +178,15 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                 if (ROAD_CAR_SIZE(game_line) != 3) {
                     src_rect.x = CAR_LEFT_POS;
                     src_rect.w = CAR_LEFT_LENGTH;
+                    rotation = -22;
                 }
                 else {
                     src_rect.x = TRUCK_LEFT_POS;
                     src_rect.w = TRUCK_LEFT_LENGTH;
+                    rotation = -22;
                 }
+                hitbox_rect.y = dest_rect.y;
+                hitbox_rect.w = dest_rect.w*0.9;
                 for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion
                     if (clock_line[i_line] < 100){
                         dest_rect.x += (ROAD_FIRST_CAR_POSITION(game_line) + j * (ROAD_GAP(game_line))) * TILE_MOD_WIDTH  - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
@@ -168,11 +197,14 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     if (j>0) {
                         dest_rect.x += ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
                     }
-                    if (check_collision_joueur(game, &dest_rect) == true) {
+                    hitbox_rect.x = dest_rect.x -10;
+                    if (check_collision_joueur(game, &hitbox_rect) == true) {
                         game->sprite_rect.x = 0;
                         game->sprite_rect.y = 0;
-                    }                  
-                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -22, NULL, SDL_FLIP_NONE);
+                    }
+                    SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+                    SDL_RenderDrawRect(game->renderer, &dest_rect);            
+                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                     dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
                 }
             }   
