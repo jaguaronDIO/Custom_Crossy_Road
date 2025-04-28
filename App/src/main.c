@@ -469,7 +469,7 @@ while (!start_game) {
 
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
-            render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites
+            render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
             
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
 
@@ -482,7 +482,7 @@ while (!start_game) {
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
-            //render_rect_sprites_debug(game.renderer, &game);
+            render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
             // affiche le score
