@@ -498,6 +498,15 @@ int main(int argc, char *argv[]) {
                     Mix_PauseMusic();
                 }
             }
+        } else {
+          // On met à jour l'interface (tous sauf fenêtre de jeu)
+            SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
+            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
+            render_score(&game, current_score_max, best_score);  // affiche le score
+            render_title(&game, init);  // affiche le titre du jeu
+            render_interface(&game);  // affiche les boutons de l'interface
+            SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
+            SDL_Delay(16);
         }
       }
     }
