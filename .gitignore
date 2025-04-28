@@ -1,3 +1,4 @@
-*.o
-main
+App/bin/*
+App/obj/*
 .vscode
+*.o

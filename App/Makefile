@@ -1,28 +1,66 @@
-CFLAGS = -std=c99 -Wall -Wextra -pedantic -g3 -fsanitize=address
-LDFLAGS = -fsanitize=address
-LIBS = -lncurses
+TARGET = main
+SRCS = $(wildcard src/*.c)
+SRCS_test = $(wildcard tests/*.c)
+OBJS = $(patsubst %.c, obj/%.o, $(SRCS))
+OBJS_test = $(patsubst %.c, obj/%.o, $(SRCS_test))
+OBJS_test += $(OBJS)
+BINARY = bin/$(TARGET)
+VPATH = src:.
+OBJ_test = $(filter-out main.o, $(OBJS))
+SRCS_without_main = $(filter-out src/main.c, $(SRCS))
+OBJS_without_main = $(patsubst %.c, obj/%.o, $(SRCS_without_main))
+OBJS_test = $(OBJS_without_main) $(patsubst %.c, obj/%.o, $(SRCS_test))
+
+# Compilation
 CC = clang
+CFLAGS = -std=gnu11 -Wall -fno-omit-frame-pointer -pedantic -O3 -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw
+LDFLAGS = -lm -v -I/usr/local/include/ncursesw -L/usr/local/lib -lncursesw
+# LDFLAGS = -lm -lncurses 
 
-main: main.o create_print.o update.o generate.o array.o
-	$(CC) -o main $(LDFLAGS) main.o create_print.o update.o generate.o array.o $(LIBS)
+# Libs
+CFLAGS += $(shell pkg-config --cflags sdl2)
+LDFLAGS += $(shell pkg-config --libs sdl2)
+CFLAGS += $(shell pkg-config --cflags SDL2_image)
+LDFLAGS += $(shell pkg-config --libs SDL2_image)
+CFLAGS += $(shell pkg-config --cflags SDL2_ttf)
+LDFLAGS += $(shell pkg-config --libs SDL2_ttf)
+CFLAGS += $(shell pkg-config --cflags SDL2_mixer)
+LDFLAGS += $(shell pkg-config --libs SDL2_mixer)
 
-main.o : main.c create_print.h update.h generate.h array.h
-	$(CC) -c main.c $(CFLAGS)
 
-create_print.o : create_print.c create_print.h
-	$(CC) -c create_print.c $(CFLAGS) 
+all: $(BINARY) copy_assets
 
-update.o : update.c update.h
-	$(CC) -c update.c $(CFLAGS) 
+$(BINARY): $(OBJS)
+	@mkdir -p $(dir $@)
+	$(CC) $^ $(LDFLAGS) -o $@
 
-generate.o : generate.c generate.h
-	$(CC) -c generate.c $(CFLAGS) 
-
-array.o : array.c array.h
-	$(CC) -c array.c $(CFLAGS) 
-
-run: main
-	./main
+obj/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f main *.o
+	rm -f $(OBJS) $(BINARY)
+	rm -f $(OBJS_test) $(BINARY)
+	rm -f bin/test
+	rm -rf bin/fonts bin/images bin/sounds
+
+.PHONY: all clean
+
+run: $(BINARY) copy_assets
+	./$(BINARY)
+
+valgrind: $(BINARY)
+	valgrind --verbose --leak-check=full --show-leak-kinds=all --track-origins=yes ./$(BINARY)
+
+test: $(OBJS_test)
+	@mkdir -p bin
+	$(CC) $^ $(LDFLAGS) -o bin/test
+
+run_test: test
+	./bin/test
+
+copy_assets:
+	@mkdir -p bin/fonts bin/images bin/sounds
+	cp -r ressources/fonts/* bin/fonts/
+	cp -r ressources/images/* bin/images/
+	cp -r ressources/sounds/* bin/sounds/

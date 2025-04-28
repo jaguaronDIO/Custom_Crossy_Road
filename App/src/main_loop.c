@@ -1,0 +1,223 @@
+#include "main_sdl.h"
+#include "main_loop.h"
+
+// Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression
+bool move_up_auth;
+bool move_down_auth;
+bool move_left_auth;
+bool move_right_auth;
+
+int grass_modulo = 0;  // pour alterner les textures de l'herbe au bon moment
+
+// Fonction gestionnaire des déplacements
+void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+    
+    if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
+        if (move_up_auth) {
+            move_up_auth = false;
+            int test = check_move_sdl(game, x - 1, y, game_state);
+            if (test == 10) {  // si le mouvement est possible
+                x --;
+                current_score ++; // on incrémente le score si le joueur avance
+            }
+            else if (test == 1) {  // si le mouvement est mortel
+                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+            }
+        }
+    }
+    else {
+        move_up_auth = true;
+    }
+    if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
+        if (move_down_auth) {
+            move_down_auth = false;
+            int test = check_move_sdl(game, x + 1, y, game_state);
+            if (test == 10) {  // si le mouvement est possible
+                x ++;
+                current_score --; // on décrémente le score si le joueur recule
+            }
+            else if (test == 1) {  // si le mouvement est mortel
+                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+            }
+        }
+    }
+    else {
+        move_down_auth = true;
+    }
+    if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
+        if (move_left_auth) {
+            move_left_auth = false;
+            int test = check_move_sdl(game, x, y - 1, game_state);
+            if (test == 10) {  // si le mouvement est possible
+                y --;
+            }
+            else if (test == 1) {  // si le mouvement est mortel
+                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+            }
+        }
+    }
+    else {
+        move_left_auth = true;
+    }
+    if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
+        if (move_right_auth) {
+            move_right_auth = false;
+            int test = check_move_sdl(game, x, y + 1,  game_state);
+            if (test == 10) {  // si le mouvement est possible
+                y ++;
+            }
+            else if (test == 1) {  // si le mouvement est mortel
+                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+            }
+        }
+    }
+    else {
+        move_right_auth = true;
+    }
+}
+
+int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+    // renvoie 0 si on ne peut pas se déplacer
+    // renvoie 1 si le coup est mortel (tombé dans l'eau statique)
+    // les collisions avec les sprites dynamiques seront gérées ailleurs
+    // regarde sur les côtés
+    if (new_y < 0 || new_y >= MATRIX_WIDTH_ACCESS) {  // si on sort de la matrice
+        return 0;
+    }
+
+    new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
+    // Si c'est un arbre (|), un rocher (o), ou de l'eau (~) on ne peut pas se déplacer
+    if (game_state[new_x][0] == 'd') {  // si c'est une ligne dynamique, on ne vérifie pas et on dit oui
+        return 10;
+    }
+
+    if (game_state[new_x][new_y] == '|') {
+        return 0;
+    }
+    if (game_state[new_x][new_y] == 'o') {
+        return 0;
+    }
+    if (game_state[new_x][new_y] == '~') {
+        Mix_PlayChannel(-1, game->plouf_sound, 0);  // -1 = tous les canaux
+        return 1;
+    }
+    return 10;
+  }
+
+void sprites_update_collide(struct Game *game) {
+    // Sert à modifier le rectangle du sprite principal pour qu'il soit superposé sur l'affichage principal de ce dit sprite
+    game->sprite_rect.w = SPRITE_WIDTH;
+    game->sprite_rect.h = SPRITE_HEIGHT;
+
+    // Offsets de rotation (calculés par rapport au centre de la texture temporaire)
+    int offset_rot_x = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * cos(ROTATION * 3.1416 / 180.0f) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * sin(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2));
+    int offset_rot_y = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * sin(ROTATION * 3.1416 / 180.0f) + (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * cos(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2));
+
+    // Application des offsets + recentrage (comme la fentre du jeu est centrée)
+    game->sprite_rect.x += game->x_offset + offset_rot_x + ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_MOD_WIDTH) / 2);
+    game->sprite_rect.y += game->y_offset + offset_rot_y + ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_MOD_HEIGHT) / 2) - (TILE_MOD_HEIGHT / 2);
+}
+
+
+
+// Conversion du game_state en matrice de nombres
+int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
+    static int ground_matrix[MATRIX_HEIGHT][MATRIX_WIDTH];
+    int road_modulo = 0;  // pour alterner les textures de la route
+    grass_modulo = (grass_modulo + 1) % 2;
+
+    for (int i = 0; i < MATRIX_HEIGHT; i++) {  // pour chaque ligne du game_state on va la convertir en texture de sol
+        if (game_state[i][1] == 'r'){  // si la ligne est une route
+            for (int j = 0; j < MATRIX_WIDTH; j++) {
+                if (road_modulo == 0) {
+                    ground_matrix[i][j] = ROAD_1;
+                }
+                else {
+                    ground_matrix[i][j] = ROAD_2;
+                    road_modulo = 0;
+                }
+                road_modulo ++;
+                
+            }
+        }
+        else if (game_state[i][1] == 'e') {  // une rivière
+            for (int j = 0; j < MATRIX_WIDTH; j++) {
+                ground_matrix[i][j] = WATER;
+            }
+        }
+        else if (game_state[i][1] == 't') {  // une voie ferrée
+            for (int j = 0; j < MATRIX_WIDTH; j++) {
+                ground_matrix[i][j] = TRACK;
+            }
+        }
+        else {  // parcourir pour lignes non dynamiques
+            if (game_state[i][1] == 'o' || game_state[i][1] == '|' || game_state[i][1] == '#') {  // pour l'herbe
+                for (int j = 0; j < MATRIX_WIDTH; j++) {
+                    if (((i + grass_modulo) % 2) == 0) {
+                        ground_matrix[i][j] = GRASS;
+                    } else {
+                        ground_matrix[i][j] = GRASS_bis;
+                    }
+                }
+            }
+            else if (game_state[i][1] == 'u' || game_state[i][1] == '~') {  // pour les rivières statiques
+                for (int j = 0; j < MATRIX_WIDTH; j++) {
+                    ground_matrix[i][j] = WATER;
+                }
+            }
+            else {  // si on ne trouve pas de correspondance, on met la texture par défaut
+                for (int j = 0; j < MATRIX_WIDTH; j++) {
+                    ground_matrix[i][j] = DEFAULT;
+                }
+            }
+        }
+        road_modulo = 0; // on réinitialise le modulo pour les routes sinon bug graphique à la prochaine ligne de route
+    }
+    return (int*)ground_matrix;
+}
+
+bool check_collision(struct Game *game) {
+    SDL_Rect sprite = game->sprite_rect;
+    SDL_Rect bounds = game->boudary_window_game_rect;
+
+    // Si le sprite est en dehors du rectangle de la fenêtre de jeu
+    if (
+        sprite.y + sprite.h < bounds.y ||          // au-dessus
+        sprite.y > bounds.y + bounds.h) {          // en dessous
+
+        // son de mort
+        Mix_PlayChannel(-1, game->dead_sound, 0);  // -1 = tous les canaux
+        return true;
+    }
+
+    // Autres collisions avec les sprites :
+
+    return false;
+}
+
+
+// Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprite en raison de la rotation)
+void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {  // TEMPORAIRE
+    SDL_Rect marker_rect;
+
+    // Centrer le rectangle sur le sprite et l'afficher
+    marker_rect.x = game->sprite_rect.x;
+    marker_rect.y = game->sprite_rect.y;
+    marker_rect.w = game->sprite_rect.w;
+    marker_rect.h = game->sprite_rect.h;
+
+    // Définir la couleur rouge
+    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+
+    // Dessiner le rectangle
+    SDL_RenderDrawRect(renderer, &marker_rect);
+    SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect); // affichage du personnage
+
+
+    // Faire le contour de la fenêtre de jeu
+    SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);  // Couleur verte
+    SDL_RenderDrawRect(renderer, &game->boudary_window_game_rect);  // Dessiner le rectangle de la fenêtre de jeu
+
+
+}
+
