@@ -379,6 +379,29 @@ int main(int argc, char *argv[]) {
                                 pause = true;
                               }
                           }
+
+                          // Vérifier si le clic est dans la zone du bouton mode doom
+                          if (mx >= game.doom_button_rect.x && mx <= game.doom_button_rect.x + game.paused_button_rect.w &&
+                            my >= game.doom_button_rect.y && my <= game.doom_button_rect.y + game.doom_button_rect.h) {
+                            // Relancer le jeu en impossible
+                            initialization(&game);  // réinitialisation des variables
+                            difficulty = 2;  // réinitialisation de la difficulté
+                            death = false;
+                            generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                            tiles = conversion(game_state);
+                            current_score = 0;  // réinitialisation du score
+                            current_score_max = 0;  // réinitialisation du score max
+                            clock_sprite = 0;
+                            // + faire un système de vélocité par défaut
+                            Mix_HaltMusic();  // on arrête la musique de fond
+                            if (Mix_PlayMusic(game.doom_music, -1)) { // -1 = infini boucles
+                              fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
+                              return true;
+                            }
+                            if (mute) {  // couper directement la musique si mode mute
+                              Mix_PauseMusic();
+                            }
+                        }
                       }
                 break;
                 default:
@@ -498,6 +521,15 @@ int main(int argc, char *argv[]) {
                     Mix_PauseMusic();
                 }
             }
+        } else {  // si le jeu n'est pas en cours
+          // On met à jour l'interface (tous sauf fenêtre de jeu)
+            SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
+            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
+            render_score(&game, current_score_max, best_score);  // affiche le score
+            render_title(&game, init);  // affiche le titre du jeu
+            render_interface(&game);  // affiche les boutons de l'interface
+            SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
+            SDL_Delay(16);
         }
       }
     }

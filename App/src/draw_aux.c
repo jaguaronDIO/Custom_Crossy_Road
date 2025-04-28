@@ -276,6 +276,11 @@ void render_interface(struct Game *game) {
     if (game->paused_icon) {
         SDL_RenderCopy(game->renderer, game->paused_icon, NULL, &game->paused_button_rect);
     }
+
+    // Afficher l'icône mode doom
+    if (game->doom_button_icon) {
+        SDL_RenderCopy(game->renderer, game->doom_button_icon, NULL, &game->doom_button_rect);
+    }
 }
 
 void initialize_interface(struct Game *game) {
@@ -288,5 +293,10 @@ void initialize_interface(struct Game *game) {
     game->paused_button_rect.x = game->mute_button_rect.x - BUTTON_SIZE - 10;
     game->paused_button_rect.y = game->mute_button_rect.y;
     game->paused_button_rect.h = BUTTON_SIZE;
-    game->paused_button_rect.w = BUTTON_SIZE;    
+    game->paused_button_rect.w = BUTTON_SIZE;
+    
+    game->doom_button_rect.x = game->paused_button_rect.x - BUTTON_SIZE - 10;
+    game->doom_button_rect.y = game->paused_button_rect.y;
+    game->doom_button_rect.h = BUTTON_SIZE;
+    game->doom_button_rect.w = BUTTON_SIZE;
 }
