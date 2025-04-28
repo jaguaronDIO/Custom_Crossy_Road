@@ -64,7 +64,7 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
         mvprintw(i, 2*j,"%ls", L"🌱"); 
         break;
       case '~':
-        mvprintw(i, 2*j,"%ls", L"🌊"); 
+        mvprintw(i, 2*j,"%ls", L"🟦"); 
         break;
       case 'u':
         mvprintw(i, 2*j,"%ls", L"🌸"); 
@@ -76,10 +76,10 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
         mvprintw(i, 2*j,"%ls", L"🚃"); 
         break;
       case 'b':
-        mvprintw(i, 2*j,"%ls", L"🪵"); 
+        mvprintw(i, 2*j,"%ls", L"🟫"); 
         break;
       case '-':
-        mvprintw(i, 2*j,"%ls", L"🔳"); 
+        mvprintw(i, 2*j,"%ls", L"⬛"); 
         break;
       case '=':
         mvprintw(i, 2*j,"%ls", L"🔲"); 
@@ -105,12 +105,12 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(1, 50, "🌱 : herbe");
     mvprintw(2, 50, "🌳 : arbre");
     mvprintw(3, 50, "🗿 : rocher");
-    mvprintw(4, 50, "🔳 : route");               
+    mvprintw(4, 50, "⬛ : route");               
     mvprintw(5, 50, "🚘 : voiture");
     mvprintw(6, 50, "🔲 : voie ferrée");
     mvprintw(7, 50, "🚃 : train");
-    mvprintw(8, 50, "🌊 : eau");                
-    mvprintw(9, 50, "🪵 : bûche");              
+    mvprintw(8, 50, "🟦 : eau");                
+    mvprintw(9, 50, "🟫 : bûche");              
     mvprintw(10, 50, "🌸 : nunuphar");
     mvprintw(11, 50, "⛔ : attention au train !");
     mvprintw(12, 50, "🐔 : joueur");
@@ -165,3 +165,84 @@ int is_equal(char array1[], char array2[], int length) {
   }
   return 1;
 }
+
+// Fonction pour passer en "plein écran" (mode alternatif)
+void enable_alternate_screen(void) {
+    printf("\033[?1049h\033[H"); // Écran alternatif + curseur en haut
+    fflush(stdout);
+}
+
+// Fonction pour quitter le mode alternatif
+void disable_alternate_screen(void) {
+    printf("\033[?1049l");
+    fflush(stdout);
+}
+
+// Fonction pour vérifier si une commande existe sur le système
+int command_exists(const char *cmd) {
+    char buffer[256];
+    snprintf(buffer, sizeof(buffer), "command -v %s >/dev/null 2>&1", cmd);
+    return system(buffer) == 0;
+}
+
+// Fonction pour obtenir la taille du terminal
+void get_terminal_size(int *rows, int *cols) {
+    struct winsize w;
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0) {
+        *rows = w.ws_row;
+        *cols = w.ws_col;
+    } else {
+        *rows = 24;  // Valeur par défaut
+        *cols = 80;
+    }
+}
+
+// Détecter si on est probablement en plein écran
+int is_probably_fullscreen(void) {
+    int rows, cols;
+    get_terminal_size(&rows, &cols);
+
+    // Seuils "grands" approximatifs (à adapter si besoin)
+    if (cols >= 200 || rows >= 55) {
+        return 1; // Probablement plein écran
+    }
+    return 0; // Pas en plein écran
+}
+
+// Tentative d'envoi d'un raccourci clavier Alt+Entrée
+void try_fullscreen(void) {
+    if (is_probably_fullscreen()) {
+        printf("[Info] Terminal déjà en plein écran.\n");
+        return;
+    }
+
+#ifdef __APPLE__
+    // Sous Mac, utiliser AppleScript
+    system("osascript -e 'tell application \"Terminal\" to activate' -e 'tell application \"System Events\" to keystroke \"f\" using {command down, control down}'");
+#elif __linux__
+    if (command_exists("xdotool")) {
+        system("xdotool key Alt+Return");
+    } else {
+        printf("[Info] xdotool non disponible. Plein écran automatique ignoré.\n");
+    }
+#endif
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,11 +1,11 @@
 #include "main.h"
+#include "menu.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 int current_score = 0;  // Score actuel
 int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
 bool mute = false;  // Variable pour savoir si le son est coupé ou non
-
 
 int main(int argc, char *argv[]) {
   struct Game game = {  // Initialisation de la structure (version SDL)
@@ -75,6 +75,17 @@ int main(int argc, char *argv[]) {
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
 
+
+
+  // Passer en écran alternatif
+  enable_alternate_screen();
+
+  // Essayer d'aller en plein écran
+  try_fullscreen();
+
+
+
+
   // Choix du mode
   int mode_sdl = 0;  // Variable pour savoir si on utilise la version graphique ou la version terminal
   printf("Voulez-vous utiliser le mode SDL (graphique) ? (1 pour Oui, 0 pour Non) [0 par défaut] : ");
@@ -102,7 +113,7 @@ int main(int argc, char *argv[]) {
 
     // Paramétrage de ncurses
     setlocale(LC_ALL, "en_US.UTF-8");
-    initscr();             // met en plein écran
+    initscr();             
     start_color();         // active les couleurs
     raw();                 // récupère les caractères spéciaux
     noecho();              // cache ce qui se passe dans le terminal
@@ -112,9 +123,24 @@ int main(int argc, char *argv[]) {
     use_default_colors();  // utilise les couleurs par défaut
     setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
-    while (!start_game){
-      print_start_menu();
+while (!start_game) {
+    print_start_menu(); 
+    int ch;
+    while ((ch = getch()) != ' ') {
+        // Attente que l'utilisateur appuie sur espace
+        if (ch == 'x') {
+            exit_game = 1; // Indique que l'utilisateur veut quitter
+            endwin();      // Ferme proprement ncurses
+            exit(0);
+        }
     }
+    if (exit_game) {
+        break; // Quitte la boucle principale si exit_game est activé
+    }
+    start_game = 1; // Indique que le jeu a commencé
+}
+
+
 
     clear();
     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
