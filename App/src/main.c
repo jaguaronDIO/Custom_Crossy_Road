@@ -1,5 +1,4 @@
-#include "main.h"
-#include "menu.h"
+#include "dependencies.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 int current_score = 0;  // Score actuel
@@ -197,7 +196,7 @@ while (!start_game) {
           } else {
             i++;
           }
-          player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
@@ -314,6 +313,7 @@ while (!start_game) {
     bool pause = false;  // pour le texte de pause
     bool death = false;  // pour le texte de mort
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
+    int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     initialization(&game);  // initialisation des variables propres à la structure Game
     initialize_interface(&game);  // initialisation de l'interface
@@ -347,7 +347,9 @@ while (!start_game) {
                                     clock_sprite = 0;
                                     difficulty = 0;  // réinitialisation de la difficulté
                                     init = true;
-
+                                    for(int i=0; i<GS_HEIGHT; i++){
+                                        clock_line[i] = clock_sprite%4;  // pour deplacement des obstacles dynamiques
+                                    }
                                 } 
                                 else if (init) {  // démarrage du jeu
                                   init = false;  // l'initialisation est faite, on l'arrête
@@ -435,8 +437,7 @@ while (!start_game) {
             }
         }
         // Vérifie si le jeu est en cours
-        if (game_running) {
-            clock_sprite += 1;  // incrémentation de l'horloge
+        if (game_running) {  
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
@@ -444,17 +445,17 @@ while (!start_game) {
               difficulty = 2;
             }
             else if (best_score > 100) {
-              difficulty = 1;
+              difficulty = 2;
             }
             // gestion de la vitesse de défilement si le joueur avance vite
             if (x < 3) {
-              game.velocity = 5;
+              game.velocity = 2*GS_HEIGHT - x;
             }
-            else if ( x < 5 ) {
-              game.velocity = 3;
+            else if ( x < 7 ) {
+              game.velocity = 0.75*GS_HEIGHT - x;
             }
             else {
-              game.velocity = 2;
+              game.velocity = 1;
             }
 
             // gestion meilleur score et score max actuel
@@ -466,12 +467,16 @@ while (!start_game) {
             }
 
 
-            //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix;
-            //update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_sprite);  // affiche les tuiles et les sprites
             
+            increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
+
+            if (clock_sprite % 4 == 0){ 
+              player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+              update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+            }
             SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
             DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
 
@@ -511,6 +516,7 @@ while (!start_game) {
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                switch_clocks(clock_line, clock_sprite);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
                 // On réadapte la position des sprites
             }
