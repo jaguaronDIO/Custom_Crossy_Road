@@ -81,7 +81,7 @@ int main(int argc, char *argv[]) {
   enable_alternate_screen();
 
   // Essayer d'aller en plein écran
-  try_fullscreen();
+  // try_fullscreen();
 
 
 
