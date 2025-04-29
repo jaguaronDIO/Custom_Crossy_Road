@@ -188,7 +188,6 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 };
 
 
-
 void initialization(struct Game *game);
 void game_cleanup(struct Game *game, int exit_status);
 bool sdl_initialize(struct Game *game);

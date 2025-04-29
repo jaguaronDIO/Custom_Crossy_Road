@@ -493,7 +493,7 @@ while (!start_game) {
     
             SDL_Delay(16);
 
-            if (check_collision(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre ou autre collision
+            if (check_collision_window(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre ou autre collision
                 death = true;
             }
 

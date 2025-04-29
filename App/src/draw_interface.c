@@ -20,7 +20,7 @@ void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
     }
 }
 
-
+// Affiche le meilleur score et le score actuel
 void render_score(struct Game *game, int current_score_max, int best_score) {
     char score_text[32];
     sprintf(score_text, "%d", current_score_max);
@@ -59,6 +59,8 @@ void render_score(struct Game *game, int current_score_max, int best_score) {
     }
 }
 
+
+// afiche le titre du jeu (et le sous titre lors de l'initialisation)
 void render_title(struct Game *game, bool init) {
     if (init) {
         game->title_rect.x = SCREEN_WIDTH / 2 - game->title_rect.w / 2;  // centrer le texte (affichage initial)
@@ -75,6 +77,7 @@ void render_title(struct Game *game, bool init) {
     SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
 }
 
+// affiche les boutons de l'interface
 void render_interface(struct Game *game) {
     // Afficher l'icône dans le bouton
     if (game->music_icon && game->music_mute_icon) {
@@ -98,6 +101,8 @@ void render_interface(struct Game *game) {
     }
 }
 
+
+// initialise les rectangles des boutons de l'interface (position et taille)
 void initialize_interface(struct Game *game) {
     // boutons de droite à gauche
     game->mute_button_rect.x = SCREEN_WIDTH / 2 + (RECTANGLE_WIDTH / 2) - BUTTON_SIZE;

@@ -1,14 +1,8 @@
-#include "main_sdl.h"
 #include "generate.h"
 #include "draw_game.h"
-#include "main_aux.h"
-#include <SDL2/SDL_pixels.h>
-#include <SDL2/SDL_render.h>
-#include <stdio.h>
-
 
 void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite){
-    for (int i=GS_HEIGHT-2; i >= 0; i--){
+    for (int i = GS_HEIGHT - 2; i >= 0; i--){
         clock_line[i+1] = clock_line[i];
     }
     clock_line[0] = 0 + clock_sprite%4;
@@ -16,7 +10,7 @@ void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite){
 
 void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
     *clock_sprite = *clock_sprite + 1;
-    for (int i=0; i<GS_HEIGHT; i++){
+    for (int i=0; i < GS_HEIGHT; i++){
         clock_line[i]++;
     }
 }
