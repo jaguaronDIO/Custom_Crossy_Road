@@ -11,5 +11,6 @@
 #include "draw_aux.h"
 #include "main_loop.h"
 #include "main_aux.h"
+#include "ai.h"
 
 #endif

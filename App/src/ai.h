@@ -1,7 +1,7 @@
 #ifndef AI_H
 #define AI_H
 
-#include "main.h" // dependencies
+#include "main_sdl.h" // dependencies
 
 #define AI_SPEED 20 // vitesse de l'IA
 
