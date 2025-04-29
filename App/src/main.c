@@ -22,8 +22,6 @@ int main(int argc, char *argv[]) {
       .nunu_rect = {0, 0, NUNU_WIDTH, NUNU_HEIGHT},
       .tree = NULL,
       .tree_rect = {0, 0, TREE_WIDTH, TREE_HEIGHT},
-      .spruce = NULL,
-      .spruce_rect = {0, 0, SPRUCE_WIDTH, SPRUCE_HEIGHT},
       .spriteset = NULL,
       .lights = NULL,
       .lights_rect = {0, 0, LIGHT_WIDTH, LIGHT_HEIGHT},
@@ -74,16 +72,12 @@ int main(int argc, char *argv[]) {
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
 
+  // Essayer d'aller en plein écran
+  try_fullscreen();
 
 
   // Passer en écran alternatif
   enable_alternate_screen();
-
-  // Essayer d'aller en plein écran
-  // try_fullscreen();
-
-
-
 
   // Choix du mode
   int mode_sdl = 0;  // Variable pour savoir si on utilise la version graphique ou la version terminal

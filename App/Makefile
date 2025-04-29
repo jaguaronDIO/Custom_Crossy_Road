@@ -59,6 +59,7 @@ test: $(OBJS_test)
 run_test: test
 	./bin/test
 
+# Recopier les ressources dans le dossier bin pour que l'exécutable puisse les trouver
 copy_assets:
 	@mkdir -p bin/fonts bin/images bin/sounds
 	cp -r ressources/fonts/* bin/fonts/

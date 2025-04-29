@@ -87,8 +87,6 @@ extern bool mute;                   // Variable pour savoir si le son est coupé
 #define TREE_HEIGHT 150
 #define ROCK_WIDTH 80
 #define ROCK_HEIGHT 80
-#define SPRUCE_WIDTH 128
-#define SPRUCE_HEIGHT 128
 #define NUNU_WIDTH 64
 #define NUNU_HEIGHT 64
 #define LIGHT_WIDTH 40
@@ -145,8 +143,6 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect nunu_rect;
     SDL_Texture *tree;
     SDL_Rect tree_rect;
-    SDL_Texture *spruce;
-    SDL_Rect spruce_rect;
     SDL_Texture *spriteset;
     SDL_Texture *lights;
     SDL_Rect lights_rect;

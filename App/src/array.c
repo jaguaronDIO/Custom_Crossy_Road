@@ -9,7 +9,7 @@ void print_arrayw(int length, char array[length]) {
   printw("\n");
 }
 
-void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int current_score, int best_score) {
+void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int current_score, int best_score) {  // est utilisé lorsque les émojis ne sont pas disponibles
   // affiche une matrice de caractères
   for (int i = 0; i < xlength; i++) {
     print_arrayw(ylength, matrix[i]);
@@ -36,7 +36,7 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
     mvprintw(11, 50, "X : joueur");
 
     
-    if (current_score>best_score){
+    if (current_score > best_score){
         mvprintw(10, 100, "Score: %d", current_score);
     }else{
         mvprintw(10, 100, "Meilleur Score: %d", best_score);
@@ -46,8 +46,8 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
 void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score, int mac) {
   if (mac == 1) {
     print_matrixw(xlength, ylength, print_matrix, current_score, best_score);
+    return;
   }
-  else {
   for (int i = 0; i < xlength; i++) {
     for (int j = 0; j < ylength; j++) {
       switch (print_matrix[i][j]) {
@@ -116,14 +116,13 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(12, 50, "🐔 : joueur");
 
     
-    if (current_score>best_score){
+    if (current_score > best_score){
         mvprintw(10, 100, "Score: %d", current_score);
     }else{
         mvprintw(10, 100, "Meilleur Score: %d", best_score);
     }
 
   refresh();
-}
 }
 
 void print_array(int length, char array[length]) {
@@ -166,83 +165,71 @@ int is_equal(char array1[], char array2[], int length) {
   return 1;
 }
 
-// Fonction pour passer en "plein écran" (mode alternatif)
+
+
+// ----------------
+
+
+// Active l'écran alternatif (plein écran terminal)
 void enable_alternate_screen(void) {
-    printf("\033[?1049h\033[H"); // Écran alternatif + curseur en haut
-    fflush(stdout);
+  // Active l'écran alternatif et place le curseur en haut à gauche
+  if (isatty(STDOUT_FILENO)) {
+      printf("\033[?1049h\033[H");
+      fflush(stdout);
+  }
 }
 
-// Fonction pour quitter le mode alternatif
+// Désactive l'écran alternatif
 void disable_alternate_screen(void) {
-    printf("\033[?1049l");
-    fflush(stdout);
+  if (isatty(STDOUT_FILENO)) {
+      printf("\033[?1049l");
+      fflush(stdout);
+  }
 }
 
-// Fonction pour vérifier si une commande existe sur le système
+// Vérifie si une commande existe dans le PATH
 int command_exists(const char *cmd) {
-    char buffer[256];
-    snprintf(buffer, sizeof(buffer), "command -v %s >/dev/null 2>&1", cmd);
-    return system(buffer) == 0;
+  char buffer[256];
+  snprintf(buffer, sizeof(buffer), "command -v '%s' >/dev/null 2>&1", cmd);
+  return system(buffer) == 0;
 }
 
-// Fonction pour obtenir la taille du terminal
+// Récupère la taille du terminal (lignes, colonnes)
 void get_terminal_size(int *rows, int *cols) {
-    struct winsize w;
-    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0) {
-        *rows = w.ws_row;
-        *cols = w.ws_col;
-    } else {
-        *rows = 24;  // Valeur par défaut
-        *cols = 80;
-    }
+  struct winsize w;
+  if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0 && w.ws_row > 0 && w.ws_col > 0) {
+      *rows = w.ws_row;
+      *cols = w.ws_col;
+  } else {
+      *rows = 24;
+      *cols = 80;
+  }
 }
 
-// Détecter si on est probablement en plein écran
+// Détecte si le terminal est probablement en plein écran
 int is_probably_fullscreen(void) {
-    int rows, cols;
-    get_terminal_size(&rows, &cols);
-
-    // Seuils "grands" approximatifs (à adapter si besoin)
-    if (cols >= 200 || rows >= 55) {
-        return 1; // Probablement plein écran
-    }
-    return 0; // Pas en plein écran
+  int rows, cols;
+  get_terminal_size(&rows, &cols);
+  // Seuils à ajuster selon vos besoins
+  return (cols >= 200 || rows >= 55);
 }
 
-// Tentative d'envoi d'un raccourci clavier Alt+Entrée
 void try_fullscreen(void) {
-    if (is_probably_fullscreen()) {
-        printf("[Info] Terminal déjà en plein écran.\n");
-        return;
-    }
-
-#ifdef __APPLE__
-    // Sous Mac, utiliser AppleScript
-    system("osascript -e 'tell application \"Terminal\" to activate' -e 'tell application \"System Events\" to keystroke \"f\" using {command down, control down}'");
-#elif __linux__
-    if (command_exists("xdotool")) {
-        system("xdotool key Alt+Return");
-    } else {
-        printf("[Info] xdotool non disponible. Plein écran automatique ignoré.\n");
-    }
+  if (is_probably_fullscreen()) {
+      printf("[Info] Terminal déjà en plein écran.\n");
+      return;
+  }
+#if defined(__APPLE__)
+  // AppleScript pour Terminal macOS
+  system("osascript -e 'tell application \"Terminal\" to activate' "
+         "-e 'tell application \"System Events\" to keystroke \"f\" using {command down, control down}'");
+#elif defined(__linux__)
+  if (command_exists("xdotool")) {
+      system("xdotool key F11");
+  } else {
+      printf("[Info] xdotool non disponible. Plein écran automatique ignoré.\n");
+  }
+#else
+  printf("[Info] Plein écran automatique non supporté sur cette plateforme.\n");
 #endif
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
