@@ -73,7 +73,7 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
             background_speed = 3;
         }
 
-        int possible_plays[5][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {0, 0}}; // bas, haut, droite, gauche, attendre
+        int possible_plays[5][2] = {{-1, 0}, {0, 1}, {0, -1},{0, 0}, {1, 0}}; // haut, droite, gauche, attendre, bas
         int best_score = -1;
         int current_score = 0;
         int new_x;
@@ -97,8 +97,8 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
 }
 
 char minimax(int xlength, int ylength, char game_state[xlength][ylength], int *x, int *y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
-    int possible_plays[5][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {0, 0}}; // bas, haut, droite, gauche, attendre
-    char possible_moves[5] = {'s', 'z', 'd', 'q', ' '}; // bas, haut, droite, gauche, attendre
+    int possible_plays[5][2] = {{-1, 0}, {0, 1}, {0, -1},{0, 0}, {1, 0}}; // haut, droite, gauche, attendre, bas
+    char possible_moves[5] = {'z', 'd', 'q', ' ', 's'}; // haut, droite, gauche, attendre, bas
     int best_score = -1;
     int current_score = 0;
     int best_x = *x;
