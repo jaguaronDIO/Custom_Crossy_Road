@@ -233,3 +233,19 @@ void try_fullscreen(void) {
   printf("[Info] Plein écran automatique non supporté sur cette plateforme.\n");
 #endif
 }
+
+void exit_fullscreen(void) {
+  #if defined(__APPLE__)
+      // AppleScript pour quitter le plein écran sur Terminal macOS
+      system("osascript -e 'tell application \"Terminal\" to activate' "
+             "-e 'tell application \"System Events\" to keystroke \"f\" using {command down, control down}'");
+  #elif defined(__linux__)
+      if (command_exists("xdotool")) {
+          system("xdotool key F11");
+      } else {
+          printf("[Info] xdotool non disponible. Sortie plein écran ignorée.\n");
+      }
+  #else
+      printf("[Info] Sortie plein écran automatique non supportée sur cette plateforme.\n");
+  #endif
+  }

@@ -124,16 +124,16 @@ while (!start_game) {
         if (ch == 'x') {
             exit_game = 1; // Indique que l'utilisateur veut quitter
             endwin();      // Ferme proprement ncurses
+            exit_fullscreen();
             exit(0);
         }
     }
     if (exit_game) {
-        break; // Quitte la boucle principale si exit_game est activé
+      exit_fullscreen();
+      break; // Quitte la boucle principale si exit_game est activé
     }
     start_game = 1; // Indique que le jeu a commencé
 }
-
-
 
     clear();
     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
@@ -251,6 +251,7 @@ while (!start_game) {
         if (game_over) { // Si le joueur est mort
           print_death_screen(best_score);
           if(exit_game){
+            exit_fullscreen();
             break;
           }
         }
@@ -293,8 +294,9 @@ while (!start_game) {
   // ----------------------------------------------------------------------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
-  // MODE SDL 
+  // MODE SDL
   else {
+    exit_fullscreen();
     if (sdl_initialize(&game)) {
         game_cleanup(&game, EXIT_FAILURE);
     }
