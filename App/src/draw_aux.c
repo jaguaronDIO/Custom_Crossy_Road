@@ -272,7 +272,7 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
 
 void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT]) {
 
-    // Création d'une texture intermédiaire qui sera ensuite bien placée pour l'utilisateur
+    // Création d'une texture intermédiaire qui sera ensuite tournée selon la rotation
     SDL_Texture *tile_texture = SDL_CreateTexture(game->renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, MATRIX_WIDTH * TILE_MOD_WIDTH, MATRIX_HEIGHT * TILE_MOD_HEIGHT);
     if (!tile_texture) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating temporary texture: %s\n", SDL_GetError());
@@ -310,8 +310,6 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
         render_sprite_mv(game, game_state[i], i, clock_line);  // Afficher les sprites dynamiques
 
     }
-    // ligne temporairement désactivée
-
 
     // on va appliquer le sol final sur le rendu principal
     SDL_SetRenderTarget(game->renderer, NULL);

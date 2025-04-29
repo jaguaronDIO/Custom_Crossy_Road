@@ -216,7 +216,7 @@ int is_probably_fullscreen(void) {
 
 void try_fullscreen(void) {
   if (is_probably_fullscreen()) {
-      printf("[Info] Terminal déjà en plein écran.\n");
+      printf("[Info] Terminal est déjà en plein écran.\n");
       return;
   }
 #if defined(__APPLE__)
