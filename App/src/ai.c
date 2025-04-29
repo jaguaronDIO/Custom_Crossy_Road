@@ -1,6 +1,5 @@
-#include "array.h"
-#include "main.h" // dependencies
 #include "ai.h"
+#include "dependencies.h"
 
 int eval_score(int x, int y){
     int score = x+9 - 2*x;
@@ -21,15 +20,11 @@ void ai_player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_
     if (RIVER_DIRECTION(game_state[*x]) == 'g' ) { // Si la direction est gauche
         if (*y > 0) {
             *y = *y-1;
-        } else {
-            game_over = 1; // Indique que le jeu doit se terminer
-        }
+        } 
     } else if (RIVER_DIRECTION(game_state[*x]) == 'd') { // Si la direction est droite
         if (*y < xlength - 1) {
             *y = *y+1;
-        } else {
-            game_over = 1; // Indique que le jeu doit se terminer
-        }
+        } 
     }
   }
 }
