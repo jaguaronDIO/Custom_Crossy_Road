@@ -58,7 +58,7 @@ float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
 
 void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT]) {
     bool is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc
-    int rotation; // rotation des sprites pour matche la position de la map
+    int rotation = 0; // rotation des sprites pour matche la position de la map
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source pour les tuiles
     SDL_Rect dest_rect = {0, 0, SPRITE_MV_WIDTH, TILE_MOD_HEIGHT}; // Rectangle destination pour les tuiles (taille identique)
     SDL_Rect hitbox_rect = {0, 0, SPRITE_MV_WIDTH, SPRITE_MV_HEIGHT}; // Rectangle de collision pour le joueur
