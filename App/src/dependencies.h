@@ -8,7 +8,8 @@
 #include "generate.h"
 #include "update.h"
 #include "menu.h"
-#include "draw_aux.h"
+#include "draw_game.h"
+#include "draw_interface.h"
 #include "main_loop.h"
 #include "main_aux.h"
 

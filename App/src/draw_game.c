@@ -1,31 +1,10 @@
 #include "main_sdl.h"
 #include "generate.h"
-#include "draw_aux.h"
+#include "draw_game.h"
 #include "main_aux.h"
 #include <SDL2/SDL_pixels.h>
 #include <SDL2/SDL_render.h>
 #include <stdio.h>
-
-
-// Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur. Le rectangle change de taille
-void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
-    int i = 0;
-    while (SCREEN_HEIGHT - i > h) {
-        SDL_RenderDrawRect(renderer, &rect);
-        rect.x++;
-        rect.y++;
-        rect.w -= 2;
-        rect.h -= 2;
-        i = i + 2;
-    }
-
-    while (SCREEN_WIDTH - i > w) {
-        SDL_RenderDrawRect(renderer, &rect);
-        rect.x++;
-        rect.w -= 2;
-        i = i + 2;
-    }
-}
 
 
 void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite){
@@ -325,99 +304,4 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     SDL_RenderCopyEx(game->renderer, tile_texture, NULL, &dest_rect_final, ROTATION, NULL, SDL_FLIP_NONE);
     // libérer la texture temporaire
     SDL_DestroyTexture(tile_texture);
-}
-
-void render_score(struct Game *game, int current_score_max, int best_score) {
-    char score_text[32];
-    sprintf(score_text, "%d", current_score_max);
-
-    char top_score_text[32];
-    sprintf(top_score_text, "Meilleur score : %d", best_score);
-
-    SDL_Color color_current = {255, 255, 255, 255};  // Couleur du texte (blanc)
-    SDL_Surface* current_score_surface = TTF_RenderText_Blended(game->title_font, score_text, color_current);
-    SDL_Color color_top = {190, 200, 20, 255};  // Couleur du texte (jaune)
-    SDL_Surface* top_score_surface = TTF_RenderText_Blended(game->subtitle_font, top_score_text, color_top);
-
-    if (current_score_surface && top_score_surface) {
-        SDL_Texture* current_score_texture = SDL_CreateTextureFromSurface(game->renderer, current_score_surface);
-        SDL_Texture* top_score_texture = SDL_CreateTextureFromSurface(game->renderer, top_score_surface);
-
-        SDL_Rect top_score_rect = {
-            RECTANGLE_TOP_LEFT_X, RECTANGLE_TOP_LEFT_Y - SUBTITLE_SIZE - 10,  // Position en haut à gauche
-            top_score_surface->w, top_score_surface->h
-        };
-        SDL_FreeSurface(top_score_surface);
-        if (top_score_texture) {
-            SDL_RenderCopy(game->renderer, top_score_texture, NULL, &top_score_rect);
-            SDL_DestroyTexture(top_score_texture);
-        }
-
-        SDL_Rect current_score_rect = {
-            RECTANGLE_TOP_LEFT_X + 30, RECTANGLE_TOP_LEFT_Y,  // Position en haut à gauche de la fenetre du jeu
-            current_score_surface->w, current_score_surface->h
-        };
-        SDL_FreeSurface(current_score_surface);
-        if (current_score_texture) {
-            SDL_RenderCopy(game->renderer, current_score_texture, NULL, &current_score_rect);
-            SDL_DestroyTexture(current_score_texture);
-        }
-    }
-}
-
-void render_title(struct Game *game, bool init) {
-    if (init) {
-        game->title_rect.x = SCREEN_WIDTH / 2 - game->title_rect.w / 2;  // centrer le texte (affichage initial)
-        game->title_rect.y = SCREEN_HEIGHT / 2 - game->title_rect.h / 2;
-        game->subtitle_rect.x = SCREEN_WIDTH / 2 - game->subtitle_rect.w / 2;
-        game->subtitle_rect.y = SCREEN_HEIGHT / 2 - game->subtitle_rect.h / 2 + TITLE_SIZE;
-        SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
-        SDL_RenderCopy(game->renderer, game->subtitle_image, NULL, &game->subtitle_rect);  // sous titre
-        return;
-    }
-    if (game->title_rect.y > RECTANGLE_TOP_LEFT_Y - TITLE_SIZE) {  // si le titre n'est pas encore en haut de l'écran
-        game->title_rect.y -= SCROLL_TITLE;
-    }
-    SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
-}
-
-void render_interface(struct Game *game) {
-    // Afficher l'icône dans le bouton
-    if (game->music_icon && game->music_mute_icon) {
-        SDL_Rect icon_rect = game->mute_button_rect;
-        if (mute){
-            SDL_RenderCopy(game->renderer, game->music_mute_icon, NULL, &icon_rect);
-        }
-        else {
-            SDL_RenderCopy(game->renderer, game->music_icon, NULL, &icon_rect);
-        }
-    }
-
-    // Afficher l'icône de pause
-    if (game->paused_icon) {
-        SDL_RenderCopy(game->renderer, game->paused_icon, NULL, &game->paused_button_rect);
-    }
-
-    // Afficher l'icône mode doom
-    if (game->doom_button_icon) {
-        SDL_RenderCopy(game->renderer, game->doom_button_icon, NULL, &game->doom_button_rect);
-    }
-}
-
-void initialize_interface(struct Game *game) {
-    // boutons de droite à gauche
-    game->mute_button_rect.x = SCREEN_WIDTH / 2 + (RECTANGLE_WIDTH / 2) - BUTTON_SIZE;
-    game->mute_button_rect.y = RECTANGLE_TOP_LEFT_Y - BUTTON_SIZE - 10;
-    game->mute_button_rect.h = BUTTON_SIZE;
-    game->mute_button_rect.w = BUTTON_SIZE;
-
-    game->paused_button_rect.x = game->mute_button_rect.x - BUTTON_SIZE - 10;
-    game->paused_button_rect.y = game->mute_button_rect.y;
-    game->paused_button_rect.h = BUTTON_SIZE;
-    game->paused_button_rect.w = BUTTON_SIZE;
-    
-    game->doom_button_rect.x = game->paused_button_rect.x - BUTTON_SIZE - 10;
-    game->doom_button_rect.y = game->paused_button_rect.y;
-    game->doom_button_rect.h = BUTTON_SIZE;
-    game->doom_button_rect.w = BUTTON_SIZE;
 }
