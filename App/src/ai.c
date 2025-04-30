@@ -1,12 +1,13 @@
-#include "ai.h"
 #include "dependencies.h"
 
+// fonction d'évaluation du minimax
 int eval_score(int x, int y){
-    int score = x+9 - 2*x;
-    if (y == 5 || y == 4){
+    // position x + points pour le centre
+    int score = x+9 - 2*x; // conversion de x matriciel à x jeu : 0 -> 9 ... 9 -> 0
+    if (y == 5 || y == 4){ // se mettre au centre = + de points
         return score + 2;
-    }
-    else if (y == 3 || y == 6) {
+    } 
+    else if (y == 3 || y == 6) { // se mettre a peu près au centre = + de points
         return score + 1;
     }
     else {
@@ -31,6 +32,10 @@ void ai_player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_
 
 int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
     // renvoie le score associé à la position (x,y) 
+
+    if (x < 0 || x >= MATRIX_HEIGHT_ACCESS || y < 0 || y >= MATRIX_WIDTH_ACCESS) {
+        return -1; // hors du terrain
+    }
 
     // cas de base
     if (depth == max_depth){ 
@@ -66,10 +71,10 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
         if (player_best_score > 250) {
             background_speed = 1;
         }
-        else if (best_score > 150) {
+        else if (player_best_score > 150) {
             background_speed = 2;
         }
-        else if (best_score > 50) {
+        else if (player_best_score > 50) {
             background_speed = 3;
         }
 
@@ -87,7 +92,6 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
                 best_score = current_score;
             }
         }
-
         return best_score;
     }
     else {
