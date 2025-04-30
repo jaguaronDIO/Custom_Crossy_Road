@@ -1,4 +1,5 @@
 #include "dependencies.h"
+#include "menu.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 int current_score = 0;  // Score actuel
@@ -170,7 +171,7 @@ while (!start_game) {
             ch = minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y, 5, clock, background_speed, current_score, best_score, p_matrix);
           }
           else {
-            ch = 'o';
+            ch = 'o'; // caractère pas utilisé pour quoi que ce soit
           }
         }
         else {
@@ -203,6 +204,10 @@ while (!start_game) {
           }
         }
         
+        // pour ne pas pouvoir traverser de voiture
+        if ((ch == 'd' || ch == 'q')&&(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1)){ // on va à droite ou à gauche et il y a une voiture/eau
+          game_over = 1;
+        } 
 
         // met à jour l'arrière plan (tour de l'arrière plan)
         if (clock % background_speed == 0) {

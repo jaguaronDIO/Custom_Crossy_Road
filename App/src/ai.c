@@ -89,9 +89,11 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
             new_x = x + possible_plays[i][0]; // tour du joueur
             player_best_score = current_player_score + possible_plays[i][0]; // ajout au score global
             new_y = y + possible_plays[i][1];
-            current_score = minimax_aux(xlength, ylength, game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, current_player_score, player_best_score, p_matrix_copy);
-            if (current_score > best_score) {
-                best_score = current_score;
+            if (!((possible_plays[i][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
+                current_score = minimax_aux(xlength, ylength, game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, current_player_score, player_best_score, p_matrix_copy);
+                if (current_score > best_score) {
+                    best_score = current_score;
+                }
             }
         }
         return best_score;
@@ -115,12 +117,14 @@ char minimax(int xlength, int ylength, char game_state[xlength][ylength], int *x
     for (int i = 0; i < 5; i++) {
         new_x = *x + possible_plays[i][0];
         new_y = *y + possible_plays[i][1];
-        current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, 0, max_depth, clock, background_speed, current_player_score, current_player_best_score, p_matrix);
-        if (current_score > best_score) {
-            best_score = current_score;
-            best_x = new_x;
-            best_y = new_y;
-            best_index = i;
+        if (!((possible_plays[i][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
+            current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, 0, max_depth, clock, background_speed, current_player_score, current_player_best_score, p_matrix);
+            if (current_score > best_score) {
+                best_score = current_score;
+                best_x = new_x;
+                best_y = new_y;
+                best_index = i;
+            }
         }
     }
     *x = best_x;
