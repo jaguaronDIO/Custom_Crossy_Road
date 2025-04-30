@@ -1,4 +1,5 @@
 #include "dependencies.h"
+#include <assert.h>
 
 // fonction d'évaluation du minimax
 int eval_score(int x, int y){
@@ -31,6 +32,10 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
 
     if (x < 0 || x >= MATRIX_HEIGHT_ACCESS || y < 0 || y >= MATRIX_WIDTH_ACCESS) {
         return -1; // hors du terrain
+    }
+
+    if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10){
+        return -1; // coup non valide
     }
 
     // cas de base
@@ -115,6 +120,9 @@ char minimax(int xlength, int ylength, char game_state[xlength][ylength], int *x
         new_y = *y + possible_plays[i][1];
         if (!((possible_plays[i][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
             current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, 0, max_depth, clock, background_speed, current_player_score, current_player_best_score, p_matrix);
+            FILE *file = fopen("log.txt", "a");
+            fprintf(file, "score[%c] : %d\n", possible_moves[i], current_score);
+            fclose(file);
             if (current_score > best_score) {
                 best_score = current_score;
                 best_x = new_x;
@@ -125,5 +133,6 @@ char minimax(int xlength, int ylength, char game_state[xlength][ylength], int *x
     }
     *x = best_x;
     *y = best_y;
+    assert(abs(*x - best_x) <= 1 && abs(*y - best_y) <= 1); // vérifie que le coup est valide
     return possible_moves[best_index]; // renvoie le meilleur coup
 }
