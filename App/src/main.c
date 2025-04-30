@@ -1,5 +1,4 @@
 #include "dependencies.h"
-#include "menu.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 int current_score = 0;  // Score actuel
@@ -143,7 +142,8 @@ while (!start_game) {
     }
     start_game = 1; // Indique que le jeu a commencé
 }
-
+    FILE *file = fopen("log.txt", "w");
+    fclose(file);
 
 
     clear();
@@ -165,10 +165,9 @@ while (!start_game) {
                         last_update.tv_usec); // u_sec est en microsecondes donc
                                               // là rien besoin de changer
       if (time_diff > 16000) { // 16ms = 60fps
-
         if (ia) {
           if (clock % AI_SPEED == 0) {
-            ch = minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y, 5, clock, background_speed, current_score, best_score, p_matrix);
+            ch = minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y, 7, clock, background_speed, current_score, best_score, p_matrix);
           }
           else {
             ch = 'o'; // caractère pas utilisé pour quoi que ce soit

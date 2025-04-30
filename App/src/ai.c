@@ -15,17 +15,13 @@ int eval_score(int x, int y){
     }
 }
 
-void ai_player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int *x, int *y){
+void ai_player_on_trunk(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int *x, int *y){
     // Met à jour la position du joueur s'il est sur une bûche
   if (IS_RIVER(game_state[*x]) && CURRENT_SPEED(RIVER_SPEED(game_state[*x])) == SPEED(RIVER_SPEED(game_state[*x]))) {
     if (RIVER_DIRECTION(game_state[*x]) == 'g' ) { // Si la direction est gauche
-        if (*y > 0) {
-            *y = *y-1;
-        } 
+        *y = *y-1;
     } else if (RIVER_DIRECTION(game_state[*x]) == 'd') { // Si la direction est droite
-        if (*y < xlength - 1) {
-            *y = *y+1;
-        } 
+        *y = *y+1;
     }
   }
 }
@@ -50,7 +46,7 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
     // met à jour l'arrière plan (tour de l'arrière plan)
     for (int i = 0; i < AI_SPEED; i++) {
         if (clock % background_speed == 0) {
-            ai_player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy, &x, &y);
+            ai_player_on_trunk(game_state_copy, p_matrix_copy, &x, &y);
             update_game_state(xlength, ylength, game_state_copy);
             create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
             if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10){
