@@ -58,7 +58,6 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
 
     // met à jour l'arrière plan AI_SPEED fois (simule l'attente de l'IA)
     for (int j = 0; j < AI_SPEED; j++) {
-        increase_random_seed();
         if (clock % background_speed == 0) {
             if (i == 60) {
                 i = 0;
@@ -121,12 +120,12 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
         int new_x;
         int new_y;
         int new_true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
-        for (int i = 0; i < 5; i++) {
-            new_x = x + possible_plays[i][0]; // tour du joueur
-            new_true_x = true_x + possible_plays[i][0];
-            current_player_score += possible_plays[i][0]; // ajout au score global
-            new_y = y + possible_plays[i][1];
-            if (!((possible_plays[i][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
+        for (int j = 0; j < 5; j++) {
+            new_x = x + possible_plays[j][0]; // tour du joueur
+            new_true_x = true_x + possible_plays[j][0];
+            current_player_score += possible_plays[j][0]; // ajout au score global
+            new_y = y + possible_plays[j][1];
+            if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
                 current_score = minimax_aux(xlength, ylength, game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x);
                 if (current_score > best_score) {
                     best_score = current_score;
@@ -154,20 +153,20 @@ char minimax(int xlength, int ylength, char game_state[xlength][ylength], int *x
     int new_x;
     int new_y;
     int best_index = 0;
-    for (int i = 0; i < 5; i++) {
-        new_x = *x + possible_plays[i][0];
-        new_y = *y + possible_plays[i][1];
-        if (!((possible_plays[i][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
+    for (int j = 0; j < 5; j++) {
+        new_x = *x + possible_plays[j][0];
+        new_y = *y + possible_plays[j][1];
+        if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
             true_x = new_x;
             current_score = minimax_aux(xlength, ylength, game_state, new_x, new_y, 0, max_depth, clock, background_speed, current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x);
             FILE *file = fopen("log.txt", "a");
-            fprintf(file, "score[%c] : %d\n", possible_moves[i], current_score);
+            fprintf(file, "score[%c] : %d\n", possible_moves[j], current_score);
             fclose(file);
             if (current_score > best_score) {
                 best_score = current_score;
                 best_x = new_x;
                 best_y = new_y;
-                best_index = i;
+                best_index = j;
             }
         }
     }
