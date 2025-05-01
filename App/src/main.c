@@ -1,9 +1,12 @@
 #include "dependencies.h"
 
-int x = 0, y = 0;   // Position du joueur (variables globales)
+// Déclaration et initialisation des variables globales
+int x = 0, y = 0;   // Position du joueur
 int current_score = 0;  // Score actuel
 int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
+
+// pour mode sdl
 bool mute = false;  // Variable pour savoir si le son est coupé ou non
 
 int main(int argc, char *argv[]) {
@@ -15,7 +18,7 @@ int main(int argc, char *argv[]) {
       .tileset = NULL,
       .black = NULL,
 
-      // pour les sprites
+      // sprites
       .rock = NULL,
       .rock_rect = {0, 0, ROCK_WIDTH, ROCK_HEIGHT},
       .nunu = NULL,
@@ -25,9 +28,11 @@ int main(int argc, char *argv[]) {
       .spriteset = NULL,
       .lights = NULL,
       .lights_rect = {0, 0, LIGHT_WIDTH, LIGHT_HEIGHT},
+      // personnage
+      .sprite_image = NULL,
+      .sprite_rect = {0, 0, 0, 0},
 
-
-      // pour le texte crossy road
+      // textes
       .title_font = NULL,
       .subtitle_font = NULL,
       .title_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
@@ -41,10 +46,6 @@ int main(int argc, char *argv[]) {
       .pause_text_image = NULL,
       .death_rect = {0, 0, 0, 0},
       .death_text_image = NULL,
-
-      // pour le personnage
-      .sprite_image = NULL,
-      .sprite_rect = {0, 0, 0, 0},
 
       // sons
       .bell_sound = NULL,
@@ -62,7 +63,6 @@ int main(int argc, char *argv[]) {
       .paused_button_rect = {0, 0, 0, 0},
       .paused_icon = NULL,
 
-
       // autres
       .keystate = SDL_GetKeyboardState(NULL),
       .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
@@ -74,7 +74,6 @@ int main(int argc, char *argv[]) {
 
   // Essayer d'aller en plein écran
   try_fullscreen();
-
 
   // Passer en écran alternatif
   enable_alternate_screen();
@@ -157,27 +156,22 @@ while (!start_game) {
         // récupère le caractère préssé (tour du joueur)
         ch = getch();
         switch (ch) {
-          // PAUSE 
-          case ' ': 
+          case ' ':  // PAUSE 
             paused = 1; // Mettre le jeu en pause
             break;
-          // Gauche
-          case 'q':
+          case 'q':  // Gauche
             y--;
             break;
-          // Droite
-          case 'd':
+          case 'd':  // Droite
             y++;
             break;
-          //Haut
-          case 'z':
+          case 'z':  // Haut
             x--;
             break;
-          //Bas
-          case 's':
+          case 's':  // Bas
             x++;
             break;
-          case 'x':
+          case 'x':  // Quitter
             endwin();
             return 0;
         }
