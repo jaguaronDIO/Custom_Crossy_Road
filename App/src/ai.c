@@ -30,10 +30,6 @@ void ai_player_on_trunk(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], char p_
 int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
     // renvoie le score associé à la position (x,y) 
 
-    if (x < 0 || x >= MATRIX_HEIGHT_ACCESS || y < 0 || y >= MATRIX_WIDTH_ACCESS) {
-        return -1; // hors du terrain
-    }
-
     if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10){
         return -1; // coup non valide
     }
@@ -47,14 +43,17 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
     char p_matrix_copy[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     copy_matrix(xlength, ylength, game_state, game_state_copy);
     copy_matrix(xlength, ylength, p_matrix, p_matrix_copy);
+    unsigned int saved_random_seed = get_random_seed(); // pour retourner à la seed d'avant la simulation une fois celle-ci terminée
 
-    // met à jour l'arrière plan (tour de l'arrière plan)
+    // met à jour l'arrière plan AI_SPEED fois (simule l'attente de l'IA)
     for (int i = 0; i < AI_SPEED; i++) {
+        increase_random_seed();
         if (clock % background_speed == 0) {
             ai_player_on_trunk(game_state_copy, p_matrix_copy, &x, &y);
             update_game_state(xlength, ylength, game_state_copy);
             create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
             if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10){
+                set_random_seed(saved_random_seed); // on retourne à la seed d'avant la simulation
                 return -1; // coup non valide
             }
         }
@@ -90,16 +89,18 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
             new_x = x + possible_plays[i][0]; // tour du joueur
             player_best_score = current_player_score + possible_plays[i][0]; // ajout au score global
             new_y = y + possible_plays[i][1];
-            if (!((possible_plays[i][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
+            if (!((possible_plays[i][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
                 current_score = minimax_aux(xlength, ylength, game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, current_player_score, player_best_score, p_matrix_copy);
                 if (current_score > best_score) {
                     best_score = current_score;
                 }
             }
         }
+        set_random_seed(saved_random_seed); // on retourne à la seed d'avant la simulation
         return best_score;
     }
     else {
+        set_random_seed(saved_random_seed); // on retourne à la seed d'avant la simulation
         return -1; // coup non valide
     }
     
