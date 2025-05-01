@@ -57,7 +57,7 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
     unsigned int saved_random_seed = get_random_seed(); // pour retourner à la seed d'avant la simulation une fois celle-ci terminée
 
     // met à jour l'arrière plan AI_SPEED fois (simule l'attente de l'IA)
-    for (int i = 0; i < AI_SPEED; i++) {
+    for (int j = 0; j < AI_SPEED; j++) {
         increase_random_seed();
         if (clock % background_speed == 0) {
             if (i == 60) {
@@ -69,35 +69,45 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
             ai_player_on_trunk(game_state_copy, p_matrix_copy, x, &y);
             update_game_state(xlength, ylength, game_state_copy);
             create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
-            if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiné par le défilement automatique
-                ai_move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, difficulty, &x);
-                create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
-            }
-            if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10){
-                set_random_seed(saved_random_seed); // on retourne à la seed d'avant la simulation
-                return -1; // coup non valide
-            }
-            // calcul du score global du jeu (pas le score du minimax) 
-            if (current_player_score > player_best_score) {
-                player_best_score = current_player_score;
-            }
-            // gestion de la difficulté
-            if (player_best_score > 250) {
-                background_speed = 1;
-            }
-            else if (player_best_score > 200) {
-                difficulty = 2;
-            }
-            else if (player_best_score > 150) {
-                background_speed = 2;
-            }
-            else if (player_best_score > 100) {
-                difficulty = 1;
-            }
-            else if (player_best_score > 50) {
-                background_speed = 3;
+            if (depth == 0) {
+                FILE *file = fopen("log.txt", "a");
+                fprintf(file, "cock : %d\n", clock);
+                fprintf(file, "background_speed : %d\n", background_speed);
+                fprintf(file, "mini x : %d\n", x);
+                fprintf(file, "mini y : %d\n", y);
+                log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy, file);
+                fclose(file);
             }
         }
+        if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiné par le défilement automatique
+            ai_move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, difficulty, &x);
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
+        }
+        if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10){
+            set_random_seed(saved_random_seed); // on retourne à la seed d'avant la simulation
+            return -1; // coup non valide
+        }
+        // calcul du score global du jeu (pas le score du minimax) 
+        if (current_player_score > player_best_score) {
+            player_best_score = current_player_score;
+        }
+        // gestion de la difficulté
+        if (player_best_score > 250) {
+            background_speed = 1;
+        }
+        else if (player_best_score > 200) {
+            difficulty = 2;
+        }
+        else if (player_best_score > 150) {
+            background_speed = 2;
+        }
+        else if (player_best_score > 100) {
+            difficulty = 1;
+        }
+        else if (player_best_score > 50) {
+            background_speed = 3;
+        }
+        
         clock++;
     }
 

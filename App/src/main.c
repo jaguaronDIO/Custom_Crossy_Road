@@ -208,7 +208,7 @@ while (!start_game) {
         if ((ch == 'd' || ch == 'q')&&(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1)){ // on va à droite ou à gauche et il y a une voiture/eau
           game_over = 1;
         } 
-
+        FILE *file = fopen("log.txt", "a");
         // met à jour l'arrière plan (tour de l'arrière plan)
         if (clock % background_speed == 0) {
           if (i == 60) {
@@ -220,12 +220,16 @@ while (!start_game) {
           player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          fprintf(file, "cock : %d\n", clock);
+          fprintf(file, "background_speed : %d\n", background_speed);
+          fprintf(file, "x : %d\n", x);
+          fprintf(file, "y : %d\n", y);
+          log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, file);
         }
         if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
           move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
-        FILE *file = fopen("log.txt", "a");
         // collisions + calcul score
         if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 0) { // n'est pas valide, on annule le déplacement
           if (ch == 'q') {
@@ -281,8 +285,6 @@ while (!start_game) {
 
 
         // Affichage
-        fprintf(file, "x : %d\n", x);
-        fprintf(file, "y : %d\n", y);
         if (game_over) { // Si le joueur est mort
           fprintf(file, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n");
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
@@ -296,7 +298,6 @@ while (!start_game) {
         else { // Affiche le jeu
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
-          log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, file);
           fclose(file);
           print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
           refresh();
