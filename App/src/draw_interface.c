@@ -115,6 +115,13 @@ void render_interface(struct Game *game, int current_score_max, int best_score) 
 
 // initialise les rectangles des boutons de l'interface (position et taille)
 void initialize_interface(struct Game *game) {
+    // rectangles de texte
+    game->death_rect.x = SCREEN_WIDTH / 2 - game->death_rect.w / 2;
+    game->death_rect.y = SCREEN_HEIGHT / 2 - game->death_rect.h / 2;
+    game->pause_rect.x = SCREEN_WIDTH / 2 - game->pause_rect.w / 2;
+    game->pause_rect.y = SCREEN_HEIGHT / 2 - game->pause_rect.h / 2;
+
+
     // boutons de droite à gauche
     game->mute_button_rect.x = SCREEN_WIDTH / 2 + (RECTANGLE_WIDTH / 2) - BUTTON_SIZE;
     game->mute_button_rect.y = RECTANGLE_TOP_LEFT_Y - BUTTON_SIZE - 10;

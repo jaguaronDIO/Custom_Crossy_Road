@@ -507,8 +507,6 @@ while (!start_game) {
             // -----------------------------------------------états du jeu-------------------------------------
             // Affichage du texte de pause
             if (paused) {
-                game.pause_rect.x = SCREEN_WIDTH / 2 - game.pause_rect.w / 2;
-                game.pause_rect.y = SCREEN_HEIGHT / 2 - game.pause_rect.h / 2;
                 SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
                 SDL_RenderPresent(game.renderer);
                 game_running = false;
@@ -518,8 +516,6 @@ while (!start_game) {
 
             // Affichage du texte de mort
             if (death) {
-                game.death_rect.x = SCREEN_WIDTH / 2 - game.death_rect.w / 2;
-                game.death_rect.y = SCREEN_HEIGHT / 2 - game.death_rect.h / 2;
                 SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
                 SDL_RenderPresent(game.renderer);
                 game_running = false;
@@ -538,7 +534,7 @@ while (!start_game) {
             }
         } else {  // si le jeu n'est pas en cours
           // On met à jour l'interface (tous sauf fenêtre de jeu)
-            render_interface(&game, current_score_max, best_score);  // affiche les boutons de l'interface
+            render_interface(&game, current_score_max, best_score);  // affiche l'interface extérieur
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
             SDL_Delay(16);
         }
