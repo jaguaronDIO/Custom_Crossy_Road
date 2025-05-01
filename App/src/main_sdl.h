@@ -30,7 +30,11 @@ extern int current_score;            // Variable pour le score
 extern int current_score_max;       // Variable pour le score maximum actuel
 extern int best_score;               // Variable pour le meilleur score
 
-extern bool mute;                   // Variable pour savoir si le son est coupé ou non
+extern bool mute;                       // Variable pour savoir si le son est coupé ou non
+extern bool game_running;        // état du jeu
+extern bool init;                // pour le premier affichage
+extern bool paused;              // pour le texte de pause
+extern bool death;              // pour le texte de mort
 
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue

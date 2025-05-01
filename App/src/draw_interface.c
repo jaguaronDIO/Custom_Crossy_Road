@@ -61,7 +61,7 @@ void render_score(struct Game *game, int current_score_max, int best_score) {
 
 
 // afiche le titre du jeu (et le sous titre lors de l'initialisation)
-void render_title(struct Game *game, bool init) {
+void render_title(struct Game *game) {
     if (init) {
         game->title_rect.x = SCREEN_WIDTH / 2 - game->title_rect.w / 2;  // centrer le texte (affichage initial)
         game->title_rect.y = SCREEN_HEIGHT / 2 - game->title_rect.h / 2;
@@ -78,7 +78,18 @@ void render_title(struct Game *game, bool init) {
 }
 
 // affiche les boutons de l'interface
-void render_interface(struct Game *game) {
+void render_interface(struct Game *game, int current_score_max, int best_score) {
+    // Couleur du contour de la fenêtre du jeu
+    SDL_SetRenderDrawColor(game->renderer, 95, 117, 131, 255);
+    DrawRectEmpty(game->renderer, game->outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
+
+    // affiche le score
+    render_score(game, current_score_max, best_score);
+
+    // affiche le titre
+    render_title(game);  // affiche le titre du jeu
+
+
     // Afficher l'icône dans le bouton
     if (game->music_icon && game->music_mute_icon) {
         SDL_Rect icon_rect = game->mute_button_rect;

@@ -14,5 +14,4 @@ float speed_sprite(int global_speed, int  i_line, int clock_line[GS_HEIGHT]);
 void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite);
 void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite);
 bool check_collision_joueur(struct Game *game, SDL_Rect *rect);
-void render_title(struct Game *game, bool init);
 #endif

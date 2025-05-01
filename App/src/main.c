@@ -8,6 +8,10 @@ int best_score = 0;  // Meilleur score
 
 // pour mode sdl
 bool mute = false;  // Variable pour savoir si le son est coupé ou non
+bool game_running = true;  // état du jeu
+bool init = true;  // pour le premier affichage
+bool paused = false;  // pour le texte de pause
+bool death = false;  // pour le texte de mort
 
 int main(int argc, char *argv[]) {
   struct Game game = {  // Initialisation de la structure (version SDL)
@@ -157,7 +161,7 @@ while (!start_game) {
         ch = getch();
         switch (ch) {
           case ' ':  // PAUSE 
-            paused = 1; // Mettre le jeu en pause
+            paused = true; // Mettre le jeu en pause
             break;
           case 'q':  // Gauche
             y--;
@@ -276,7 +280,7 @@ while (!start_game) {
             }
         }
 
-        paused = 0; // Reprendre le jeu
+        paused = false; // Reprendre le jeu
         clear();
         print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
         refresh();
@@ -298,10 +302,6 @@ while (!start_game) {
         game_cleanup(&game, EXIT_FAILURE);
     }
 
-    bool game_running = true;  // état du jeu
-    bool init = true;  // pour le premier affichage
-    bool pause = false;  // pour le texte de pause
-    bool death = false;  // pour le texte de mort
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
     int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
@@ -325,7 +325,7 @@ while (!start_game) {
                         
                         case SDL_SCANCODE_SPACE:
                             if (game_running) {  // début de la pause
-                                pause = true;
+                                paused = true;
                             } else {
                                 if (death) {  // reprise du jeu au début
                                     initialization(&game);  // réinitialisation des variables
@@ -353,7 +353,7 @@ while (!start_game) {
                                   }
                                 }// reprise du jeu
                                 game_running = true;
-                                pause = false;
+                                paused = false;
                                 if (!mute) {
                                     Mix_ResumeMusic();
                                 }
@@ -385,16 +385,16 @@ while (!start_game) {
                           if (mx >= game.paused_button_rect.x && mx <= game.paused_button_rect.x + game.paused_button_rect.w &&
                               my >= game.paused_button_rect.y && my <= game.paused_button_rect.y + game.paused_button_rect.h) {
                               // Mettre le jeu en pause ou le reprendre
-                              if (pause) {
+                              if (paused) {
                                 // reprise du jeu
                                 game_running = true;
-                                pause = false;
+                                paused = false;
                                 if (!mute) {
                                     Mix_ResumeMusic();
                                 }
                                 SDL_Delay(150);
                               } else {
-                                pause = true;
+                                paused = true;
                               }
                           }
 
@@ -467,21 +467,14 @@ while (!start_game) {
               player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
-            SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
-            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
-            // affiche le score
-            render_score(&game, current_score_max, best_score);
-
-            // affiche le titre
-            render_title(&game, init);  // affiche le titre du jeu
-
-            render_interface(&game);  // affiche les boutons de l'interface
+            // affichage de l'interface
+            render_interface(&game, current_score_max, best_score);
 
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     
@@ -513,7 +506,7 @@ while (!start_game) {
             
             // -----------------------------------------------états du jeu-------------------------------------
             // Affichage du texte de pause
-            if (pause) {
+            if (paused) {
                 game.pause_rect.x = SCREEN_WIDTH / 2 - game.pause_rect.w / 2;
                 game.pause_rect.y = SCREEN_HEIGHT / 2 - game.pause_rect.h / 2;
                 SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
@@ -545,11 +538,7 @@ while (!start_game) {
             }
         } else {  // si le jeu n'est pas en cours
           // On met à jour l'interface (tous sauf fenêtre de jeu)
-            SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
-            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
-            render_score(&game, current_score_max, best_score);  // affiche le score
-            render_title(&game, init);  // affiche le titre du jeu
-            render_interface(&game);  // affiche les boutons de l'interface
+            render_interface(&game, current_score_max, best_score);  // affiche les boutons de l'interface
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
             SDL_Delay(16);
         }

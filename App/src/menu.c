@@ -1,9 +1,9 @@
 #include "menu.h"
+#include "main_sdl.h"
 
 int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
 int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
 int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
-int paused = 0; // 0 = jeu en cours, 1 = jeu en pause
 
 void print_death_screen(int best_score) {
     // affiche l'écran de mort
@@ -170,5 +170,5 @@ for (int i = 0; i < 34; i++) {
     mvprintw(42, 10, "Appuyez sur 'x' pour quitter.");
     refresh();
 
-    paused = 0; // Reprendre le jeu
+    paused = false; // Reprendre le jeu
 }
