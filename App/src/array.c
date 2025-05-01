@@ -210,13 +210,13 @@ void get_terminal_size(int *rows, int *cols) {
 int is_probably_fullscreen(void) {
   int rows, cols;
   get_terminal_size(&rows, &cols);
-  // Seuils à ajuster selon vos besoins
+  // Seuils à ajuster selon les besoins
   return (cols >= 200 || rows >= 55);
 }
 
 void try_fullscreen(void) {
   if (is_probably_fullscreen()) {
-      printf("[Info] Terminal est déjà en plein écran.\n");
+      printf("[Info] Terminal en plein écran.\n");
       return;
   }
 #if defined(__APPLE__)
@@ -243,7 +243,7 @@ void exit_fullscreen(void) {
       if (command_exists("xdotool")) {
           system("xdotool key F11");
       } else {
-          printf("[Info] xdotool non disponible. Sortie plein écran ignorée.\n");
+          printf("[Info] xdotool non disponible. Sortie plein écran automatique ignorée.\n");
       }
   #else
       printf("[Info] Sortie plein écran automatique non supportée sur cette plateforme.\n");
