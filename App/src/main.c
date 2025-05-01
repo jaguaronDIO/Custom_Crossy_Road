@@ -168,7 +168,7 @@ while (!start_game) {
         increase_random_seed(); // pour connaitre la seed à chaque tour
         if (ia) {
           if (clock % AI_SPEED == 0) {
-            ch = minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y, 7, clock, background_speed, current_score, best_score, p_matrix);
+            ch = minimax(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, &x, &y, 6, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
           }
           else {
             ch = 'o'; // caractère pas utilisé pour quoi que ce soit
