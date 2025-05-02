@@ -303,10 +303,13 @@ while (!start_game) {
     }
 
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
-    int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4,clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
+    int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
-    initialization(&game);  // initialisation des variables propres à la structure Game
     initialize_interface(&game);  // initialisation de l'interface
+
+    bool space = false;  // pour savoir si on a appuyé sur espace
+    bool doom = false;  // pour savoir si on a appuyé sur le bouton doom
+    bool reset = true;  // pour savoir si on doit reset
 
     while (true) {
       // ___________________________________________________
@@ -327,41 +330,7 @@ while (!start_game) {
                             break;
                         
                         case SDL_SCANCODE_SPACE:
-                            if (game_running) {  // début de la pause
-                                paused = true;
-                            } else {
-                                if (death) {  // reprise du jeu au début
-                                    initialization(&game);  // réinitialisation des variables
-                                    death = false;
-                                    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-                                    tiles = conversion(game_state);
-                                    current_score = 0;  // réinitialisation du score
-                                    current_score_max = 0;  // réinitialisation du score max
-                                    clock_sprite = 0;
-                                    difficulty = 0;  // réinitialisation de la difficulté
-                                    init = true;
-                                    for(int i=0; i<GS_HEIGHT; i++){
-                                        clock_line[i] = clock_sprite%4;  // pour deplacement des obstacles dynamiques
-                                    }
-                                } 
-                                else if (init) {  // démarrage du jeu
-                                  init = false;  // l'initialisation est faite, on l'arrête
-                                  Mix_HaltMusic();  // on arrête la musique de fond
-                                  if (Mix_PlayMusic(game.game_music, -1)) { // -1 = infini boucles
-                                    fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
-                                    return true;
-                                  }
-                                  if (mute) {  // couper directement la musique si mode mute
-                                    Mix_PauseMusic();
-                                  }
-                                }// reprise du jeu
-                                game_running = true;
-                                paused = false;
-                                if (!mute) {
-                                    Mix_ResumeMusic();
-                                }
-                                SDL_Delay(150);
-                            }
+                            space = true;  // on a appuyé sur espace
                             break;
                         default:
                             break;
@@ -387,40 +356,18 @@ while (!start_game) {
                           // Vérifier si le clic est dans la zone du bouton de pause
                           if (mx >= game.paused_button_rect.x && mx <= game.paused_button_rect.x + game.paused_button_rect.w &&
                               my >= game.paused_button_rect.y && my <= game.paused_button_rect.y + game.paused_button_rect.h) {
-                              // Mettre le jeu en pause ou le reprendre
-                              if (paused) {
-                                // reprise du jeu
-                                game_running = true;
-                                paused = false;
-                                if (!mute) {
-                                    Mix_ResumeMusic();
-                                }
-                                SDL_Delay(150);
-                              } else {
-                                paused = true;
-                              }
+                              space = true;  // on a appuyé sur espace
                           }
 
                           // Vérifier si le clic est dans la zone du bouton mode doom
                           if (mx >= game.doom_button_rect.x && mx <= game.doom_button_rect.x + game.paused_button_rect.w &&
                             my >= game.doom_button_rect.y && my <= game.doom_button_rect.y + game.doom_button_rect.h) {
-                            // Relancer le jeu en impossible
-                            initialization(&game);  // réinitialisation des variables
-                            difficulty = 2;  // réinitialisation de la difficulté
-                            death = false;
-                            generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-                            tiles = conversion(game_state);
-                            current_score = 0;  // réinitialisation du score
-                            current_score_max = 0;  // réinitialisation du score max
-                            clock_sprite = 0;
-                            // + faire un système de vélocité par défaut
-                            Mix_HaltMusic();  // on arrête la musique de fond
-                            if (Mix_PlayMusic(game.doom_music, -1)) { // -1 = infini boucles
-                              fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
-                              return true;
-                            }
-                            if (mute) {  // couper directement la musique si mode mute
-                              Mix_PauseMusic();
+                            if (doom) {
+                              doom = false;  // on a appuyé sur le bouton doom
+                              reset = true;
+                            } else {
+                              reset = true;
+                              doom = true;  // on a appuyé sur le bouton doom
                             }
                         }
                       }
@@ -429,7 +376,81 @@ while (!start_game) {
                     break;
             }
         }
-         // ___________________________________________________
+        // ___________________________________________________
+        // __________Application des évènements_______________
+        // ___________________________________________________
+        if (space) {  // si on a appuyé sur espace ou équivalent
+          if (game_running) {  // début de la pause
+            paused = true;
+          } else {
+            if (death) {  // reprise du jeu au début
+                reset = true;  // on doit reset le jeu
+            } 
+            else if (init) {  // démarrage du jeu
+              init = false;  // l'initialisation est faite, on l'arrête
+              Mix_HaltMusic();  // on arrête la musique de fond
+              if (doom) {
+                if (Mix_PlayMusic(game.doom_music, -1)) { // -1 = infini boucles
+                  fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
+                  return true;
+                }
+              } else {
+                if (Mix_PlayMusic(game.game_music, -1)) { // -1 = infini boucles
+                  fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
+                  return true;
+                }
+              }
+              if (mute) {  // couper le son directement si mode mute
+                Mix_PauseMusic();
+              }
+            }  // reprise du jeu
+            game_running = true;
+            paused = false;
+            if (!mute) {  // couper directement la musique si mode mute
+              Mix_ResumeMusic();
+            }
+            SDL_Delay(150);
+          }
+          space = false;
+        }
+
+        if (reset) {
+          initialization(&game);  // réinitialisation des variables
+          death = false;
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+          tiles = conversion(game_state);
+          current_score = 0;  // réinitialisation du score
+          current_score_max = 0;  // réinitialisation du score max
+          clock_sprite = 0;
+          difficulty = 0;  // réinitialisation de la difficulté
+          if (doom) {
+            difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
+          }
+          init = true;
+          for(int i=0; i<GS_HEIGHT; i++){
+            clock_line[i] = clock_sprite%4;  // pour deplacement des obstacles dynamiques
+          }
+          Mix_HaltMusic();  // on arrête la musique de fond
+          if (doom) {
+            if (Mix_PlayMusic(game.doom_music, -1)) { // -1 = infini boucles
+              fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
+              return true;
+            }
+          } else {
+            if (Mix_PlayMusic(game.menu_music, -1)) { // -1 = infini boucles
+              fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
+              return true;
+            }
+          }
+          if (mute) {  // couper le son directement si mode mute
+            Mix_PauseMusic();
+          }
+          game_running = true;  // pour déclencher le premier affichage
+          init = true;
+          reset = false;
+        }
+
+        // ___________________________________________________
         // __________2) Modifications des variables du jeu_____
         // ____________________________________________________
         // Vérifie si le jeu est en cours
@@ -514,41 +535,34 @@ while (!start_game) {
                 switch_clocks(clock_line, clock_sprite);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
             }
-             // ___________________________________________________
-            // __________5) Gestion des états du jeu_______________
-            // ___________________________________________________
-            // Affichage du texte de pause
-            if (paused) {
-                SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
-                SDL_RenderPresent(game.renderer);
-                game_running = false;
-                Mix_PauseMusic();
-                SDL_Delay(150);  // pour éviter les spams
-            }
+          // ___________________________________________________
+        // __________5) Gestion des états du jeu_______________
+        // ___________________________________________________
+        }
+        // Affichage du texte de pause
+        if (paused) {
+          SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
+          game_running = false;
+          Mix_PauseMusic();
+          SDL_Delay(150);  // pour éviter les spams
+      }
 
-            // Affichage du texte de mort
-            if (death) {
-                SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
-                SDL_RenderPresent(game.renderer);
-                game_running = false;
-            }
-            
-            if (init) {
-                Mix_HaltMusic();  // on arrête la musique de fond
-                game_running = false;  // on arrête le jeu juste après le premier affichage
-                if (Mix_PlayMusic(game.menu_music, -1)) {
-                    fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
-                    return true;
-                }
-                if (mute) {  // couper le son directement si mode mute
-                    Mix_PauseMusic();
-                }
-            }
-        } else {  // si le jeu n'est pas en cours
+        // Affichage du texte de mort
+        if (death) {
+            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
+            game_running = false;
+            SDL_Delay(150);
+        }
+
+        if (init) {
+            game_running = false;  // on arrête le jeu juste après le premier affichage
+        }
+
+        if (!game_running) {
           // On met à jour l'interface (tous sauf fenêtre de jeu)
             render_interface(&game, current_score_max, best_score);  // affiche l'interface extérieur
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
-            SDL_Delay(16);
+            SDL_Delay(300);
         }
       }
     }
