@@ -14,67 +14,7 @@ bool paused = false;  // pour le texte de pause
 bool death = false;  // pour le texte de mort
 
 int main(int argc, char *argv[]) {
-  struct Game game = {  // Initialisation de la structure (version SDL)
-      .window = NULL,
-      .renderer = NULL,
-
-      // graphiques principaux
-      .tileset = NULL,
-      .black = NULL,
-
-      // sprites
-      .rock = NULL,
-      .rock_rect = {0, 0, ROCK_WIDTH, ROCK_HEIGHT},
-      .nunu = NULL,
-      .nunu_rect = {0, 0, NUNU_WIDTH, NUNU_HEIGHT},
-      .tree = NULL,
-      .tree_rect = {0, 0, TREE_WIDTH, TREE_HEIGHT},
-      .spriteset = NULL,
-      .lights = NULL,
-      .lights_rect = {0, 0, LIGHT_WIDTH, LIGHT_HEIGHT},
-      // personnage
-      .sprite_image = NULL,
-      .sprite_rect = {0, 0, 0, 0},
-
-      // textes
-      .title_font = NULL,
-      .subtitle_font = NULL,
-      .title_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
-      .title_rect = {0, 0, 0, 0},
-      .title_image = NULL,
-      .subtitle_color = {255, 255, 255, 255},
-      .subtitle_rect = {0, 0, 0, 0},
-      .subtitle_image = NULL,
-
-      .pause_rect = {0, 0, 0, 0},
-      .pause_text_image = NULL,
-      .death_rect = {0, 0, 0, 0},
-      .death_text_image = NULL,
-
-      // sons
-      .bell_sound = NULL,
-      .train_sound = NULL,
-      .plouf_sound = NULL,
-      .dead_sound = NULL,
-      .menu_music = NULL,
-      .game_music = NULL,
-      .doom_music = NULL,
-
-      // interface
-      .mute_button_rect = {0, 0, 0, 0},
-      .music_icon = NULL,
-      .music_mute_icon = NULL,
-      .paused_button_rect = {0, 0, 0, 0},
-      .paused_icon = NULL,
-
-      // autres
-      .keystate = SDL_GetKeyboardState(NULL),
-      .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
-      .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
-    };
-  
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
-
 
   // Essayer d'aller en plein écran
   try_fullscreen();
@@ -294,7 +234,67 @@ while (!start_game) {
   // ----------------------------------------------------------------------------------------------------------
   // MODE SDL
   else {
+    struct Game game = {  // Initialisation de la structure (version SDL)
+      .window = NULL,
+      .renderer = NULL,
+
+      // graphiques principaux
+      .tileset = NULL,
+      .black = NULL,
+
+      // sprites
+      .rock = NULL,
+      .rock_rect = {0, 0, ROCK_WIDTH, ROCK_HEIGHT},
+      .nunu = NULL,
+      .nunu_rect = {0, 0, NUNU_WIDTH, NUNU_HEIGHT},
+      .tree = NULL,
+      .tree_rect = {0, 0, TREE_WIDTH, TREE_HEIGHT},
+      .spriteset = NULL,
+      .lights = NULL,
+      .lights_rect = {0, 0, LIGHT_WIDTH, LIGHT_HEIGHT},
+      // personnage
+      .sprite_image = NULL,
+      .sprite_rect = {0, 0, 0, 0},
+
+      // textes
+      .title_font = NULL,
+      .subtitle_font = NULL,
+      .title_color = {255, 255, 255, 255},  // couleur blanche opaque par défaut
+      .title_rect = {0, 0, 0, 0},
+      .title_image = NULL,
+      .subtitle_color = {255, 255, 255, 255},
+      .subtitle_rect = {0, 0, 0, 0},
+      .subtitle_image = NULL,
+
+      .pause_rect = {0, 0, 0, 0},
+      .pause_text_image = NULL,
+      .death_rect = {0, 0, 0, 0},
+      .death_text_image = NULL,
+
+      // sons
+      .bell_sound = NULL,
+      .train_sound = NULL,
+      .plouf_sound = NULL,
+      .dead_sound = NULL,
+      .menu_music = NULL,
+      .game_music = NULL,
+      .doom_music = NULL,
+
+      // interface
+      .mute_button_rect = {0, 0, 0, 0},
+      .music_icon = NULL,
+      .music_mute_icon = NULL,
+      .paused_button_rect = {0, 0, 0, 0},
+      .paused_icon = NULL,
+
+      // autres
+      .keystate = SDL_GetKeyboardState(NULL),
+      .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
+      .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
+    };
+
     exit_fullscreen();
+    
     if (sdl_initialize(&game)) {
         game_cleanup(&game, EXIT_FAILURE);
     }
@@ -480,7 +480,7 @@ while (!start_game) {
     
             SDL_Delay(16);
 
-            if (check_collision_window(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre ou autre collision
+            if (check_collision_window(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre
                 death = true;
             }
 
