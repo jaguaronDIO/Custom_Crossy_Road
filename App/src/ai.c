@@ -1,5 +1,4 @@
 #include "dependencies.h"
-#include <assert.h>
 
 int possible_plays[5][2] = {{-1, 0}, {0, 1}, {0, -1},{0, 0}, {1, 0}}; // haut, droite, gauche, attendre, bas
 char possible_moves[5] = {'z', 'd', 'q', ' ', 's'}; // haut, droite, gauche, attendre, bas
@@ -113,33 +112,27 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
         clock++;
     }
 
-    create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
-
-    if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) == 10){ // collisions
-        int best_score = -1;
-        int current_score = 0;
-        int new_x;
-        int new_y;
-        int new_true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
-        int new_current_player_score;
-        for (int j = 0; j < 5; j++) {
-            // tour du joueur
-            new_x = x + possible_plays[j][0];
-            new_true_x = true_x + possible_plays[j][0];
-            new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
-            new_y = y + possible_plays[j][1];
-            if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
-                current_score = minimax_aux(game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, new_current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x);
-                if (current_score > best_score) {
-                    best_score = current_score;
-                }
+    int best_score = -1;
+    int current_score = 0;
+    int new_x;
+    int new_y;
+    int new_true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
+    int new_current_player_score;
+    for (int j = 0; j < 5; j++) {
+        // tour du joueur
+        new_x = x + possible_plays[j][0];
+        new_true_x = true_x + possible_plays[j][0];
+        new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
+        new_y = y + possible_plays[j][1];
+        if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
+            current_score = minimax_aux(game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, new_current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x);
+            if (current_score > best_score) {
+                best_score = current_score;
             }
         }
-        return best_score;
     }
-    else {
-        return -1; // coup non valide
-    }
+    return best_score;
+    
     
 }
 
@@ -153,6 +146,8 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
     int new_y;
     int best_index = 0;
     int new_current_player_score;
+    int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]; // matrice de mémoisation pour le minimax
+    set_zero_3d_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, max_depth, mem_matrix); // réinitialise la matrice de mémoisation
     for (int j = 0; j < 5; j++) {
         new_x = *x + possible_plays[j][0];
         new_y = *y + possible_plays[j][1];

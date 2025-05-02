@@ -201,6 +201,22 @@ void print_array_digits(int length, char array[length]) {
   printf("\n");
 }
 
+void set_zero_array(int length, int array[length]) {
+  // met tous les éléments d'un tableau à 0
+  for (int i = 0; i < length; i++) {
+    array[i] = 0;
+  }
+}
+
+void set_zero_3d_matrix(int xlength, int ylength, int zlength, int matrix[xlength][ylength][zlength]) {
+  // met tous les éléments d'une matrice 3d à 0
+  for (int i = 0; i < xlength; i++) {
+    for (int j = 0; j < ylength; j++) {
+      set_zero_array(zlength, matrix[i][j]);
+    }
+  }
+}
+
 void copy_array(int length, char array1[length], char array2[length]) {
   // copie l'array1 dans l'array2
   for (int i = 0; i < length; i++) {
