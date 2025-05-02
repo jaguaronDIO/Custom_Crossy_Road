@@ -1,5 +1,4 @@
 #include "dependencies.h"
-#include "random_seed.h"
 #include <assert.h>
 
 // int true_x = 0; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
@@ -36,7 +35,8 @@ void ai_move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCE
       copy_array(GS_WIDTH, game_state[i], game_state[i + 1]);
     }
     *x += 1;
-    generate_new_line(game_state[1], game_state[0], difficulty);
+    char new_line[GS_WIDTH] = {'s', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|'};
+    copy_array(GS_WIDTH, new_line, game_state[0]);
 }
 
 int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x){
@@ -55,11 +55,9 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
     char p_matrix_copy[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     copy_matrix(xlength, ylength, game_state, game_state_copy);
     copy_matrix(xlength, ylength, p_matrix, p_matrix_copy);
-    unsigned int saved_random_seed = get_random_seed(); // pour retourner à la seed d'avant la simulation une fois celle-ci terminée
 
     // met à jour l'arrière plan AI_SPEED fois (simule l'attente de l'IA)
     for (int j = 0; j < AI_SPEED; j++) {
-        increase_random_seed(); // pour connaitre la seed à chaque tour
         if (clock % background_speed == 0) {
             if (i == 60) {
                 i = 0;
@@ -85,7 +83,6 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
             create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
         }
         if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10){
-            set_random_seed(saved_random_seed); // on retourne à la seed d'avant la simulation
             return -1; // coup non valide
         }
         // calcul du score global du jeu (pas le score du minimax) 
@@ -135,11 +132,9 @@ int minimax_aux(int xlength, int ylength, char game_state[xlength][ylength], int
                 }
             }
         }
-        set_random_seed(saved_random_seed); // on retourne à la seed d'avant la simulation
         return best_score;
     }
     else {
-        set_random_seed(saved_random_seed); // on retourne à la seed d'avant la simulation
         return -1; // coup non valide
     }
     
