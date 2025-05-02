@@ -39,18 +39,29 @@ void ai_move_window(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficu
     copy_array(GS_WIDTH, new_line, game_state[0]); // l'ia ne sait pas ce qu'il y a elle ne doit donc pas prévoir d'y aller
 }
 
-int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x){
+int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x, int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]){
     // renvoie le score associé à la position (x,y) 
 
+    // coup non valide
     if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10){
-        return -1; // coup non valide
+        return -1;
     }
 
-    // cas de base
-    if (depth == max_depth){ 
+    // on est arrivé au bout de la simulation sans mourir (cas de base) 
+    if (depth == max_depth){
         return eval_score(true_x, y);
     }
 
+    // on a déjà fait ce coup
+    if (mem_matrix[x][y][depth] == 1){
+        return -1;
+    
+    }
+
+    // on se souvient des positions d'appel de la fonction pour pouvoir les stocker ensuite dans la mem matrix si le chemin est valide
+    int call_x = x;
+    int call_y = y;
+    // copies pour éviter de modifier les vrais/ceux des autres appels
     char game_state_copy[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
     char p_matrix_copy[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     copy_matrix(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, game_state_copy);
@@ -73,7 +84,7 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
             ai_player_on_trunk(game_state_copy, p_matrix_copy, x, &y);
             update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy);
             create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
-            if (depth == 0) {
+            if (depth == 0) { // logs
                 FILE *file = fopen("log.txt", "a");
                 fprintf(file, "cock : %d\n", clock);
                 fprintf(file, "background_speed : %d\n", background_speed);
@@ -112,6 +123,8 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
         clock++;
     }
 
+    mem_matrix[call_x][call_y][depth] = 1; // le chemin est valide on le stocke donc dans la matrice de mémoisation
+
     int best_score = -1;
     int current_score = 0;
     int new_x;
@@ -125,7 +138,7 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
         new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
         new_y = y + possible_plays[j][1];
         if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
-            current_score = minimax_aux(game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, new_current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x);
+            current_score = minimax_aux(game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, new_current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x, mem_matrix);
             if (current_score > best_score) {
                 best_score = current_score;
             }
@@ -154,7 +167,7 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
         if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
             true_x = new_x;
             new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
-            current_score = minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x);
+            current_score = minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix);
             FILE *file = fopen("log.txt", "a");
             fprintf(file, "score[%c] : %d\n", possible_moves[j], current_score);
             fclose(file);
