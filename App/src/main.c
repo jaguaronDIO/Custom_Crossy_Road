@@ -309,6 +309,9 @@ while (!start_game) {
     initialize_interface(&game);  // initialisation de l'interface
 
     while (true) {
+      // ___________________________________________________
+      // __________1) Gestion des évènements________________
+      // ___________________________________________________
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
             switch (event.type)
@@ -426,6 +429,9 @@ while (!start_game) {
                     break;
             }
         }
+         // ___________________________________________________
+        // __________2) Modifications des variables du jeu_____
+        // ____________________________________________________
         // Vérifie si le jeu est en cours
         if (game_running) {  
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
@@ -456,7 +462,9 @@ while (!start_game) {
                 best_score = current_score;
             }
 
-
+            // ___________________________________________________
+            // __________3) Gestion de l'affichage + collisions___
+            // ___________________________________________________
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
@@ -480,6 +488,10 @@ while (!start_game) {
     
             SDL_Delay(16);
 
+             // ___________________________________________________
+             // __________4) Gestion du défilement de la carte_____
+             // ___________________________________________________
+
             if (check_collision_window(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre
                 death = true;
             }
@@ -501,10 +513,10 @@ while (!start_game) {
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
                 switch_clocks(clock_line, clock_sprite);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
-                // On réadapte la position des sprites
             }
-            
-            // -----------------------------------------------états du jeu-------------------------------------
+             // ___________________________________________________
+            // __________5) Gestion des états du jeu_______________
+            // ___________________________________________________
             // Affichage du texte de pause
             if (paused) {
                 SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
@@ -520,7 +532,7 @@ while (!start_game) {
                 SDL_RenderPresent(game.renderer);
                 game_running = false;
             }
-
+            
             if (init) {
                 Mix_HaltMusic();  // on arrête la musique de fond
                 game_running = false;  // on arrête le jeu juste après le premier affichage
