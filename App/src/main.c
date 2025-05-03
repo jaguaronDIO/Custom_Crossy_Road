@@ -362,12 +362,12 @@ while (!start_game) {
                           // Vérifier si le clic est dans la zone du bouton mode doom
                           if (mx >= game.doom_button_rect.x && mx <= game.doom_button_rect.x + game.paused_button_rect.w &&
                             my >= game.doom_button_rect.y && my <= game.doom_button_rect.y + game.doom_button_rect.h) {
-                            if (doom) {
-                              doom = false;  // on a appuyé sur le bouton doom
+                            if (doom) {  // activation/désactivation du mode doom
+                              doom = false;
                               reset = true;
                             } else {
                               reset = true;
-                              doom = true;  // on a appuyé sur le bouton doom
+                              doom = true;
                             }
                         }
                       }
@@ -527,14 +527,12 @@ while (!start_game) {
           SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
           game_running = false;
           Mix_PauseMusic();
-          SDL_Delay(100);  // pour éviter les spams
       }
 
         // Affichage du texte de mort
         if (death) {
             SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
             game_running = false;
-            SDL_Delay(100);
         }
 
         if (init) {
