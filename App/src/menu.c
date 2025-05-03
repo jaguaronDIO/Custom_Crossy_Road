@@ -5,10 +5,12 @@ int exit_game = 0; // Variable globale pour indiquer si le programme doit se ter
 int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
 int paused = 0; // 0 = jeu en cours, 1 = jeu en pause
 
+
+
+
 char print_death_screen(int best_score, int current_score, int start_game) {
-    // affiche l'écran de mort
     clear();
-  
+
     char* POULE[]={
   
       "                                                           ############//*%                         ",
@@ -49,30 +51,31 @@ char print_death_screen(int best_score, int current_score, int start_game) {
       
       
     };
-  
-    for (int i = 0; i < 35; i++) {
-      mvprintw(i + 2, 2, "%s", POULE[i]);
+
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+
+    int logo_lines = 35;
+    int start_y = (rows - logo_lines) / 2;
+
+    for (int i = 0; i < logo_lines; i++) {
+        int x = (cols - strlen(POULE[i])) / 2;
+        mvprintw(start_y + i, x, "%s", POULE[i]);
     }
-  
-    printw("\n");
-    printw("\n");
-    printw("\n");
-    printw("\n");
-  
-  
-    mvprintw(25, 110, "Vous êtes mort ! Votre score : %d\n", best_score);
-    mvprintw(26, 110, "Appuyez sur 'x' pour quitter\n");
-    mvprintw(27, 110, "Appuyez sur 'r' pour retourner au menu de sélection \n");
-    mvprintw(28, 110, "Appuyez sur 'ESPACE' pour reprendre la partie \n");
-  
+
+    mvprintw(start_y + logo_lines + 1, (cols - 40) / 2, "Vous êtes mort ! Votre score : %d", best_score);
+    mvprintw(start_y + logo_lines + 3, (cols - 30) / 2, "Appuyez sur 'x' pour quitter");
+    mvprintw(start_y + logo_lines + 4, (cols - 45) / 2, "Appuyez sur 'r' pour retourner au menu de sélection");
+    mvprintw(start_y + logo_lines + 5, (cols - 40) / 2, "Appuyez sur 'ESPACE' pour relancer une partie");
+
     refresh();
-    flushinp(); // Vide le tampon d'entrée
-  
+    flushinp();
+
     int ch;
     while (1) {
         ch = getch();
         if (ch == 'x' || ch == ' ' || ch == 'r') {
-            return ch;  // On renvoie la touche pressée
+            return ch;
         }
     }
 }
@@ -111,27 +114,33 @@ char print_start_menu(void) {
         "                                                                                           .(@@                        ",
     };
 
-    for (int i = 0; i < 28; i++) {
-        mvprintw(i + 2, 2, "%s", LOGO[i]);
+    int logo_lines = 28;
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    int start_y = (rows - logo_lines) / 2;
+
+    for (int i = 0; i < logo_lines; i++) {
+        int x = (cols - strlen(LOGO[i])) / 2;
+        mvprintw(start_y + i, x, "%s", LOGO[i]);
     }
 
-    mvprintw(35, 10, "Bienvenue dans le jeu !");
-    mvprintw(37, 10, "Appuyez sur ESPACE pour commencer.");
-    mvprintw(39, 10, "Appuyez sur 'x' pour quitter.");
-    refresh();
+    mvprintw(start_y + logo_lines + 1, (cols - 26) / 2, "Bienvenue dans le jeu !");
+    mvprintw(start_y + logo_lines + 3, (cols - 33) / 2, "Appuyez sur ESPACE pour commencer");
+    mvprintw(start_y + logo_lines + 4, (cols - 30) / 2, "Appuyez sur 'x' pour quitter");
 
-    flushinp(); // Vide le tampon d'entrée
+    refresh();
+    flushinp();
 
     int ch;
     while (1) {
         ch = getch();
         if (ch == ' ' || ch == 'x') {
-            return ch;  // Retourne la touche pour que le code principal décide
+            return ch;
         }
     }
 }
 
-char print_pause_menu(void){
+char print_pause_menu(void) {
     clear();
 
     char* WAITING_POULE[]={
@@ -174,22 +183,28 @@ char print_pause_menu(void){
 
     };
 
-    for (int i = 0; i < 34; i++) {
-        mvprintw(i + 2, 2, "%s", WAITING_POULE[i]);
+    int logo_lines = 34;
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    int start_y = (rows - logo_lines) / 2;
+
+    for (int i = 0; i < logo_lines; i++) {
+        int x = (cols - strlen(WAITING_POULE[i])) / 2;
+        mvprintw(start_y + i, x, "%s", WAITING_POULE[i]);
     }
 
-    mvprintw(40, 10, "Jeu en pause. Appuyez sur 'ESPACE' pour reprendre.");
-    mvprintw(42, 10, "Appuyez sur 'x' pour quitter.");
-    mvprintw(44, 10, "Appuyez sur 'r' pour retourner au menu de sélection.");
+    mvprintw(start_y + logo_lines + 1, (cols - 44) / 2, "Jeu en pause. Appuyez sur 'ESPACE' pour reprendre la partie");
+    mvprintw(start_y + logo_lines + 3, (cols - 30) / 2, "Appuyez sur 'x' pour quitter");
+    mvprintw(start_y + logo_lines + 4, (cols - 45) / 2, "Appuyez sur 'r' pour retourner au menu de sélection");
 
     refresh();
-    flushinp(); // Vide le tampon d'entrée
-  
+    flushinp();
+
     int ch;
     while (1) {
         ch = getch();
         if (ch == 'x' || ch == ' ' || ch == 'r') {
-            return ch;  
+            return ch;
         }
     }
 }
@@ -197,36 +212,45 @@ char print_pause_menu(void){
 int print_mode_menu(void) {
     int mode_sdl = 0;  // 0 = Terminal, 1 = SDL
     int ch;
-
+                           
+          
     char* LOGO [] = {
-        "                                                                                                                        ",
-        "     @@@@@@@@@@@%,                                                                                                      ",
-        "   ,@@@@@@@@@@@@@@@@@@@@@@%.                                                                                            ",
-        "  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@/                                                                                   ",
-        " @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@.,&/                                                                          ",
-        " @%         /@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&.                                                               ",
-        " @%      @%*      @@@,#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ &@(.                                                     ",
-        " @%      @@@@@@@@@@@@,         .%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@(                                             ",
-        " @%      @@@@@@@@@@@@,     .@@/    .%@@@@@&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&,                                  ",
-        " @%      @@@@@@@@@@@@,      ,#@      @@@          ./@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#,                        ",
-        " @@@@,          (@@@@,             (@@@@      %@@#     /@@@@*#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#               ",
-        "   /&@@@@@@@@@%,  @@@,     .@@@     .@@@      #@@#     .@@@           ,%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&/     ",
-        "            ./@@@@@@@@@@#. .@@@      @@@      #@@#     .@@@@*      .%@@@@@@@@#            (@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-        "                    @,.%@@@@@@@@@@*  @@@,     #@@#     .@@@@*      .%@@@@@@@@#            (@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
-        "                    @,          ,%@@@@@@@@@&*          .@@@@@@@@@@(.     @@@@#      @@@@%,   @@@.  ,#@@@@@@@@@@@@@@@@@@@",
-        "                    @,     .@@@      @@@@&*@@@@@@@@@@&@@@@@      %@@.     /@@@@        (@@@@@@@@.     .@@@   .&@@@@@@@@@",
-        "                    @,       ,%      @@@            (@@@@@@@@@@(.         /@@@@@@@@@@%,    .&@@@.     .@@@      @@@@@@@@",
-        "                    @,     .(      (@@@@      %@@#     .@@@@*.#@@@@@@@@@&@@@@#     ./@@      @@@@@              @@@@@@@@",
-        "                    @,       .@@@      @@@      %@@#     .@@@            *&@@@@@@@@@&,         @@@@@@@@         (,@@@@@@",
-        "                    @@@@@(..@@@      @@@      %@@#     .@@@      @@@.     /@@#   /&@@@@@@@@@@@@@@@@@@      &@@@@@@@@@    ",
-        "                        %@@@@@@@@@@* @@@&     *@@#     .@@@               /@@#             #@@@@@@@@@@(    &@@@@@.      ",
-        "                                *%@@@@@@@@@%,         .@@@      @@/      /@@#      @@@      @@@@@@@@%@@@@@@@@@@        ",
-        "                                          /@@@@@@@@@@@@@@@      @@@.     /@@#      @@@      @@@@@@@@         .         ",
-        "                                                    #@@@@@@@@@@/@@@.     /@@#      @@@      @@@@@@@@                   ",
-        "                                                              ,%@@@@@@@@@&%@@#      ./@      @@@@@@@.                   ",
-        "                                                                        ,@@@@@@@@@@&.        @@@@@@                     ",
-        "                                                                                  (&@@@@@@@@@@@@@#                    ",
-        "                                                                                           .(@@                        ",
+        
+"                           #**********************//,,,,,,                                          ",
+"                           /***********************/,,,,,,                                          ",
+"                           #//*********************/,,,,,,                                          ",
+"                           (&&&&&%***********&&&&&&#,,,,,,                                          ",
+"                           /&&&&&%***********&&&&&&#,,,,,,                                          ",
+"                      #########(/////////#########(#,,,,,,                                          ",
+"                      (((((((((((((((((((((((((////(,,,,,,                                          ",
+"                      (((((((((((((((((((((((((////(,,,,,,                                          ",
+"                      #((((((((((((((((((((((((//(##,,,,,,                                          ",
+"                      #########################(((((,,,,,,                                          ",
+"                      #########################(((((,,,,,,                                          ",
+"                          (*(/(################(#***,,,,******,,******,,,,,,,/                      ",
+"                          #*/**###############******,,,,******,,******,,,,,,,*                      ",
+"                          (****(##############******,,,,******,,******,,,,,,,,                      ",
+"                          ,****/##############******,,,,******,,******,,,,,,,,                      ",
+"                          .**/**##############(/**************,,******,,,,,,*                       ",
+"                           **(********************************,,******,,,,(                         ",
+"                           .,#********************************,,******,,/(                          ",
+"                             (********************************,******/,,,(                          ",
+"                             /********************************,,,,,,,,,/                            ",
+"                             *********************************,,,,,,,.                               ",
+"                              ********************************,,,,*                                 ",
+"                              *(((/***************************,,(                                    ",
+"                                              ////( .,/#((/***#/#                                  ",
+"                                              ////(        *////#                                  ",
+"                                              ////(        ,////#                                  ",
+"                                              ////(        ,////#                                  ",
+"                                              ////(        ,////#                                  ",
+"                                              ////(        .////#                                  ",
+"                                              /////        .////#                                  ",
+"                                        *,,,,,,,,,,,**/((/,,////#                                  ",
+"                                     ,//(//,,,,,,,,,,/,,,,,,,,,,,,,,,(                               ",
+"                                        (*,,,,/  ,(#(///###/*,,,,,,(                                ",
+"                                                       /((**/     .                                 ",
+                                                                                                    
     };
 
     char *modes[] = { "Mode Terminal", "Mode SDL" };
@@ -242,7 +266,7 @@ int print_mode_menu(void) {
         getmaxyx(stdscr, rows, cols);
 
         // Calcul de la position verticale de départ (centrée)
-        int logo_height = 28;
+        int logo_height = 34;
         int text_block_height = 7;
         int total_height = logo_height + text_block_height;
         int start_y = (rows - total_height) / 2;
@@ -255,9 +279,9 @@ int print_mode_menu(void) {
         }
 
         // Textes centrés
-        char* line1 = "=== Sélection du mode de jeu ===";
-        char* line2 = "Utilisez les flèches ← → pour changer de mode.";
-        char* line3 = "Appuyez sur ESPACE pour valider, ou 'x' pour quitter.";
+        char* line1 = "====== Sélection du mode de jeu ======";
+        char* line2 = "Utilisez les flèches ← → pour changer de mode";
+        char* line3 = "Appuyez sur ESPACE pour valider, ou 'x' pour quitter";
 
         mvprintw(start_y + logo_height + 1, (cols - strlen(line1)) / 2, "%s", line1);
         mvprintw(start_y + logo_height + 3, (cols - strlen(line2)) / 2, "%s", line2);
@@ -290,3 +314,6 @@ int print_mode_menu(void) {
     refresh();
     return mode_sdl;
 }
+
+
+
