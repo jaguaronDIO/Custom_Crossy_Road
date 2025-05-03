@@ -417,6 +417,7 @@ while (!start_game) {
           difficulty = 0;  // réinitialisation de la difficulté
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
+            game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
           }
           init = true;
           for(int i=0; i<GS_HEIGHT; i++){
@@ -449,13 +450,13 @@ while (!start_game) {
             }
             // gestion de la vitesse de défilement si le joueur avance vite
             if (x < 3) {
-              game.velocity = 2*GS_HEIGHT - x;
+              game.velocity = 2*GS_HEIGHT - x + (game.velocity_default - 1);
             }
             else if ( x < 7 ) {
-              game.velocity = 0.75*GS_HEIGHT - x;
+              game.velocity = 0.75*GS_HEIGHT - x + (game.velocity_default - 1);
             }
             else {
-              game.velocity = 1;
+              game.velocity = game.velocity_default;
             }
 
             // gestion meilleur score et score max actuel

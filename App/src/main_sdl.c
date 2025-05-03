@@ -7,6 +7,8 @@
     game->x_offset = 0;
     game->counter_offset_y = 0;
     game->velocity = 1;  // vitesse de déplacement de la carte
+    game->velocity_default = 1;  // vitesse de déplacement de la carte par défaut
+    
     // initialisation du rectangle extérieur (bord de l'écran)
     game->outer_rect.x = 0;
     game->outer_rect.y = 0;

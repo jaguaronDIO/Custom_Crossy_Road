@@ -133,6 +133,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int x_offset;  // pour le décalage horizontal
     int counter_offset_y;  // pour le décalage horizontal
     int velocity;  // vitesse de déplacement de la carte
+    int velocity_default;  // vitesse de déplacement de la carte par défaut
 
     // SDL
     SDL_Window *window;
