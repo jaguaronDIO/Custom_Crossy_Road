@@ -139,23 +139,29 @@ int main(int argc, char *argv[]) {
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
 
-
       while (!start_game) {
-          print_start_menu(); 
-          int ch;
-          while ((ch = getch()) != ' ') {
-              // Attente que l'utilisateur appuie sur espace
-              if (ch == 'x') {
-                  exit_game = 1; // Indique que l'utilisateur veut quitter
-                  endwin();      // Ferme proprement ncurses
-                  exit(0);
-              }
+          char ch = print_start_menu();  // Affiche + attend la touche
+
+          if (ch == 'x') {
+              exit_game = 1;
+              endwin();
+              exit(0);
+          } else if (ch == ' ') {
+              start_game = 1;
+              clear();
+              
+              
+              x = MATRIX_HEIGHT_ACCESS / 2;
+              y = MATRIX_WIDTH_ACCESS / 2;
+
+              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+              create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+              p_matrix[x][y] = 'X';
+              clock = 0;
+              i = 0;
+              background_speed = 4;
+
           }
-          if (exit_game) {
-              break; // Quitte la boucle principale si exit_game est activé
-          }
-          start_game = 1; // Indique que le jeu a commencé
-          clear(); 
       }
 
 
@@ -260,46 +266,39 @@ int main(int argc, char *argv[]) {
 
 
       if (game_over) {
-        print_death_screen(best_score, current_score, start_game);
+          char action = print_death_screen(best_score, current_score, start_game);
 
-        if (exit_game) {
-            break;
-        }
-        if (!start_game) {
-            clear();
-            continue;  // Va redéclencher print_start_menu()
-        }
+          if (action == 'x') {
+              exit_game = 1;
+              break;
+          }
+          if (action == 'r') {
+              start_game = 0;  
+              game_over = 0;
+              current_score = 0;
+              clear();
+              refresh();
+              flushinp();
+              continue;
+          }
+          if (action == ' ') {
+              game_over = 0;
+              current_score = 0;
+              
+              x = MATRIX_HEIGHT_ACCESS / 2;
+              y = MATRIX_WIDTH_ACCESS / 2;
 
-        game_over = 0;
-        current_score = 0;
-        x = MATRIX_HEIGHT_ACCESS / 2;
-        y = MATRIX_WIDTH_ACCESS / 2;
-
-        generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-        create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-        p_matrix[x][y] = 'X';
-        clock = 0;
-        i = 0;
-        background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
-        continue;
+              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+              create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+              p_matrix[x][y] = 'X';
+              clock = 0;
+              i = 0;
+              background_speed = 4;
+              clear();
+              refresh();
+              continue;
+          }
       }
-
-
-
-
-
-
-/*
-              if (start_game==1){
-                print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
-                refresh();
-              }
-              else {
-                print_start_menu();
-                refresh();
-              }
-*/
-
 
 
         else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
