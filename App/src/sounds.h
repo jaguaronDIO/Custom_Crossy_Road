@@ -1,0 +1,12 @@
+#ifndef MAIN_SDL_H
+
+#include "main_sdl.h"
+
+#endif
+
+#ifndef SOUNDS_H
+#define SOUNDS_H
+
+void play_music(Mix_Music *music);
+
+#endif

@@ -10,6 +10,7 @@
 #include "menu.h"
 #include "draw_game.h"
 #include "draw_interface.h"
+#include "sounds.h"
 #include "main_loop.h"
 #include "main_aux.h"
 

@@ -390,19 +390,11 @@ while (!start_game) {
               init = false;  // l'initialisation est faite, on l'arrête
               Mix_HaltMusic();  // on arrête la musique de fond
               if (doom) {
-                if (Mix_PlayMusic(game.doom_music, -1)) { // -1 = infini boucles
-                  fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
-                  return true;
-                }
+                play_music(game.doom_music);  // musique de fond
               } else {
-                if (Mix_PlayMusic(game.game_music, -1)) { // -1 = infini boucles
-                  fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
-                  return true;
-                }
+                play_music(game.game_music);  // musique de fond
               }
-              if (mute) {  // couper le son directement si mode mute
-                Mix_PauseMusic();
-              }
+              
             }  // reprise du jeu
             game_running = true;
             paused = false;
@@ -432,18 +424,9 @@ while (!start_game) {
           }
           Mix_HaltMusic();  // on arrête la musique de fond
           if (doom) {
-            if (Mix_PlayMusic(game.doom_music, -1)) { // -1 = infini boucles
-              fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
-              return true;
-            }
+            play_music(game.doom_music);  // musique de fond
           } else {
-            if (Mix_PlayMusic(game.menu_music, -1)) { // -1 = infini boucles
-              fprintf(stderr, "Error playing Music : %s\n", Mix_GetError());
-              return true;
-            }
-          }
-          if (mute) {  // couper le son directement si mode mute
-            Mix_PauseMusic();
+            play_music(game.menu_music);  // musique de fond
           }
           game_running = true;  // pour déclencher le premier affichage
           init = true;
