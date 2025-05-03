@@ -43,6 +43,7 @@ clean:
 	rm -f $(OBJS_test) $(BINARY)
 	rm -f bin/test
 	rm -rf bin/fonts bin/images bin/sounds
+	rm -rf bin/*.txt
 
 .PHONY: all clean
 
@@ -65,3 +66,4 @@ copy_assets:
 	cp -r ressources/fonts/* bin/fonts/
 	cp -r ressources/images/* bin/images/
 	cp -r ressources/sounds/* bin/sounds/
+	touch bin/save.txt

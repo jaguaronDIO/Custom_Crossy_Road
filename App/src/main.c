@@ -419,6 +419,13 @@ while (!start_game) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
           }
+          int old_best_score = load_best_score();  // on charge le meilleur score
+          if (old_best_score < best_score) {
+            save_best_score(best_score); // on enregistre le meilleur score
+          } else {
+            best_score = old_best_score;  // on met à jour le meilleur score
+          }
+
           init = true;
           for(int i=0; i<GS_HEIGHT; i++){
             clock_line[i] = clock_sprite%4;  // pour deplacement des obstacles dynamiques

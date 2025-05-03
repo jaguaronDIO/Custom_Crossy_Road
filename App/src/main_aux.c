@@ -57,3 +57,36 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MAT
   
       return 10;
 }
+
+// ----------------------------------------------------
+
+void save_best_score(int best_score) {
+    FILE *file = fopen("bin/save.txt", "w");
+    if (file == NULL) {
+        printf("Erreur création fichier\n");
+        return;
+    }
+    fprintf(file, "%d\n", best_score);
+    if (fclose(file) != 0) {
+        perror("Erreur lors de la fermeture du fichier");
+        return;
+    }
+}
+
+int load_best_score(void) {
+    FILE *file = fopen("bin/save.txt", "r");
+    if (file == NULL) {
+        printf("Erreur chargement fichier\n");
+        return 0;
+    }
+    int best_score = 0;
+    fscanf(file, "%d", &best_score);
+    if (fclose(file) != 0) {
+        perror("Erreur lors de la fermeture du fichier");
+        return 0;
+    }
+    if (best_score < 0) {
+        best_score = 0;
+    }
+    return best_score;
+}
