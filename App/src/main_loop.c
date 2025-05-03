@@ -16,6 +16,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         if (move_up_auth) {
             move_up_auth = false;
             game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+            game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x - 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
                 x --;
@@ -33,6 +34,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         if (move_down_auth) {
             move_down_auth = false;
             game->sprite_direction = 1;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+            game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x + 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
                 x ++;
@@ -50,6 +52,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         if (move_left_auth) {
             move_left_auth = false;
             game->sprite_direction = 3;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+            game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x, y - 1, game_state);
             if (test == 10) {  // si le mouvement est possible
                 y --;
@@ -66,6 +69,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         if (move_right_auth) {
             move_right_auth = false;
             game->sprite_direction = 2;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+            game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x, y + 1,  game_state);
             if (test == 10) {  // si le mouvement est possible
                 y ++;

@@ -176,7 +176,7 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->spriteset_image = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/spriteset.png");
+    game->spriteset_image = IMG_LoadTexture(game->renderer, SPRITESET_PATH);
     if (!game->spriteset_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;

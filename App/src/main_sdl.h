@@ -87,7 +87,9 @@ extern bool death;              // pour le texte de mort
 #define SPRITE_HEIGHT 64
 #define SPRITESET_WIDTH 96
 #define SPRITESET_HEIGHT 96
-#define IND_MAX_ANIMATION 6
+#define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
+#define COOLDOWN_ANIMATION 4  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
+#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset
 
 // Taille pour les autres sprites
 #define TREE_WIDTH 80

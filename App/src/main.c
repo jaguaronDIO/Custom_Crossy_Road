@@ -302,6 +302,7 @@ while (!start_game) {
         game_cleanup(&game, EXIT_FAILURE);
     }
 
+    int clock_animation = 0;  // pour l'animation du sprite principal
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
     int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
@@ -501,12 +502,24 @@ while (!start_game) {
     
             SDL_Delay(16);
 
-             // ___________________________________________________
-             // __________4) Gestion du défilement de la carte_____
-             // ___________________________________________________
+             // _______________________________________________________
+             // _4) Gestion du défilement de la carte et des animations_
+             // ________________________________________________________
 
             if (check_collision_window(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre
                 death = true;
+            }
+
+            // Animation du sprite principal
+            if (game.ind_sprite_animation > 0) {  // si une animation est en cours
+              clock_animation++;
+            }
+            if (clock_animation >= COOLDOWN_ANIMATION) {  // si le temps d'animation est écoulé
+              clock_animation = 0;
+              game.ind_sprite_animation++;
+              if (game.ind_sprite_animation >= IND_MAX_ANIMATION) {
+                  game.ind_sprite_animation = 0;  // on remet l'animation à 0 (fin)
+              }
             }
 
             // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
