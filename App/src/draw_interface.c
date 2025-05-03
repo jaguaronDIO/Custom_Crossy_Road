@@ -71,7 +71,7 @@ void render_title(struct Game *game) {
         SDL_RenderCopy(game->renderer, game->subtitle_image, NULL, &game->subtitle_rect);  // sous titre
         return;
     }
-    if (game->title_rect.y > RECTANGLE_TOP_LEFT_Y - TITLE_SIZE) {  // si le titre n'est pas encore en haut de l'écran
+    if (game_running && game->title_rect.y > RECTANGLE_TOP_LEFT_Y - TITLE_SIZE) {  // si le titre n'est pas encore en haut de l'écran
         game->title_rect.y -= SCROLL_TITLE;
     }
     SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);

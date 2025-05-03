@@ -409,7 +409,7 @@ while (!start_game) {
             if (!mute) {  // couper directement la musique si mode mute
               Mix_ResumeMusic();
             }
-            SDL_Delay(150);
+            SDL_Delay(50);
           }
           space = false;
         }
@@ -544,14 +544,14 @@ while (!start_game) {
           SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
           game_running = false;
           Mix_PauseMusic();
-          SDL_Delay(150);  // pour éviter les spams
+          SDL_Delay(100);  // pour éviter les spams
       }
 
         // Affichage du texte de mort
         if (death) {
             SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
             game_running = false;
-            SDL_Delay(150);
+            SDL_Delay(100);
         }
 
         if (init) {
@@ -562,7 +562,7 @@ while (!start_game) {
           // On met à jour l'interface (tous sauf fenêtre de jeu)
             render_interface(&game, current_score_max, best_score);  // affiche l'interface extérieur
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
-            SDL_Delay(300);
+            SDL_Delay(150);
         }
       }
     }
