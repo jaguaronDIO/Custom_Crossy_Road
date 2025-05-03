@@ -299,3 +299,13 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     // libérer la texture temporaire
     SDL_DestroyTexture(tile_texture);
 }
+
+void render_main_sprite(struct Game *game) {
+    SDL_Rect source_rect;
+    // Calcul du rectangle source en fonction de la direction du sprite
+    source_rect.x = game->ind_sprite_animation * SPRITESET_WIDTH;  // l'index de l'animation donne la colonne
+    source_rect.y = game->sprite_direction * SPRITESET_HEIGHT;  // la direction donne la ligne (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+    source_rect.w = SPRITESET_WIDTH;  // largeur de la tuile source du sprite
+    source_rect.h = SPRITESET_HEIGHT;  // hauteur de la tuile source du sprite
+    SDL_RenderCopy(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect); // affichage du personnage
+}

@@ -15,6 +15,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth) {
             move_up_auth = false;
+            game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             int test = check_move_sdl(game, x - 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
                 x --;
@@ -31,6 +32,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
         if (move_down_auth) {
             move_down_auth = false;
+            game->sprite_direction = 1;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             int test = check_move_sdl(game, x + 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
                 x ++;
@@ -47,6 +49,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
         if (move_left_auth) {
             move_left_auth = false;
+            game->sprite_direction = 3;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             int test = check_move_sdl(game, x, y - 1, game_state);
             if (test == 10) {  // si le mouvement est possible
                 y --;
@@ -62,6 +65,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
         if (move_right_auth) {
             move_right_auth = false;
+            game->sprite_direction = 2;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             int test = check_move_sdl(game, x, y + 1,  game_state);
             if (test == 10) {  // si le mouvement est possible
                 y ++;
@@ -208,8 +212,6 @@ void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {  // 
 
     // Dessiner le rectangle
     SDL_RenderDrawRect(renderer, &marker_rect);
-    SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect); // affichage du personnage
-
 
     // Faire le contour de la fenêtre de jeu
     SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);  // Couleur verte

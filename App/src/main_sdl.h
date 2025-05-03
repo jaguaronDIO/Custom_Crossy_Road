@@ -1,8 +1,6 @@
 #ifndef MAIN_SDL_H
 #define MAIN_SDL_H
 
-// #define _POSIX_C_SOURCE 200112L
-
 // Inclusion des librairies externes
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -84,10 +82,15 @@ extern bool death;              // pour le texte de mort
 #define TRACK 5
 #define DEFAULT 0
 
-// Taille pour les sprites
-#define SPRITE_WIDTH 64  // pour le sprite principal (le poulet)
+// Taille pour le sprite principal (le poulet)
+#define SPRITE_WIDTH 64  // taille voulue sur le rendu
 #define SPRITE_HEIGHT 64
-#define TREE_WIDTH 80 // pour les autres sprites
+#define SPRITESET_WIDTH 96
+#define SPRITESET_HEIGHT 96
+#define IND_MAX_ANIMATION 6
+
+// Taille pour les autres sprites
+#define TREE_WIDTH 80
 #define TREE_HEIGHT 150
 #define ROCK_WIDTH 80
 #define ROCK_HEIGHT 80
@@ -134,6 +137,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int counter_offset_y;  // pour le décalage horizontal
     int velocity;  // vitesse de déplacement de la carte
     int velocity_default;  // vitesse de déplacement de la carte par défaut
+    int sprite_direction;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+    int ind_sprite_animation;  // pour l'animation du sprite principal (index de l'image)
 
     // SDL
     SDL_Window *window;
@@ -169,7 +174,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect outer_rect;  // rectangle pour le contour de l'écran
     SDL_Rect boudary_window_game_rect;  // rectangle pour le contour de la fenêtre de jeu
 
-    SDL_Texture *sprite_image;
+    SDL_Texture *spriteset_image;
     SDL_Rect sprite_rect;
 
 

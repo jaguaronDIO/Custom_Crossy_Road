@@ -253,7 +253,7 @@ while (!start_game) {
       .lights = NULL,
       .lights_rect = {0, 0, LIGHT_WIDTH, LIGHT_HEIGHT},
       // personnage
-      .sprite_image = NULL,
+      .spriteset_image = NULL,
       .sprite_rect = {0, 0, 0, 0},
 
       // textes
@@ -489,6 +489,7 @@ while (!start_game) {
             }
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
+            render_main_sprite(&game);  // affiche le sprite principal
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
