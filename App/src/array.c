@@ -43,11 +43,8 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
     }
 }
 
-void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score, int mac) {
-  if (mac == 1) {
-    print_matrixw(xlength, ylength, print_matrix, current_score, best_score);
-  }
-  else {
+void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score) {
+
   for (int i = 0; i < xlength; i++) {
     for (int j = 0; j < ylength; j++) {
       switch (print_matrix[i][j]) {
@@ -123,7 +120,6 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     }
 
   refresh();
-}
 }
 
 void print_array(int length, char array[length]) {

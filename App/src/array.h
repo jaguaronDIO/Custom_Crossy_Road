@@ -15,7 +15,7 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength],int c
 void print_array_digits(int length, char array[length]);
 void copy_array(int length, char array1[length], char array2[length]);
 int is_equal(char array1[], char array2[], int length);
-void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score,int mac);
+void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score);
 void enable_alternate_screen(void);
 void disable_alternate_screen(void) ;
 int command_exists(const char *cmd) ;

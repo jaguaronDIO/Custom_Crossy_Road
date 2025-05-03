@@ -107,31 +107,25 @@ int main(int argc, char *argv[]) {
   
   
   if (!mode_sdl) {
-    int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
 
-    int ch;                           // Variable pour les caractères entrés dans le terminal
-    int i = 0;                        // Compteur pour l'auto scrolling
-    int clock = 0;                   // Variable pour calculer quand refresh
-    int background_speed = 4;          // nombres de clocks avant d'updater l'arrière plan
-    
+    int ch;                             // Variable pour les caractères entrés dans le terminal
+    int i = 0;                          // Compteur pour l'auto scrolling
+    int clock = 0;                      // Variable pour calculer quand refresh
+    int background_speed = 4;           // nombres de clocks avant d'updater l'arrière plan
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     x = MATRIX_HEIGHT_ACCESS / 2;
     y = MATRIX_WIDTH_ACCESS / 2;
-
-
-
-
-
 
 
     clear();
     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
-    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
+    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
     struct timeval last_update, current_time;
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
+
 
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
@@ -312,7 +306,7 @@ int main(int argc, char *argv[]) {
               i = 0;
               background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
 
-              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
+              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
               refresh();
           }
         }
@@ -320,7 +314,7 @@ int main(int argc, char *argv[]) {
         else { // Affiche le jeu
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
-          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
+          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
           refresh();
         }
 
