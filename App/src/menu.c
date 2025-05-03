@@ -5,7 +5,7 @@ int exit_game = 0; // Variable globale pour indiquer si le programme doit se ter
 int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
 int paused = 0; // 0 = jeu en cours, 1 = jeu en pause
 
-void print_death_screen(int best_score) {
+void print_death_screen(int best_score, int current_score, int start_game) {
     // affiche l'écran de mort
     clear();
   
@@ -62,13 +62,35 @@ void print_death_screen(int best_score) {
   
     mvprintw(25, 110, "Vous êtes mort ! Votre score : %d\n", best_score);
     mvprintw(26, 110, "Appuyez sur 'x' pour quitter\n");
+    mvprintw(27, 110, "Appuyez sur 'r' pour retourner au menu de sélection \n");
+    mvprintw(28, 110, "Appuyez sur 'ESPACE' pour recommencer une partie (avec les mêmes options) \n");
   
     refresh();
     flushinp(); // Vide le tampon d'entrée
   
-    // Attendre que l'utilisateur appuie sur 'x' pour continuer
-    while (getch() != 'x');
-    exit_game = 1; // Indique que le programme doit se terminer
+    int ch;
+    while (1) {
+        ch = getch();
+        if (ch == 'x') {                // quitter le jeu
+            exit_game = 1;
+            break;
+        } else if (ch == ' ') {         //restart de la partie
+            game_over = 0;
+            current_score = 0;
+            clear();    
+            refresh();  
+            break;
+        }  else if (ch == 'r') {        // retour au menu de sélection
+            
+            start_game = 0;
+            clear();
+            refresh();
+            game_over = 0;
+            current_score = 0;
+ 
+            break;
+        }
+    }
 }
 
 void print_start_menu(void) {

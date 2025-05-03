@@ -1,4 +1,5 @@
 #include "dependencies.h"
+#include "menu.h"
 
 int x = 0, y = 0;   // Position du joueur (variables globales)
 int current_score = 0;  // Score actuel
@@ -14,7 +15,7 @@ int main(int argc, char *argv[]) {
       // graphiques principaux
       .tileset = NULL,
       .black = NULL,
-
+ 
       // pour les sprites
       .rock = NULL,
       .rock_rect = {0, 0, ROCK_WIDTH, ROCK_HEIGHT},
@@ -80,7 +81,7 @@ int main(int argc, char *argv[]) {
   enable_alternate_screen();
 
   // Essayer d'aller en plein écran
-  // try_fullscreen();
+  try_fullscreen();
 
 
 
@@ -122,22 +123,7 @@ int main(int argc, char *argv[]) {
     use_default_colors();  // utilise les couleurs par défaut
     setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
-while (!start_game) {
-    print_start_menu(); 
-    int ch;
-    while ((ch = getch()) != ' ') {
-        // Attente que l'utilisateur appuie sur espace
-        if (ch == 'x') {
-            exit_game = 1; // Indique que l'utilisateur veut quitter
-            endwin();      // Ferme proprement ncurses
-            exit(0);
-        }
-    }
-    if (exit_game) {
-        break; // Quitte la boucle principale si exit_game est activé
-    }
-    start_game = 1; // Indique que le jeu a commencé
-}
+
 
 
 
@@ -152,6 +138,26 @@ while (!start_game) {
 
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
+
+
+      while (!start_game) {
+          print_start_menu(); 
+          int ch;
+          while ((ch = getch()) != ' ') {
+              // Attente que l'utilisateur appuie sur espace
+              if (ch == 'x') {
+                  exit_game = 1; // Indique que l'utilisateur veut quitter
+                  endwin();      // Ferme proprement ncurses
+                  exit(0);
+              }
+          }
+          if (exit_game) {
+              break; // Quitte la boucle principale si exit_game est activé
+          }
+          start_game = 1; // Indique que le jeu a commencé
+          clear(); 
+      }
+
 
       // calcule le temps passé depuis la dernière update en microsecondes
       time_diff = (current_time.tv_sec - last_update.tv_sec) *
@@ -253,13 +259,72 @@ while (!start_game) {
         }
 
 
-        // Affichage
-        if (game_over) { // Si le joueur est mort
-          print_death_screen(best_score);
-          if(exit_game){
+      if (game_over) {
+        print_death_screen(best_score, current_score, start_game);
+
+        if (exit_game) {
             break;
+        }
+        if (!start_game) {
+            clear();
+            continue;  // Va redéclencher print_start_menu()
+        }
+
+        game_over = 0;
+        current_score = 0;
+        x = MATRIX_HEIGHT_ACCESS / 2;
+        y = MATRIX_WIDTH_ACCESS / 2;
+
+        generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+        create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+        p_matrix[x][y] = 'X';
+        clock = 0;
+        i = 0;
+        background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
+        continue;
+      }
+
+
+
+
+
+
+/*
+              if (start_game==1){
+                print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
+                refresh();
+              }
+              else {
+                print_start_menu();
+                refresh();
+              }
+*/
+
+
+
+        else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
+          print_death_screen(best_score, current_score, start_game);
+          if (exit_game) {
+              break;
+          } else {
+              game_over = 0;
+              current_score = 0;
+              x = MATRIX_HEIGHT_ACCESS / 2;
+              y = MATRIX_WIDTH_ACCESS / 2;
+
+              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+              create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+              p_matrix[x][y] = 'X';
+              clock = 0;
+              i = 0;
+              background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
+
+              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
+              refresh();
           }
         }
+
+
         else { // Affiche le jeu
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
