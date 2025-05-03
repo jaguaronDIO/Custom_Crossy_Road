@@ -43,6 +43,7 @@ clean:
 	rm -f $(OBJS_test) $(BINARY)
 	rm -f bin/test
 	rm -rf bin/fonts bin/images bin/sounds
+	rm -rf bin/*.txt
 
 .PHONY: all clean
 
@@ -59,8 +60,10 @@ test: $(OBJS_test)
 run_test: test
 	./bin/test
 
+# Recopier les ressources dans le dossier bin pour que l'exécutable puisse les trouver
 copy_assets:
 	@mkdir -p bin/fonts bin/images bin/sounds
 	cp -r ressources/fonts/* bin/fonts/
 	cp -r ressources/images/* bin/images/
 	cp -r ressources/sounds/* bin/sounds/
+	touch bin/save.txt

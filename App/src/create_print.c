@@ -1,6 +1,5 @@
 #include "create_print.h"
 #include "generate.h"
-
 // fonctions pour passer du game_state à la matrice à afficher
 
 

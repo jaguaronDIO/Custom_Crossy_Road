@@ -30,7 +30,11 @@ extern int current_score;            // Variable pour le score
 extern int current_score_max;       // Variable pour le score maximum actuel
 extern int best_score;               // Variable pour le meilleur score
 
-extern bool mute;                   // Variable pour savoir si le son est coupé ou non
+extern bool mute;                       // Variable pour savoir si le son est coupé ou non
+extern bool game_running;        // état du jeu
+extern bool init;                // pour le premier affichage
+extern bool paused;              // pour le texte de pause
+extern bool death;              // pour le texte de mort
 
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
@@ -87,8 +91,6 @@ extern bool mute;                   // Variable pour savoir si le son est coupé
 #define TREE_HEIGHT 150
 #define ROCK_WIDTH 80
 #define ROCK_HEIGHT 80
-#define SPRUCE_WIDTH 128
-#define SPRUCE_HEIGHT 128
 #define NUNU_WIDTH 64
 #define NUNU_HEIGHT 64
 #define LIGHT_WIDTH 40
@@ -131,6 +133,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int x_offset;  // pour le décalage horizontal
     int counter_offset_y;  // pour le décalage horizontal
     int velocity;  // vitesse de déplacement de la carte
+    int velocity_default;  // vitesse de déplacement de la carte par défaut
 
     // SDL
     SDL_Window *window;
@@ -145,8 +148,6 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect nunu_rect;
     SDL_Texture *tree;
     SDL_Rect tree_rect;
-    SDL_Texture *spruce;
-    SDL_Rect spruce_rect;
     SDL_Texture *spriteset;
     SDL_Texture *lights;
     SDL_Rect lights_rect;
@@ -190,7 +191,6 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     const Uint8* keystate;
 };
-
 
 
 void initialization(struct Game *game);

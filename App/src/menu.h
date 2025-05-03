@@ -6,7 +6,6 @@
 extern int game_over;
 extern int exit_game;
 extern int start_game;
-extern int paused;
 
 void print_death_screen(int best_score);
 void print_start_menu(void);
