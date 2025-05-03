@@ -193,3 +193,100 @@ char print_pause_menu(void){
         }
     }
 }
+
+int print_mode_menu(void) {
+    int mode_sdl = 0;  // 0 = Terminal, 1 = SDL
+    int ch;
+
+    char* LOGO [] = {
+        "                                                                                                                        ",
+        "     @@@@@@@@@@@%,                                                                                                      ",
+        "   ,@@@@@@@@@@@@@@@@@@@@@@%.                                                                                            ",
+        "  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@/                                                                                   ",
+        " @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@.,&/                                                                          ",
+        " @%         /@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&.                                                               ",
+        " @%      @%*      @@@,#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@ &@(.                                                     ",
+        " @%      @@@@@@@@@@@@,         .%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@(                                             ",
+        " @%      @@@@@@@@@@@@,     .@@/    .%@@@@@&@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&,                                  ",
+        " @%      @@@@@@@@@@@@,      ,#@      @@@          ./@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#,                        ",
+        " @@@@,          (@@@@,             (@@@@      %@@#     /@@@@*#@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@#               ",
+        "   /&@@@@@@@@@%,  @@@,     .@@@     .@@@      #@@#     .@@@           ,%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@&/     ",
+        "            ./@@@@@@@@@@#. .@@@      @@@      #@@#     .@@@@*      .%@@@@@@@@#            (@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
+        "                    @,.%@@@@@@@@@@*  @@@,     #@@#     .@@@@*      .%@@@@@@@@#            (@@@@@@@@@@@@@@@@@@@@@@@@@@@@@",
+        "                    @,          ,%@@@@@@@@@&*          .@@@@@@@@@@(.     @@@@#      @@@@%,   @@@.  ,#@@@@@@@@@@@@@@@@@@@",
+        "                    @,     .@@@      @@@@&*@@@@@@@@@@&@@@@@      %@@.     /@@@@        (@@@@@@@@.     .@@@   .&@@@@@@@@@",
+        "                    @,       ,%      @@@            (@@@@@@@@@@(.         /@@@@@@@@@@%,    .&@@@.     .@@@      @@@@@@@@",
+        "                    @,     .(      (@@@@      %@@#     .@@@@*.#@@@@@@@@@&@@@@#     ./@@      @@@@@              @@@@@@@@",
+        "                    @,       .@@@      @@@      %@@#     .@@@            *&@@@@@@@@@&,         @@@@@@@@         (,@@@@@@",
+        "                    @@@@@(..@@@      @@@      %@@#     .@@@      @@@.     /@@#   /&@@@@@@@@@@@@@@@@@@      &@@@@@@@@@    ",
+        "                        %@@@@@@@@@@* @@@&     *@@#     .@@@               /@@#             #@@@@@@@@@@(    &@@@@@.      ",
+        "                                *%@@@@@@@@@%,         .@@@      @@/      /@@#      @@@      @@@@@@@@%@@@@@@@@@@        ",
+        "                                          /@@@@@@@@@@@@@@@      @@@.     /@@#      @@@      @@@@@@@@         .         ",
+        "                                                    #@@@@@@@@@@/@@@.     /@@#      @@@      @@@@@@@@                   ",
+        "                                                              ,%@@@@@@@@@&%@@#      ./@      @@@@@@@.                   ",
+        "                                                                        ,@@@@@@@@@@&.        @@@@@@                     ",
+        "                                                                                  (&@@@@@@@@@@@@@#                    ",
+        "                                                                                           .(@@                        ",
+    };
+
+    char *modes[] = { "Mode Terminal", "Mode SDL" };
+    int current_selection = 0;
+
+    keypad(stdscr, TRUE); // Active les touches spéciales
+    noecho();             // Ne pas afficher les caractères tapés
+    curs_set(0);          // Cacher le curseur
+
+    while (1) {
+        clear();
+        int rows, cols;
+        getmaxyx(stdscr, rows, cols);
+
+        // Calcul de la position verticale de départ (centrée)
+        int logo_height = 28;
+        int text_block_height = 7;
+        int total_height = logo_height + text_block_height;
+        int start_y = (rows - total_height) / 2;
+
+        // Affiche le logo centré
+        for (int i = 0; i < logo_height; i++) {
+            int len = strlen(LOGO[i]);
+            int x = (cols - len) / 2;
+            mvprintw(start_y + i, x, "%s", LOGO[i]);
+        }
+
+        // Textes centrés
+        char* line1 = "=== Sélection du mode de jeu ===";
+        char* line2 = "Utilisez les flèches ← → pour changer de mode.";
+        char* line3 = "Appuyez sur ESPACE pour valider, ou 'x' pour quitter.";
+
+        mvprintw(start_y + logo_height + 1, (cols - strlen(line1)) / 2, "%s", line1);
+        mvprintw(start_y + logo_height + 3, (cols - strlen(line2)) / 2, "%s", line2);
+        mvprintw(start_y + logo_height + 4, (cols - strlen(line3)) / 2, "%s", line3);
+
+        // Affiche la sélection des modes
+        char mode_line[100];
+        if (current_selection == 0) {
+            snprintf(mode_line, sizeof(mode_line), ">> %s <<    %s", modes[0], modes[1]);
+        } else {
+            snprintf(mode_line, sizeof(mode_line), "%s    >> %s <<", modes[0], modes[1]);
+        }
+        mvprintw(start_y + logo_height + 6, (cols - strlen(mode_line)) / 2, "%s", mode_line);
+
+        refresh();
+        ch = getch();
+
+        if (ch == KEY_LEFT || ch == KEY_RIGHT) {
+            current_selection = (current_selection + 1) % 2; 
+        } else if (ch == ' ') {
+            mode_sdl = current_selection;
+            break;
+        } else if (ch == 'x') {
+            endwin();
+            exit(0);
+        }
+    }
+
+    clear();
+    refresh();
+    return mode_sdl;
+}

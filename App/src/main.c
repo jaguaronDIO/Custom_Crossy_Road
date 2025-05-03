@@ -74,9 +74,6 @@ int main(int argc, char *argv[]) {
   
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
-
-
-
   // Passer en écran alternatif
   enable_alternate_screen();
 
@@ -84,14 +81,22 @@ int main(int argc, char *argv[]) {
   try_fullscreen();
 
 
+  // Paramétrage de ncurses
+  setlocale(LC_ALL, "en_US.UTF-8");
+  initscr();             
+  start_color();         // active les couleurs
+  raw();                 // récupère les caractères spéciaux
+  noecho();              // cache ce qui se passe dans le terminal
+  curs_set(0);           // cache la souris
+  keypad(stdscr, TRUE);  // autorise les touches spéciales
+  nodelay(stdscr, TRUE); // getch ne bloque pas le programme
+  use_default_colors();  // utilise les couleurs par défaut
+  setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
 
-  // Choix du mode
-  int mode_sdl = 0;  // Variable pour savoir si on utilise la version graphique ou la version terminal
-  printf("Voulez-vous utiliser le mode SDL (graphique) ? (1 pour Oui, 0 pour Non) [0 par défaut] : ");
-  if (scanf("%d", &mode_sdl) != 1 && (mode_sdl != 0)) {
-    mode_sdl = 0;  // Définit 0 par défaut si l'entrée est invalide
-  }
+  int mode_sdl = print_mode_menu();  // 0 pour terminal, 1 pour sdl
+
+
   // ----------------------------------------------------------------------
   // Initialisation commune aux 2 modes :
   char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
@@ -99,6 +104,8 @@ int main(int argc, char *argv[]) {
   generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
 
   // ----------------------------------------------------------------------
+  
+  
   if (!mode_sdl) {
     int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
 
@@ -111,17 +118,7 @@ int main(int argc, char *argv[]) {
     x = MATRIX_HEIGHT_ACCESS / 2;
     y = MATRIX_WIDTH_ACCESS / 2;
 
-    // Paramétrage de ncurses
-    setlocale(LC_ALL, "en_US.UTF-8");
-    initscr();             
-    start_color();         // active les couleurs
-    raw();                 // récupère les caractères spéciaux
-    noecho();              // cache ce qui se passe dans le terminal
-    curs_set(0);           // cache la souris
-    keypad(stdscr, TRUE);  // autorise les touches spéciales
-    nodelay(stdscr, TRUE); // getch ne bloque pas le programme
-    use_default_colors();  // utilise les couleurs par défaut
-    setenv("NCURSES_NO_UTF8_ACS", "1", 1);
+
 
 
 
