@@ -157,7 +157,7 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
     int true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
     int new_x;
     int new_y;
-    int best_index = 0;
+    int best_index = 3; // attendre par défaut si il n'y a aucun coup valide
     int new_current_player_score;
     int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]; // matrice de mémoisation pour le minimax
     set_zero_3d_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, max_depth, mem_matrix); // réinitialise la matrice de mémoisation
