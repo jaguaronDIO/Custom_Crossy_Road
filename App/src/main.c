@@ -164,7 +164,6 @@ int main(int argc, char *argv[]) {
           }
       }
 
-
       // calcule le temps passé depuis la dernière update en microsecondes
       time_diff = (current_time.tv_sec - last_update.tv_sec) *
                           1000000 + // tv_sec est en secondes d'où le *1 000 000
@@ -264,42 +263,40 @@ int main(int argc, char *argv[]) {
           background_speed = 3;
         }
 
+        if (game_over) {
+            char action = print_death_screen(best_score, current_score, start_game);
 
-      if (game_over) {
-          char action = print_death_screen(best_score, current_score, start_game);
+            if (action == 'x') {
+                exit_game = 1;
+                break;
+            }
+            if (action == 'r') {
+                start_game = 0;  
+                game_over = 0;
+                current_score = 0;
+                clear();
+                refresh();
+                flushinp();
+                continue;
+            }
+            if (action == ' ') {
+                game_over = 0;
+                current_score = 0;
+                
+                x = MATRIX_HEIGHT_ACCESS / 2;
+                y = MATRIX_WIDTH_ACCESS / 2;
 
-          if (action == 'x') {
-              exit_game = 1;
-              break;
-          }
-          if (action == 'r') {
-              start_game = 0;  
-              game_over = 0;
-              current_score = 0;
-              clear();
-              refresh();
-              flushinp();
-              continue;
-          }
-          if (action == ' ') {
-              game_over = 0;
-              current_score = 0;
-              
-              x = MATRIX_HEIGHT_ACCESS / 2;
-              y = MATRIX_WIDTH_ACCESS / 2;
-
-              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-              create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-              p_matrix[x][y] = 'X';
-              clock = 0;
-              i = 0;
-              background_speed = 4;
-              clear();
-              refresh();
-              continue;
-          }
-      }
-
+                generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+                p_matrix[x][y] = 'X';
+                clock = 0;
+                i = 0;
+                background_speed = 4;
+                clear();
+                refresh();
+                continue;
+            }
+        }
 
         else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
           print_death_screen(best_score, current_score, start_game);
@@ -323,7 +320,6 @@ int main(int argc, char *argv[]) {
           }
         }
 
-
         else { // Affiche le jeu
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
@@ -337,29 +333,33 @@ int main(int argc, char *argv[]) {
       }
       // ----------------
       if (paused) {
-        clear();
-        print_pause_menu();
-        refresh();
-
-        flushinp(); // Vide le tampon d'entrée pour éviter les entrées résiduelles
-
-        int ch;
-        while ((ch = getch()) != ' ') {
-            if (ch == 'x') { // Permet de quitter même en pause
-                exit_game = 1;
-                break;
-            }
+        char choix_pause = print_pause_menu();
+        if (choix_pause == 'x') {
+          exit_game = 1;
+          break;
         }
-
-        paused = 0; // Reprendre le jeu
-        clear();
-        print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
-        refresh();
-        continue; // Revenir au début de la boucle principale
+        if (choix_pause == 'r') {
+          start_game = 0;  
+          paused = 0;
+          game_over = 0;
+          current_score = 0;
+          clear();
+          refresh();
+          continue;
+        }
+        if (choix_pause == ' ') {
+          paused = 0; // Reprendre le jeu
+          clear();
+          refresh();          
+        }
       }
     }
     endwin();
   }
+
+
+
+  
   // ----------------------------------------------------------------------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
@@ -629,5 +629,6 @@ int main(int argc, char *argv[]) {
         }
       }
     }
+
   return 0;
 }

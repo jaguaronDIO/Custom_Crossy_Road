@@ -63,7 +63,7 @@ char print_death_screen(int best_score, int current_score, int start_game) {
     mvprintw(25, 110, "Vous êtes mort ! Votre score : %d\n", best_score);
     mvprintw(26, 110, "Appuyez sur 'x' pour quitter\n");
     mvprintw(27, 110, "Appuyez sur 'r' pour retourner au menu de sélection \n");
-    mvprintw(28, 110, "Appuyez sur 'ESPACE' pour recommencer une partie (avec les mêmes options) \n");
+    mvprintw(28, 110, "Appuyez sur 'ESPACE' pour reprendre la partie \n");
   
     refresh();
     flushinp(); // Vide le tampon d'entrée
@@ -131,7 +131,7 @@ char print_start_menu(void) {
     }
 }
 
-void print_pause_menu(void){
+char print_pause_menu(void){
     clear();
 
     char* WAITING_POULE[]={
@@ -174,13 +174,22 @@ void print_pause_menu(void){
 
     };
 
-for (int i = 0; i < 34; i++) {
-    mvprintw(i + 2, 2, "%s", WAITING_POULE[i]);
-}
+    for (int i = 0; i < 34; i++) {
+        mvprintw(i + 2, 2, "%s", WAITING_POULE[i]);
+    }
 
     mvprintw(40, 10, "Jeu en pause. Appuyez sur 'ESPACE' pour reprendre.");
     mvprintw(42, 10, "Appuyez sur 'x' pour quitter.");
-    refresh();
+    mvprintw(44, 10, "Appuyez sur 'r' pour retourner au menu de sélection.");
 
-    paused = 0; // Reprendre le jeu
+    refresh();
+    flushinp(); // Vide le tampon d'entrée
+  
+    int ch;
+    while (1) {
+        ch = getch();
+        if (ch == 'x' || ch == ' ' || ch == 'r') {
+            return ch;  
+        }
+    }
 }
