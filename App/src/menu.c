@@ -79,9 +79,11 @@ char print_death_screen(int best_score, int current_score, int start_game) {
         }
     }
 }
-
-char print_start_menu(void) {
-    clear();
+ 
+int print_start_menu(void) {
+    int ch;
+    int current_selection = 0; // 0 = Humain, 1 = IA
+    char* modes[] = { "Joueur Humain", "IA" };
 
     char* LOGO [] = {
         "                                                                                                                        ",
@@ -113,29 +115,54 @@ char print_start_menu(void) {
         "                                                                                  (&@@@@@@@@@@@@@#                    ",
         "                                                                                           .(@@                        ",
     };
+    int logo_height = sizeof(LOGO) / sizeof(LOGO[0]);
 
-    int logo_lines = 28;
-    int rows, cols;
-    getmaxyx(stdscr, rows, cols);
-    int start_y = (rows - logo_lines) / 2;
+    keypad(stdscr, TRUE);
+    noecho();
+    curs_set(0);
 
-    for (int i = 0; i < logo_lines; i++) {
-        int x = (cols - strlen(LOGO[i])) / 2;
-        mvprintw(start_y + i, x, "%s", LOGO[i]);
-    }
-
-    mvprintw(start_y + logo_lines + 1, (cols - 26) / 2, "Bienvenue dans le jeu !");
-    mvprintw(start_y + logo_lines + 3, (cols - 33) / 2, "Appuyez sur ESPACE pour commencer");
-    mvprintw(start_y + logo_lines + 4, (cols - 30) / 2, "Appuyez sur 'x' pour quitter");
-
-    refresh();
-    flushinp();
-
-    int ch;
     while (1) {
+        clear();
+        int rows, cols;
+        getmaxyx(stdscr, rows, cols);
+
+        int start_y = (rows - (logo_height + 8)) / 2;
+
+        // Affichage du logo
+        for (int i = 0; i < logo_height; i++) {
+            int len = strlen(LOGO[i]);
+            int x = (cols - len) / 2;
+            mvprintw(start_y + i, x, "%s", LOGO[i]);
+        }
+
+        // Instructions
+        char* line1 = "Sélectionnez le mode de jeu avec ← →";
+        char* line2 = "Appuyez sur ESPACE pour démarrer";
+        char* line3 = "Appuyez sur 'x' pour quitter";
+
+        mvprintw(start_y + logo_height + 2, (cols - strlen(line1)) / 2, "%s", line1);
+        mvprintw(start_y + logo_height + 3, (cols - strlen(line2)) / 2, "%s", line2);
+        mvprintw(start_y + logo_height + 4, (cols - strlen(line3)) / 2, "%s", line3);
+
+        // Sélection de mode
+        char mode_line[100];
+        if (current_selection == 0) {
+            snprintf(mode_line, sizeof(mode_line), ">> %s <<    %s", modes[0], modes[1]);
+        } else {
+            snprintf(mode_line, sizeof(mode_line), "%s    >> %s <<", modes[0], modes[1]);
+        }
+        mvprintw(start_y + logo_height + 6, (cols - strlen(mode_line)) / 2, "%s", mode_line);
+
+        refresh();
         ch = getch();
-        if (ch == ' ' || ch == 'x') {
-            return ch;
+
+        if (ch == KEY_LEFT || ch == KEY_RIGHT) {
+            current_selection = 1 - current_selection; // Toggle 0 <-> 1
+        } else if (ch == ' ') {
+            return current_selection;  // 0 = Humain, 1 = IA
+        } else if (ch == 'x') {
+            endwin();
+            exit(0);
         }
     }
 }

@@ -106,6 +106,7 @@ int main(int argc, char *argv[]) {
   // ----------------------------------------------------------------------
   
   
+
   if (!mode_sdl) {
 
     int ch;                             // Variable pour les caractères entrés dans le terminal
@@ -130,30 +131,36 @@ int main(int argc, char *argv[]) {
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
 
-      while (!start_game) {
-          char ch = print_start_menu();  // Affiche + attend la touche
 
-          if (ch == 'x') {
-              exit_game = 1;
-              endwin();
-              exit(0);
-          } else if (ch == ' ') {
-              start_game = 1;
-              clear();
-              
-              
-              x = MATRIX_HEIGHT_ACCESS / 2;
-              y = MATRIX_WIDTH_ACCESS / 2;
 
-              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-              create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-              p_matrix[x][y] = 'X';
-              clock = 0;
-              i = 0;
-              background_speed = 4;
+    int player_mode = 0; // 0 = Humain, 1 = IA
 
-          }
+    while (!start_game) {
+        player_mode = print_start_menu();  
+
+        if (player_mode == 0 || player_mode == 1) {   //initialisation
+          start_game = 1;
+          clear();
+
+          x = MATRIX_HEIGHT_ACCESS / 2;
+          y = MATRIX_WIDTH_ACCESS / 2;
+
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          p_matrix[x][y] = 'X';
+          clock = 0;
+          i = 0;
+          background_speed = 4;
+
+        // Ici pour différencier comportement Humain / IA 
+        if (player_mode == 1) {
+          endwin();
+          exit(0); 
+        }
+        
+        }
       }
+
 
       // calcule le temps passé depuis la dernière update en microsecondes
       time_diff = (current_time.tv_sec - last_update.tv_sec) *
