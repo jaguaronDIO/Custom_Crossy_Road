@@ -105,7 +105,8 @@ int main(int argc, char *argv[]) {
       ia = 0;  // Définit 0 par défaut si l'entrée est invalide
     }
     int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
-    int ch;                           // Variable pour les caractères entrés dans le terminal
+    int ch;
+    int ai_ch;                           // Variable pour les caractères entrés dans le terminal
     int i = 0;                        // Compteur pour l'auto scrolling
     int clock = 0;                   // Variable pour calculer quand refresh
     int background_speed = 4;          // nombres de clocks avant d'updater l'arrière plan
@@ -167,10 +168,19 @@ while (!start_game) {
       if (time_diff > 16000) { // 16ms = 60fps
         if (ia) {
           if (clock % AI_SPEED == 0) {
-            ch = minimax(game_state, &x, &y, 6, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
+            ch = minimax(game_state, &x, &y, MAX_DEPTH, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
           }
           else {
             ch = 'o'; // caractère pas utilisé pour quoi que ce soit
+          }
+          ai_ch = getch();
+          switch (ai_ch) {
+            case ' ': 
+              paused = 1; // Mettre le jeu en pause
+              break;
+            case 'x': // quitter le jeu
+              endwin();
+              return 0;
           }
         }
         else {
