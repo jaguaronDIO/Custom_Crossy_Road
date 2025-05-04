@@ -496,7 +496,7 @@ while (!start_game) {
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
             // affichage de l'interface
-            render_interface(&game, current_score_max, best_score);
+            render_interface(&game, current_score_max, best_score, doom);
 
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     
@@ -563,7 +563,7 @@ while (!start_game) {
 
         if (!game_running) {
           // On met à jour l'interface (tous sauf fenêtre de jeu)
-            render_interface(&game, current_score_max, best_score);  // affiche l'interface extérieur
+            render_interface(&game, current_score_max, best_score, doom);  // affiche l'interface extérieur
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
             SDL_Delay(150);
         }
