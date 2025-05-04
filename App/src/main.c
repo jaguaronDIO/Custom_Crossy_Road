@@ -485,14 +485,19 @@ while (!start_game) {
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
             
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
-
             if (clock_sprite % 4 == 0){ 
               player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
+            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre
+            // on met à jour le rectangle de l'oeuf 
+            game.sprite_egg_rect.x = game.sprite_rect.x;
+            game.sprite_egg_rect.y = game.sprite_rect.y;
+
             render_main_sprite(&game);  // affiche le sprite principal
+
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
@@ -508,14 +513,8 @@ while (!start_game) {
              // _4) Gestion du défilement de la carte et des animations_
              // ________________________________________________________
 
-            if (check_collision_window(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre
+            if (game.dead) {  // vérifie si le sprite principal est en dehors de la fenêtre
                 death = true;
-            }
-
-            // si le sprite n'est pas mort, on met à jour le rectangle de l'oeuf 
-            if (!death) {  // (si le sprite est mort, il est en dehors de l'écran)
-                game.sprite_egg_rect.x = game.sprite_rect.x + game.x_offset;
-                game.sprite_egg_rect.y = game.sprite_rect.y + game.y_offset;
             }
 
             // Animation du sprite principal

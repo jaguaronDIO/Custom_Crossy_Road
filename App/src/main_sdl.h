@@ -141,6 +141,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int velocity_default;  // vitesse de déplacement de la carte par défaut
     int sprite_direction;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     int ind_sprite_animation;  // pour l'animation du sprite principal (index de l'image)
+    bool dead;
 
     // SDL
     SDL_Window *window;

@@ -24,7 +24,8 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 current_score ++; // on incrémente le score si le joueur avance
             }
             else if (test == 1) {  // si le mouvement est mortel
-                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+                x --;
+                game->dead = true;
             }
         }
     }
@@ -42,7 +43,8 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 current_score --; // on décrémente le score si le joueur recule
             }
             else if (test == 1) {  // si le mouvement est mortel
-                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+                x ++;
+                game->dead = true;
             }
         }
     }
@@ -59,7 +61,8 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 y --;
             }
             else if (test == 1) {  // si le mouvement est mortel
-                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+                y --; // déplacer pour savoir où il est mort
+                game->dead = true;
             }
         }
     }
@@ -76,7 +79,8 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 y ++;
             }
             else if (test == 1) {  // si le mouvement est mortel
-                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+                y++;
+                game->dead = true;
             }
         }
     }
@@ -182,7 +186,7 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
     return (int*)ground_matrix;
 }
 
-bool check_collision_window(struct Game *game) {
+void check_collision_window(struct Game *game) {
     SDL_Rect sprite = game->sprite_rect;
     SDL_Rect bounds = game->boudary_window_game_rect;
 
@@ -193,9 +197,8 @@ bool check_collision_window(struct Game *game) {
 
         // son de mort
         play_sound(game->dead_sound);
-        return true;
+        game->dead = true;  // le joueur est mort
     }
-    return false;
 }
 
 

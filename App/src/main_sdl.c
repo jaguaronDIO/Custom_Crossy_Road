@@ -10,6 +10,7 @@
     game->velocity_default = 1;  // vitesse de déplacement de la carte par défaut
     game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     game->ind_sprite_animation = 0;  // pour l'animation du sprite principal (index de l'image)
+    game->dead = false;  // état du sprite principal (mort ou vivant)
     
     // initialisation du rectangle extérieur (bord de l'écran)
     game->outer_rect.x = 0;
