@@ -278,9 +278,13 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
             }
             else {  // sinon est dans la partie jouable, on affiche les sprites statiques
                 render_sprites(game, i, j, threshold, game_state);  // Affiche les sprites sur le sol à la case correspondante
-            }
+            }      
         }
         render_sprite_mv(game, game_state[i], i, clock_line);  // Afficher les sprites dynamiques
+        // si le joueur est sur la ligne, on l'affiche après les sprites dynamiques (pour qu'il soit au dessus des buches)
+        if (i == x) {
+            render_main_sprite(game);
+        }
 
     }
 
@@ -307,5 +311,6 @@ void render_main_sprite(struct Game *game) {
     source_rect.y = game->sprite_direction * SPRITESET_HEIGHT;  // la direction donne la ligne (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     source_rect.w = SPRITESET_WIDTH;  // largeur de la tuile source du sprite
     source_rect.h = SPRITESET_HEIGHT;  // hauteur de la tuile source du sprite
-    SDL_RenderCopy(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect); // affichage du personnage
+    // contrebalancer la rotation du tout pour que le sprite soit orienté comme défini dans le spriteset
+    SDL_RenderCopyEx(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect, -ROTATION, NULL, SDL_FLIP_NONE);
 }

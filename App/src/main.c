@@ -491,12 +491,7 @@ while (!start_game) {
             }
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
-            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre
-            // on met à jour le rectangle de l'oeuf 
-            game.sprite_egg_rect.x = game.sprite_rect.x;
-            game.sprite_egg_rect.y = game.sprite_rect.y;
-
-            render_main_sprite(&game);  // affiche le sprite principal
+            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
 
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             render_rect_sprites_debug(game.renderer, &game);

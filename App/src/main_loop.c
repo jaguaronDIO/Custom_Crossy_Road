@@ -126,6 +126,10 @@ void sprites_update_collide(struct Game *game) {
     // Application des offsets + recentrage (comme la fenetre du jeu est centrée)
     game->sprite_rect.x += game->x_offset + offset_rot_x + ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_MOD_WIDTH) / 2);
     game->sprite_rect.y += game->y_offset + offset_rot_y + ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_MOD_HEIGHT) / 2) - (TILE_MOD_HEIGHT / 2);
+
+    // On met à jour le rectangle de collision de l'oeuf (sprite principal mort)
+    game->sprite_egg_rect.x = game->sprite_rect.x;
+    game->sprite_egg_rect.y = game->sprite_rect.y;
 }
 
 
