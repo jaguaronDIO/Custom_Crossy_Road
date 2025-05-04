@@ -237,10 +237,13 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
         SDL_RenderCopy(game->renderer, game->lights, &source_rect, &light_rect);
     }
 
-    // Affichage du personnage principal
+    // Ajustement de la position du sprite principal
     if (line == x && col == (y + threshold)) {  // si le personnage est sur la case
+        game->sprite_rect.w = SPRITE_WIDTH;  // réinitialisation de la taille du sprite en fonction de l'image et non des collisions voulues
+        game->sprite_rect.h = SPRITE_HEIGHT;
         game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
-        game->sprite_rect.y = (line * TILE_MOD_HEIGHT) - (SPRITE_HEIGHT - TILE_MOD_HEIGHT);    }
+        game->sprite_rect.y = (line * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+    }
 }
 
 void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT]) {

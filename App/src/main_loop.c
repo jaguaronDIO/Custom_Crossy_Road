@@ -130,6 +130,10 @@ void sprites_update_collide(struct Game *game) {
     // On met à jour le rectangle de collision de l'oeuf (sprite principal mort)
     game->sprite_egg_rect.x = game->sprite_rect.x;
     game->sprite_egg_rect.y = game->sprite_rect.y;
+
+    // réduction des collisions afin d'éviter la frustation
+    game->sprite_rect.w = SPRITE_WIDTH - 2 * REDUCE_COLLISION;
+    game->sprite_rect.h = SPRITE_HEIGHT - REDUCE_COLLISION;
 }
 
 

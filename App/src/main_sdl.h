@@ -124,7 +124,7 @@ extern bool death;              // pour le texte de mort
 #define TRUCK_RIGHT_POS TRUNK_POS + TRUNK_LENGTH
 
 
-
+#define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 
 // ---------------------------------------------------
 
