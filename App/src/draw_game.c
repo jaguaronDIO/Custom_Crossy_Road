@@ -254,7 +254,6 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
 
     int threshold = (MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2;  // seuil pour savoir si on est dans la partie jouable ou non
 
-    // Phase 1 : affichage des tuiles de la matrice et des sprites statiques
     for (int i = 0; i < MATRIX_HEIGHT; i++) {
         for (int j = 0; j < MATRIX_WIDTH; j++) {
             int tile_index = i * MATRIX_WIDTH + j;
@@ -265,30 +264,27 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     
             if (j < threshold || j >= MATRIX_WIDTH - threshold) {
                 SDL_RenderCopy(game->renderer, game->black, NULL, &dest_rect);
-            } else {
-                // NE PAS dessiner les sprites statiques pour la ligne i == x+1 si animation descente
-                if (!(game->is_moving && game->move_dx == 1 && i == x + 1)) {
-                    render_sprites(game, i, j, threshold, game_state);
-                }
             }
+    
+            // Sprite statique
+            if (j >= threshold && j < MATRIX_WIDTH - threshold) {
+                render_sprites(game, i, j, threshold, game_state);
+            }
+    
+            // Sprite dynamique
+            render_sprite_mv(game, game_state[i], i, clock_line);
         }
-    }
     
-    // Phase 2 : dynamiques et sprite principal
-    for (int i = 0; i < MATRIX_HEIGHT; i++) {
-        render_sprite_mv(game, game_state[i], i, clock_line);
-    
-        if (i == x) {
-            render_main_sprite(game, threshold);
-        }
-    
-        // Si descente, on affiche le sprite principal AVANT les sprites statiques de la ligne du dessous
-        if (game->is_moving && game->move_dx == 1 && i == x + 1) {
-            render_main_sprite(game, threshold);
-            for (int j = 0; j < MATRIX_WIDTH; j++) {
-                if (j >= threshold && j < MATRIX_WIDTH - threshold) {
-                    render_sprites(game, i, j, threshold, game_state);
-                }
+        // Affichage du sprite principal à la bonne ligne
+        if (game->is_moving && game->target_x > x) {
+            // Si descente, afficher le sprite après la ligne suivante (x+1)
+            if (i == x + 1) {
+                render_main_sprite(game, threshold);
+            }
+        } else {
+            // Sinon, comportement normal : après la ligne du joueur
+            if (i == x) {
+                render_main_sprite(game, threshold);
             }
         }
     }
