@@ -255,6 +255,8 @@ while (!start_game) {
       // personnage
       .spriteset_image = NULL,
       .sprite_rect = {0, 0, 0, 0},
+      .sprite_egg_image = NULL,
+      .sprite_egg_rect = {0, 0, 0, 0},
 
       // textes
       .title_font = NULL,
@@ -510,6 +512,12 @@ while (!start_game) {
                 death = true;
             }
 
+            // si le sprite n'est pas mort, on met à jour le rectangle de l'oeuf 
+            if (!death) {  // (si le sprite est mort, il est en dehors de l'écran)
+                game.sprite_egg_rect.x = game.sprite_rect.x + game.x_offset;
+                game.sprite_egg_rect.y = game.sprite_rect.y + game.y_offset;
+            }
+
             // Animation du sprite principal
             if (game.ind_sprite_animation > 0) {  // si une animation est en cours
               clock_animation++;
@@ -554,6 +562,8 @@ while (!start_game) {
         // Affichage du texte de mort
         if (death) {
             SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
+            // on affiche l'oeuf
+            SDL_RenderCopy(game.renderer, game.sprite_egg_image, NULL, &game.sprite_egg_rect);
             game_running = false;
         }
 

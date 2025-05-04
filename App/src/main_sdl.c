@@ -29,6 +29,12 @@
     // la position du sprite /!\ X et Y inversés comparé à la version terminal
     x = MATRIX_HEIGHT_ACCESS - 4;
     y = MATRIX_WIDTH_ACCESS / 2;
+
+    // taille des rectangles
+    game->sprite_rect.w = SPRITE_WIDTH;
+    game->sprite_rect.h = SPRITE_HEIGHT;
+    game->sprite_egg_rect.w = SPRITE_WIDTH;
+    game->sprite_egg_rect.h = SPRITE_HEIGHT;
 }
 
 
@@ -48,6 +54,7 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->nunu);
     SDL_DestroyTexture(game->tree);
     SDL_DestroyTexture(game->spriteset);
+    SDL_DestroyTexture(game->sprite_egg_image);
     SDL_DestroyTexture(game->music_icon);
     SDL_DestroyTexture(game->music_mute_icon);
     SDL_DestroyTexture(game->paused_icon);
@@ -178,6 +185,12 @@ bool load_media(struct Game *game) {
 
     game->spriteset_image = IMG_LoadTexture(game->renderer, SPRITESET_PATH);
     if (!game->spriteset_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->sprite_egg_image = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/egg.png");
+    if (!game->sprite_egg_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }
