@@ -393,15 +393,15 @@ while (!start_game) {
               init = false;  // l'initialisation est faite, on l'arrête
               Mix_HaltMusic();  // on arrête la musique de fond
               if (doom) {
-                play_music(game.doom_music);  // musique de fond
+                play_music(game.doom_music);
               } else {
-                play_music(game.game_music);  // musique de fond
+                play_music(game.game_music);
               }
               
             }  // reprise du jeu
             game_running = true;
             paused = false;
-            if (!mute) {  // couper directement la musique si mode mute
+            if (!mute) {  // ne pas reprendre la musique si mode mute
               Mix_ResumeMusic();
             }
             SDL_Delay(50);
@@ -435,9 +435,9 @@ while (!start_game) {
           }
           Mix_HaltMusic();  // on arrête la musique de fond
           if (doom) {
-            play_music(game.doom_music);  // musique de fond
+            play_music(game.doom_music);
           } else {
-            play_music(game.menu_music);  // musique de fond
+            play_music(game.menu_music);
           }
           game_running = true;  // pour déclencher le premier affichage
           init = true;

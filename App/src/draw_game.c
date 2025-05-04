@@ -236,34 +236,6 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
         light_rect.y = (line * TILE_MOD_HEIGHT) - (LIGHT_HEIGHT - TILE_MOD_HEIGHT);
         SDL_RenderCopy(game->renderer, game->lights, &source_rect, &light_rect);
     }
-
-    // Ajustement de la position du sprite principal
-    if (line == x && col == (y + threshold)) {  // si le personnage est sur la case
-        game->sprite_rect.w = SPRITE_WIDTH;  // réinitialisation de la taille du sprite en fonction de l'image et non des collisions voulues
-        game->sprite_rect.h = SPRITE_HEIGHT;
-
-        int x_sprite_normal = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
-        int y_sprite_normal = (line * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
-
-        if (game->is_moving) {
-            game->move_progress++;
-            // déplacement progressif
-            float ratio = (float)game->move_progress / game->move_steps;
-            game->sprite_rect.x = x_sprite_normal + (game->move_dx * ratio);
-            game->sprite_rect.y = y_sprite_normal + (game->move_dy * ratio);
-
-            if (game->move_progress >= game->move_steps) {
-                // Fin de l'animation
-                x = game->target_x;
-                y = game->target_y;
-                game->is_moving = false;
-            }
-          } else {
-              // Position normale
-              game->sprite_rect.x = x_sprite_normal;
-              game->sprite_rect.y = y_sprite_normal;
-          }
-    }
 }
 
 void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT]) {
@@ -280,6 +252,8 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     SDL_Rect src_rect = {0, 0, TILE_HEIGHT, TILE_WIDTH};  // Rectangle source pour les tuiles
     SDL_Rect dest_rect = {0, 0, TILE_MOD_HEIGHT, TILE_MOD_WIDTH}; // Rectangle destination pour les tuiles
 
+    int threshold = (MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2;  // seuil pour savoir si on est dans la partie jouable ou non
+
     for (int i = 0; i < MATRIX_HEIGHT; i++) {
         for (int j = 0; j < MATRIX_WIDTH; j++) {
             int tile_index = i * MATRIX_WIDTH + j;
@@ -293,8 +267,6 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
             // applique la texture sur le rendu temporaire
             SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
 
-            int threshold = (MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2;  // seuil pour savoir si on est dans la partie jouable ou non
-
             // si c'est en dehors de la matrice de jeu accessible par le joueur, on noirci la case
             if (j < threshold || j >= MATRIX_WIDTH - threshold) {
                 SDL_RenderCopy(game->renderer, game->black, NULL, &dest_rect);
@@ -306,7 +278,7 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
         render_sprite_mv(game, game_state[i], i, clock_line);  // Afficher les sprites dynamiques
         // si le joueur est sur la ligne, on l'affiche après les sprites dynamiques (pour qu'il soit au dessus des buches)
         if (i == x) {
-            render_main_sprite(game);
+            render_main_sprite(game, threshold);  // Affiche le sprite principal
         }
 
     }
@@ -327,13 +299,44 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
     SDL_DestroyTexture(tile_texture);
 }
 
-void render_main_sprite(struct Game *game) {
-    SDL_Rect source_rect;
+void render_main_sprite(struct Game *game, int threshold) {
+    // Ajustement de la position du sprite principal
+    game->sprite_rect.w = SPRITE_WIDTH;  // réinitialisation de la taille du sprite en fonction de l'image et non des collisions voulues
+    game->sprite_rect.h = SPRITE_HEIGHT;
+    int col = y + threshold;  // colonne du sprite principal
+    int line = x;  // ligne du sprite principal
+    int x_sprite_normal = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+    int y_sprite_normal = (line * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+
+    if (game->is_moving) {
+        game->move_progress++;
+        // déplacement progressif
+        float ratio = (float)game->move_progress / game->move_steps;
+        if (game->move_progress >= game->move_steps) {
+            // Fin de l'animation
+            x = game->target_x;
+            y = game->target_y;
+            game->is_moving = false;
+            // Réinitialiser la position du sprite par la toute nouvelle
+            game->sprite_rect.x = (y + threshold) * TILE_MOD_WIDTH - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+            game->sprite_rect.y = x * TILE_MOD_HEIGHT - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+        } else {  // continuer l'animation
+            game->sprite_rect.x = x_sprite_normal + (game->move_dx * ratio);
+            game->sprite_rect.y = y_sprite_normal + (game->move_dy * ratio);
+        }
+        } else {
+            // Position normale
+            game->sprite_rect.x = x_sprite_normal;
+            game->sprite_rect.y = y_sprite_normal;
+        }
+    
+
     // Calcul du rectangle source en fonction de la direction du sprite
+    SDL_Rect source_rect;
     source_rect.x = game->ind_sprite_animation * SPRITESET_WIDTH;  // l'index de l'animation donne la colonne
     source_rect.y = game->sprite_direction * SPRITESET_HEIGHT;  // la direction donne la ligne (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     source_rect.w = SPRITESET_WIDTH;  // largeur de la tuile source du sprite
     source_rect.h = SPRITESET_HEIGHT;  // hauteur de la tuile source du sprite
-    // contrebalancer la rotation du tout pour que le sprite soit orienté comme défini dans le spriteset
+    // Afficher tout en contrebalancant la rotation du tout pour que le sprite soit orienté comme défini dans le spriteset
     SDL_RenderCopyEx(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect, -ROTATION, NULL, SDL_FLIP_NONE);
 }
