@@ -1,5 +1,6 @@
 #include "main_sdl.h"
 #include "main_loop.h"
+#include "sounds.h"
 
 // Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression
 bool move_up_auth;
@@ -106,7 +107,7 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
         return 0;
     }
     if (game_state[new_x][new_y] == '~') {
-        Mix_PlayChannel(-1, game->plouf_sound, 0);  // -1 = tous les canaux
+        play_sound(game->plouf_sound);  // son tombé dans l'eau
         return 1;
     }
     return 10;
@@ -194,7 +195,7 @@ bool check_collision_window(struct Game *game) {
         sprite.y > bounds.y + bounds.h) {          // en dessous
 
         // son de mort
-        Mix_PlayChannel(-1, game->dead_sound, 0);  // -1 = tous les canaux
+        play_sound(game->dead_sound);
         return true;
     }
     return false;
