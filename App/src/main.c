@@ -494,7 +494,7 @@ while (!start_game) {
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
 
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
-            render_rect_sprites_debug(game.renderer, &game);
+            //render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
             // affichage de l'interface

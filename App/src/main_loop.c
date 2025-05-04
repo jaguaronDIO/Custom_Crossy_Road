@@ -34,7 +34,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 current_score ++; // on incrémente le score si le joueur avance
             }
             else if (test == 1) {  // si le mouvement est mortel
-                //x --;
+                x --;
                 game->dead = true;
             }
         }
