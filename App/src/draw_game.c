@@ -254,33 +254,43 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
 
     int threshold = (MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2;  // seuil pour savoir si on est dans la partie jouable ou non
 
+    // Phase 1 : affichage des tuiles de la matrice et des sprites statiques
     for (int i = 0; i < MATRIX_HEIGHT; i++) {
         for (int j = 0; j < MATRIX_WIDTH; j++) {
             int tile_index = i * MATRIX_WIDTH + j;
-            // déplacement du rectangle source en fonction du type de tuile voulu
             src_rect.x = TILE_WIDTH * tiles[tile_index];
-                 
-            // déplacement du rectangle destination au fur et à mesure du placement
             dest_rect.x = j * TILE_MOD_WIDTH;
             dest_rect.y = i * TILE_MOD_HEIGHT;
-            
-            // applique la texture sur le rendu temporaire
             SDL_RenderCopy(game->renderer, game->tileset, &src_rect, &dest_rect);
-
-            // si c'est en dehors de la matrice de jeu accessible par le joueur, on noirci la case
+    
             if (j < threshold || j >= MATRIX_WIDTH - threshold) {
                 SDL_RenderCopy(game->renderer, game->black, NULL, &dest_rect);
+            } else {
+                // NE PAS dessiner les sprites statiques pour la ligne i == x+1 si animation descente
+                if (!(game->is_moving && game->move_dx == 1 && i == x + 1)) {
+                    render_sprites(game, i, j, threshold, game_state);
+                }
             }
-            else {  // sinon est dans la partie jouable, on affiche les sprites statiques
-                render_sprites(game, i, j, threshold, game_state);  // Affiche les sprites sur le sol à la case correspondante
-            }      
         }
-        render_sprite_mv(game, game_state[i], i, clock_line);  // Afficher les sprites dynamiques
-        // si le joueur est sur la ligne, on l'affiche après les sprites dynamiques (pour qu'il soit au dessus des buches)
+    }
+    
+    // Phase 2 : dynamiques et sprite principal
+    for (int i = 0; i < MATRIX_HEIGHT; i++) {
+        render_sprite_mv(game, game_state[i], i, clock_line);
+    
         if (i == x) {
-            render_main_sprite(game, threshold);  // Affiche le sprite principal
+            render_main_sprite(game, threshold);
         }
-
+    
+        // Si descente, on affiche le sprite principal AVANT les sprites statiques de la ligne du dessous
+        if (game->is_moving && game->move_dx == 1 && i == x + 1) {
+            render_main_sprite(game, threshold);
+            for (int j = 0; j < MATRIX_WIDTH; j++) {
+                if (j >= threshold && j < MATRIX_WIDTH - threshold) {
+                    render_sprites(game, i, j, threshold, game_state);
+                }
+            }
+        }
     }
 
     // on va appliquer le sol final sur le rendu principal
