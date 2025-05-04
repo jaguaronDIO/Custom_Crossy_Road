@@ -539,6 +539,7 @@ while (!start_game) {
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
                 switch_clocks(clock_line, clock_sprite);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
             }

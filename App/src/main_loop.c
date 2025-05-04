@@ -10,21 +10,31 @@ bool move_right_auth;
 
 int grass_modulo = 0;  // pour alterner les textures de l'herbe au bon moment
 
+void initialize_move(struct Game *game, int dy, int dx) {
+    game->is_moving = true;
+    game->move_dx = dx * TILE_MOD_WIDTH;
+    game->move_dy = dy * TILE_MOD_HEIGHT;
+    game->move_steps = SPRITE_SLIDE_VEL;
+    game->move_progress = 0;
+}
+
 // Fonction gestionnaire des déplacements
 void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
     
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
-        if (move_up_auth) {
+        if (move_up_auth && !game->is_moving) {
             move_up_auth = false;
             game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x - 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
-                x --;
+                initialize_move(game, -1, 0);  // on initialise le mouvement
+                game->target_x = x - 1;
+                game->target_y = y;
                 current_score ++; // on incrémente le score si le joueur avance
             }
             else if (test == 1) {  // si le mouvement est mortel
-                x --;
+                //x --;
                 game->dead = true;
             }
         }
@@ -33,13 +43,15 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         move_up_auth = true;
     }
     if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
-        if (move_down_auth) {
+        if (move_down_auth && !game->is_moving) {
             move_down_auth = false;
             game->sprite_direction = 1;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x + 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
-                x ++;
+                initialize_move(game, 1, 0);  // on initialise le mouvement
+                game->target_x = x + 1;
+                game->target_y = y;
                 current_score --; // on décrémente le score si le joueur recule
             }
             else if (test == 1) {  // si le mouvement est mortel
@@ -52,13 +64,15 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         move_down_auth = true;
     }
     if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
-        if (move_left_auth) {
+        if (move_left_auth && !game->is_moving) {
             move_left_auth = false;
             game->sprite_direction = 3;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x, y - 1, game_state);
             if (test == 10) {  // si le mouvement est possible
-                y --;
+                initialize_move(game, 0, -1);  // on initialise le mouvement
+                game->target_x = x;
+                game->target_y = y - 1;
             }
             else if (test == 1) {  // si le mouvement est mortel
                 y --; // déplacer pour savoir où il est mort
@@ -70,13 +84,15 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         move_left_auth = true;
     }
     if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
-        if (move_right_auth) {
+        if (move_right_auth && !game->is_moving) {
             move_right_auth = false;
             game->sprite_direction = 2;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x, y + 1,  game_state);
             if (test == 10) {  // si le mouvement est possible
-                y ++;
+                initialize_move(game, 0, 1);  // on initialise le mouvement
+                game->target_x = x;
+                game->target_y = y + 1;
             }
             else if (test == 1) {  // si le mouvement est mortel
                 y++;

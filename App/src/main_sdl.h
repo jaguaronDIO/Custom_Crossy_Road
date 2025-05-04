@@ -90,6 +90,7 @@ extern bool death;              // pour le texte de mort
 #define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
 #define COOLDOWN_ANIMATION 4  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
 #define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset
+#define SPRITE_SLIDE_VEL 20 // en combien d'étapes le sprite glisse d'une case à l'autre
 
 // Taille pour les autres sprites
 #define TREE_WIDTH 80
@@ -142,6 +143,14 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int sprite_direction;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     int ind_sprite_animation;  // pour l'animation du sprite principal (index de l'image)
     bool dead;
+    // Animation de déplacement
+    bool is_moving;
+    int move_dx; // déplacement en x (pixels)
+    int move_dy; // déplacement en y (pixels)
+    int move_steps; // nombre d'étapes de l'animation
+    int move_progress; // progression actuelle de l'animation
+    int target_x, target_y; // position cible
+
 
     // SDL
     SDL_Window *window;

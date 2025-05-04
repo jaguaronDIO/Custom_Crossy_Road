@@ -241,8 +241,28 @@ void render_sprites(struct Game *game, int line, int col, int threshold, char ga
     if (line == x && col == (y + threshold)) {  // si le personnage est sur la case
         game->sprite_rect.w = SPRITE_WIDTH;  // réinitialisation de la taille du sprite en fonction de l'image et non des collisions voulues
         game->sprite_rect.h = SPRITE_HEIGHT;
-        game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
-        game->sprite_rect.y = (line * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+
+        int x_sprite_normal = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+        int y_sprite_normal = (line * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+
+        if (game->is_moving) {
+            game->move_progress++;
+            // déplacement progressif
+            float ratio = (float)game->move_progress / game->move_steps;
+            game->sprite_rect.x = x_sprite_normal + (game->move_dx * ratio);
+            game->sprite_rect.y = y_sprite_normal + (game->move_dy * ratio);
+
+            if (game->move_progress >= game->move_steps) {
+                // Fin de l'animation
+                x = game->target_x;
+                y = game->target_y;
+                game->is_moving = false;
+            }
+          } else {
+              // Position normale
+              game->sprite_rect.x = x_sprite_normal;
+              game->sprite_rect.y = y_sprite_normal;
+          }
     }
 }
 
