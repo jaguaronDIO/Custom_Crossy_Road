@@ -18,14 +18,12 @@ int main(int argc, char *argv[]) {
   
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
-
+  // Essayer d'aller en plein écran
+  try_fullscreen();
 
 
   // Passer en écran alternatif
   enable_alternate_screen();
-
-  // Essayer d'aller en plein écran
-  try_fullscreen();
 
 
   // Paramétrage de ncurses
@@ -56,7 +54,9 @@ int main(int argc, char *argv[]) {
 
   if (!mode_sdl) {
 
-    int ch;                             // Variable pour les caractères entrés dans le terminal
+    int player_mode = 0;                // 0 = Humain, 1 = IA
+    char ai_ch;                        // Variable pour les caractères entrés dans le terminal
+    char ch;                             // Variable pour les caractères entrés dans le terminal
     int i = 0;                          // Compteur pour l'auto scrolling
     int clock = 0;                      // Variable pour calculer quand refresh
     int background_speed = 4;           // nombres de clocks avant d'updater l'arrière plan
@@ -78,10 +78,6 @@ int main(int argc, char *argv[]) {
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
 
-
-
-    int player_mode = 0; // 0 = Humain, 1 = IA
-
     while (!start_game) {
         player_mode = print_start_menu();  
 
@@ -98,13 +94,6 @@ int main(int argc, char *argv[]) {
           clock = 0;
           i = 0;
           background_speed = 4;
-
-        // Ici pour différencier comportement Humain / IA 
-        if (player_mode == 1) {
-          endwin();
-          exit(0); 
-        }
-        
         }
       }
 
@@ -116,7 +105,7 @@ int main(int argc, char *argv[]) {
                         last_update.tv_usec); // u_sec est en microsecondes donc
                                               // là rien besoin de changer
       if (time_diff > 16000) { // 16ms = 60fps
-        if (ia) {
+        if (player_mode) {
           if (clock % AI_SPEED == 0) {
             ch = minimax(game_state, &x, &y, MAX_DEPTH, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
           }
@@ -169,7 +158,6 @@ int main(int argc, char *argv[]) {
         if ((ch == 'd' || ch == 'q')&&(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1)){ // on va à droite ou à gauche et il y a une voiture/eau
           game_over = 1;
         } 
-        FILE *file = fopen("log.txt", "a");
         // met à jour l'arrière plan (tour de l'arrière plan)
         if (clock % background_speed == 0) {
           if (i == 60) {
@@ -181,11 +169,6 @@ int main(int argc, char *argv[]) {
           player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-          fprintf(file, "cock : %d\n", clock);
-          fprintf(file, "background_speed : %d\n", background_speed);
-          fprintf(file, "x : %d\n", x);
-          fprintf(file, "y : %d\n", y);
-          log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, file);
         }
         if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
           move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
@@ -204,11 +187,6 @@ int main(int argc, char *argv[]) {
           }
         }
         else if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1) { // n'est pas valide et est mortel
-          fprintf(file, "valid move game over\n");
-          fprintf(file, "valid move x : %d\n", x);
-          fprintf(file, "valid move y : %d\n", y);
-          fprintf(file, "valid move p_matrix\n");
-          log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, file);
           game_over = 1;
         }
         else { // valide
@@ -223,7 +201,6 @@ int main(int argc, char *argv[]) {
           }
         }
         if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
-          fprintf(file, "l'écran à rattrapé le joueur");
           game_over = 1;
         }
 
