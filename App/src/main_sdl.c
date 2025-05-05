@@ -325,6 +325,12 @@ bool load_media(struct Game *game) {
         return true;
     }
 
+    game->cotcot_sound = Mix_LoadWAV("bin/sounds/cotcotcot.ogg");
+    if (!game->cotcot_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
     game->doom_music = Mix_LoadMUS("bin/sounds/doom_music.ogg");
     if (!game->doom_music) {
         fprintf(stderr, "Error loading Music : %s\n", Mix_GetError());

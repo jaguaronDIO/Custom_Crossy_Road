@@ -278,6 +278,7 @@ while (!start_game) {
       .train_sound = NULL,
       .plouf_sound = NULL,
       .dead_sound = NULL,
+      .cotcot_sound = NULL,
       .menu_music = NULL,
       .game_music = NULL,
       .doom_music = NULL,
@@ -406,6 +407,7 @@ while (!start_game) {
             }
             SDL_Delay(50);
           }
+          play_sound(game.cotcot_sound);
           space = false;
         }
 
@@ -454,9 +456,11 @@ while (!start_game) {
             // gestion de la difficulté
             if (best_score > 200) {
               difficulty = 2;
+              play_sound(game.cotcot_sound);
             }
             else if (best_score > 100) {
-              difficulty = 2;
+              difficulty = 1;
+              play_sound(game.cotcot_sound);
             }
             // gestion de la vitesse de défilement si le joueur avance vite
             if (x < 3) {

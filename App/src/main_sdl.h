@@ -195,6 +195,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Chunk *train_sound;
     Mix_Chunk *plouf_sound;
     Mix_Chunk *dead_sound;
+    Mix_Chunk *cotcot_sound;
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;
