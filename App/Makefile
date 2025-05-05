@@ -13,7 +13,7 @@ OBJS_test = $(OBJS_without_main) $(patsubst %.c, obj/%.o, $(SRCS_test))
 
 # Compilation
 CC = clang
-CFLAGS = -std=gnu11 -Wall -fno-omit-frame-pointer -pedantic -O3 -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw
+CFLAGS = -std=gnu11 -Wall -fno-omit-frame-pointer -pedantic -g -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw
 LDFLAGS = -lm -v -I/usr/local/include/ncursesw -L/usr/local/lib -lncursesw
 # LDFLAGS = -lm -lncurses 
 
