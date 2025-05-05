@@ -50,7 +50,8 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
             src_rect.x = TRAIN_POS;
             src_rect.w = TRAIN_LENGHT;
             dest_rect.w *= MATRIX_WIDTH_ACCESS;
-            // rotation = -70;
+            dest_rect.h = TILE_MOD_HEIGHT*2;
+            rotation = -11;
             if (TRAIN_DIRECTION(game_line) == 'd') {
                 hitbox_rect.x = 10;
                 dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
@@ -64,18 +65,20 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                 dest_rect.x -= speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);
             }
             dest_rect.y = i_line* TILE_MOD_HEIGHT;
+            dest_rect.y -= 50;
             hitbox_rect.x += dest_rect.x;
             hitbox_rect.y += dest_rect.y;
             hitbox_rect.w = dest_rect.w*0.9;
-            if (check_collision_joueur(game, &hitbox_rect) == true) {
+            if (check_collision_joueur(game, &hitbox_rect)) {
                 printf("collision train\n");
                 game->sprite_rect.x = 0;
                 game->sprite_rect.y = 0;
             }
-            SDL_RenderDrawRect(game->renderer, &dest_rect);            
+            SDL_RenderDrawRect(game->renderer, &hitbox_rect);            
             SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
         }
         else if (IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
+            printf("\nrender_sprite_mv is river\n");
             for (int j = 0; j < RIVER_TRUNK_NUMBER(game_line); ++j) { // pour chaque tronc
                 for (int k = RIVER_ITH_TRUNK_SIZE(game_line, j); k > 0; k--) { // pour chaque case du tronc
                     SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
@@ -100,7 +103,7 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     hitbox_rect.w = TILE_MOD_WIDTH*0.5;
                     if ((check_collision_joueur(game, &hitbox_rect) == true) && (is_player_on_trunk == false)) {
                         SDL_SetRenderDrawColor(game->renderer, 0, 255, 0, 255);
-                        printf("x: %d, y: %d, buche :%d, pos_joueur:%d\n", dest_rect.x, dest_rect.y, RIVER_ITH_TRUNK_POSITION(game_line, j) - (k-1), y);
+                        printf("\nx: %d, y: %d, buche :%d, pos_joueur:%d\n", dest_rect.x, dest_rect.y, RIVER_ITH_TRUNK_POSITION(game_line, j) - (k-1), y);
                         game->sprite_rect.x = dest_rect.x;
                         is_player_on_trunk = true;
                     }
@@ -109,7 +112,7 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     SDL_RenderDrawRect(game->renderer, &hitbox_rect);
                 }
             }
-            if (is_player_on_trunk != true && x == i_line) {
+            if (!is_player_on_trunk && x == i_line) {
                 printf("%d/n", y);
                 game->sprite_rect.x = 0;
                 game->sprite_rect.y = 0;
@@ -126,12 +129,12 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     src_rect.x = CAR_RIGHT_POS;
                     src_rect.w = CAR_RIGHT_LENGTH;
                     if (ROAD_CAR_SIZE(game_line) == 1){
-                        rotation = -20;
+                        rotation = -33;
                     }
                     else{
                         dest_rect.h *= 1.25;
                         dest_rect.y -= 20;
-                        rotation = -17;
+                        rotation = -25;
                     }
                 }
                 else { // si c'est un camion
@@ -176,6 +179,7 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     else{
                         dest_rect.h *= 1.25;
                         rotation = -25;
+                        dest_rect.y -= 20;
                     }
                 }
                 else {

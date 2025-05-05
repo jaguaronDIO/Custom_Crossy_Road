@@ -236,9 +236,6 @@ void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
 
 bool check_collision_joueur(struct Game *game, SDL_Rect *rect) {
     // Vérifie si le sprite principal entre en collision avec un autre rectangle
-    if (SDL_HasIntersection(&game->sprite_rect, rect)) {
-        return true;
+    return SDL_HasIntersection(&game->sprite_rect, rect);
     }
-    return false;
-}
 
