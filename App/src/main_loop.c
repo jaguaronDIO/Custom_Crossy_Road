@@ -1,6 +1,7 @@
 #include "main_sdl.h"
 #include "main_loop.h"
 #include "sounds.h"
+#include "generate.h"
 
 // Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression
 bool move_up_auth;
@@ -267,3 +268,8 @@ bool check_collision_joueur(struct Game *game, SDL_Rect *rect) {
     return SDL_HasIntersection(&game->sprite_rect, rect);
     }
 
+
+float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
+    int speed = SPEED(global_speed);
+    return ((float)TILE_MOD_WIDTH / (4 * ((float)speed + 1))) * ((clock_line[i_line]) % (4 * (speed + 1)));
+}

@@ -1,5 +1,7 @@
 #include "generate.h"
 #include "main_aux.h"
+#include "main_loop.h"
+#include "draw_game.h"
 #include <SDL2/SDL_pixels.h>
 #include <SDL2/SDL_render.h>
 #include <stdio.h>
