@@ -36,9 +36,14 @@ int main(int argc, char *argv[]) {
 
   // ----------------------------------------------------------------------
   if (!mode_sdl) {
+    int ia = 0;
+    printf("Voulez-vous qu'une ia joue à votre place? (1 pour Oui, 0 pour Non) [0 par défaut] : ");
+    if (scanf("%d", &ia) != 1 && (ia != 0)) {
+      ia = 0;  // Définit 0 par défaut si l'entrée est invalide
+    }
     int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
-
-    int ch;                           // Variable pour les caractères entrés dans le terminal
+    int ch;
+    int ai_ch;                           // Variable pour les caractères entrés dans le terminal
     int i = 0;                        // Compteur pour l'auto scrolling
     int clock = 0;                   // Variable pour calculer quand refresh
     int background_speed = 4;          // nombres de clocks avant d'updater l'arrière plan
@@ -77,6 +82,9 @@ while (!start_game) {
     }
     start_game = 1; // Indique que le jeu a commencé
 }
+    FILE *file = fopen("log.txt", "w");
+    fclose(file);
+
 
     clear();
     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
@@ -97,29 +105,58 @@ while (!start_game) {
                         last_update.tv_usec); // u_sec est en microsecondes donc
                                               // là rien besoin de changer
       if (time_diff > 16000) { // 16ms = 60fps
-        // récupère le caractère préssé (tour du joueur)
-        ch = getch();
-        switch (ch) {
-          case ' ':  // PAUSE 
-            paused = true; // Mettre le jeu en pause
-            break;
-          case 'q':  // Gauche
-            y--;
-            break;
-          case 'd':  // Droite
-            y++;
-            break;
-          case 'z':  // Haut
-            x--;
-            break;
-          case 's':  // Bas
-            x++;
-            break;
-          case 'x':  // Quitter
-            endwin();
-            return 0;
+        if (ia) {
+          if (clock % AI_SPEED == 0) {
+            ch = minimax(game_state, &x, &y, MAX_DEPTH, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
+          }
+          else {
+            ch = 'o'; // caractère pas utilisé pour quoi que ce soit
+          }
+          ai_ch = getch();
+          switch (ai_ch) {
+            case ' ': 
+              paused = 1; // Mettre le jeu en pause
+              break;
+            case 'x': // quitter le jeu
+              endwin();
+              return 0;
+          }
         }
-
+        else {
+          // récupère le caractère préssé (tour du joueur)
+          ch = getch();
+          switch (ch) {
+            // PAUSE 
+            case ' ': 
+              paused = 1; // Mettre le jeu en pause
+              break;
+            // Gauche
+            case 'q':
+              y--;
+              break;
+            // Droite
+            case 'd':
+              y++;
+              break;
+            //Haut
+            case 'z':
+              x--;
+              break;
+            //Bas
+            case 's':
+              x++;
+              break;
+            case 'x':
+              endwin();
+              return 0;
+          }
+        }
+        
+        // pour ne pas pouvoir traverser de voiture
+        if ((ch == 'd' || ch == 'q')&&(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1)){ // on va à droite ou à gauche et il y a une voiture/eau
+          game_over = 1;
+        } 
+        FILE *file = fopen("log.txt", "a");
         // met à jour l'arrière plan (tour de l'arrière plan)
         if (clock % background_speed == 0) {
           if (i == 60) {
@@ -131,12 +168,16 @@ while (!start_game) {
           player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          fprintf(file, "cock : %d\n", clock);
+          fprintf(file, "background_speed : %d\n", background_speed);
+          fprintf(file, "x : %d\n", x);
+          fprintf(file, "y : %d\n", y);
+          log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, file);
         }
         if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
           move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
-
         // collisions + calcul score
         if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 0) { // n'est pas valide, on annule le déplacement
           if (ch == 'q') {
@@ -150,6 +191,11 @@ while (!start_game) {
           }
         }
         else if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1) { // n'est pas valide et est mortel
+          fprintf(file, "valid move game over\n");
+          fprintf(file, "valid move x : %d\n", x);
+          fprintf(file, "valid move y : %d\n", y);
+          fprintf(file, "valid move p_matrix\n");
+          log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, file);
           game_over = 1;
         }
         else { // valide
@@ -164,6 +210,7 @@ while (!start_game) {
           }
         }
         if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
+          fprintf(file, "l'écran à rattrapé le joueur");
           game_over = 1;
         }
 
@@ -187,6 +234,10 @@ while (!start_game) {
 
         // Affichage
         if (game_over) { // Si le joueur est mort
+          fprintf(file, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n");
+          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, file);
+          fclose(file);
           print_death_screen(best_score);
           if(exit_game){
             exit_fullscreen();
@@ -196,6 +247,7 @@ while (!start_game) {
         else { // Affiche le jeu
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
+          fclose(file);
           print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
           refresh();
         }

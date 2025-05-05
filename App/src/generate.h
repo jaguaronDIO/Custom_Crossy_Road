@@ -3,16 +3,16 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#define SPEED(speed) ((speed >> 4) & 0x0F)
-#define CURRENT_SPEED(speed) (speed & 0x0F)
-#define SET_SPEED(current_speed, new_speed) (current_speed = ((new_speed << 4) | (current_speed & 0x0F)))
-#define SET_CURRENT_SPEED(current_speed, new_current_speed) (current_speed = ((current_speed & 0xF0) | (new_current_speed & 0x0F)))
+#define SPEED(speed) (((speed) >> 4) & 0x0F)
+#define CURRENT_SPEED(speed) ((speed) & 0x0F)
+#define SET_SPEED(current_speed, new_speed) ((current_speed) = (((new_speed) << 4) | ((current_speed) & 0x0F)))
+#define SET_CURRENT_SPEED(current_speed, new_current_speed) ((current_speed) = (((current_speed) & 0xF0) | ((new_current_speed) & 0x0F)))
 
 #define LINE_STATE(line) (line[0])
 #define LINE_TYPE(line) (line[1])
 #define IS_DYNAMIC(line) (LINE_STATE(line) == 'd')
 #define IS_STATIC(line) (LINE_STATE(line) == 's')
-#define ITH_STATIC_ELEMENT(static_line, i) (static_line[i+1])
+#define ITH_STATIC_ELEMENT(static_line, i) (static_line[(i)+1])
 
 #define IS_FOREST(line) (line[1] == '#' || line[1] == '|' || line[1] == 'o')
 #define IS_WATERLILY(line) (IS_STATIC(line) && (line[1] == '~' || line[1] == 'u'))

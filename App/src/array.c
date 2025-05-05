@@ -140,6 +140,58 @@ void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]) {
   }
 }
 
+void log_p_matrix(int xlength, int ylength, char matrix[xlength][ylength], FILE *file) {
+  // affiche une matrice de caractères
+  for (int i = 0; i < xlength; i++) {
+    for (int j = 0; j < ylength; j++) {
+      switch (matrix[i][j]) {
+        case 'X':
+          fprintf(file, "%ls", L"🐔");
+          break;
+        case 'o':
+          fprintf(file, "%ls", L"🗿");
+          break;
+        case '|':
+          fprintf(file, "%ls", L"🌳");
+          break;
+        case '#':
+          fprintf(file, "%ls", L"🌱");
+          break;
+        case '~':
+          fprintf(file, "%ls", L"🟦");
+          break;
+        case 'u':
+          fprintf(file, "%ls", L"🌸");
+          break;
+        case 'v':
+          fprintf(file, "%ls", L"🚘");
+          break;
+        case 't':
+          fprintf(file, "%ls", L"🚃");
+          break;
+        case 'b':
+          fprintf(file, "%ls", L"🟫");
+          break;
+        case '-':
+          fprintf(file, "%ls", L"⬛");
+          break;
+        case '=':
+          fprintf(file, "%ls", L"🔲");
+          break;
+        case 'a':
+          fprintf(file, "%ls", L"⛔");
+          break;
+        default:
+        fprintf(file, "  ");
+        }
+      
+    }
+    fprintf(file, "\n");
+  }
+  fprintf(file, "\n");
+}
+
+
 void print_array_digits(int length, char array[length]) {
   // affiche un tableau de nombres
   for (int i = 0; i < length; i++) {
@@ -148,10 +200,33 @@ void print_array_digits(int length, char array[length]) {
   printf("\n");
 }
 
+void set_zero_array(int length, int array[length]) {
+  // met tous les éléments d'un tableau à 0
+  for (int i = 0; i < length; i++) {
+    array[i] = 0;
+  }
+}
+
+void set_zero_3d_matrix(int xlength, int ylength, int zlength, int matrix[xlength][ylength][zlength]) {
+  // met tous les éléments d'une matrice 3d à 0
+  for (int i = 0; i < xlength; i++) {
+    for (int j = 0; j < ylength; j++) {
+      set_zero_array(zlength, matrix[i][j]);
+    }
+  }
+}
+
 void copy_array(int length, char array1[length], char array2[length]) {
   // copie l'array1 dans l'array2
   for (int i = 0; i < length; i++) {
     array2[i] = array1[i];
+  }
+}
+
+void copy_matrix(int xlength, int ylength, char matrix1[xlength][ylength], char matrix2[xlength][ylength]) {
+  // copie la matrice1 dans la matrice2
+  for (int i = 0; i < xlength; i++) {
+    copy_array(ylength, matrix1[i], matrix2[i]);
   }
 }
 

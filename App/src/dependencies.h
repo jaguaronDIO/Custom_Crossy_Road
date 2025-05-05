@@ -13,5 +13,7 @@
 #include "sounds.h"
 #include "main_loop.h"
 #include "main_aux.h"
+#include "ai.h"
+#include "random_seed.h"
 
 #endif
