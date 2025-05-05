@@ -119,6 +119,7 @@ while (!start_game) {
               break;
             case 'x': // quitter le jeu
               endwin();
+              exit_fullscreen();
               return 0;
           }
         }
@@ -148,6 +149,7 @@ while (!start_game) {
               break;
             case 'x':
               endwin();
+              exit_fullscreen();
               return 0;
           }
         }
