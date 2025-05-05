@@ -1,4 +1,5 @@
 #include "dependencies.h"
+#include "menu.h"
 
 // Déclaration et initialisation des variables globales
 int x = 0, y = 0;   // Position du joueur
@@ -14,20 +15,35 @@ bool paused = false;  // pour le texte de pause
 bool death = false;  // pour le texte de mort
 
 int main(int argc, char *argv[]) {
+  
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
-  // Essayer d'aller en plein écran
-  try_fullscreen();
+
+
 
   // Passer en écran alternatif
   enable_alternate_screen();
 
-  // Choix du mode
-  int mode_sdl = 0;  // Variable pour savoir si on utilise la version graphique ou la version terminal
-  printf("Voulez-vous utiliser le mode SDL (graphique) ? (1 pour Oui, 0 pour Non) [0 par défaut] : ");
-  if (scanf("%d", &mode_sdl) != 1 && (mode_sdl != 0)) {
-    mode_sdl = 0;  // Définit 0 par défaut si l'entrée est invalide
-  }
+  // Essayer d'aller en plein écran
+  try_fullscreen();
+
+
+  // Paramétrage de ncurses
+  setlocale(LC_ALL, "en_US.UTF-8");
+  initscr();             
+  start_color();         // active les couleurs
+  raw();                 // récupère les caractères spéciaux
+  noecho();              // cache ce qui se passe dans le terminal
+  curs_set(0);           // cache la souris
+  keypad(stdscr, TRUE);  // autorise les touches spéciales
+  nodelay(stdscr, TRUE); // getch ne bloque pas le programme
+  use_default_colors();  // utilise les couleurs par défaut
+  setenv("NCURSES_NO_UTF8_ACS", "1", 1);
+
+
+  int mode_sdl = print_mode_menu();  // 0 pour terminal, 1 pour sdl
+
+
   // ----------------------------------------------------------------------
   // Initialisation commune aux 2 modes :
   char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
@@ -35,68 +51,63 @@ int main(int argc, char *argv[]) {
   generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
 
   // ----------------------------------------------------------------------
+  
+  
+
   if (!mode_sdl) {
-    int ia = 0;
-    printf("Voulez-vous qu'une ia joue à votre place? (1 pour Oui, 0 pour Non) [0 par défaut] : ");
-    if (scanf("%d", &ia) != 1 && (ia != 0)) {
-      ia = 0;  // Définit 0 par défaut si l'entrée est invalide
-    }
-    int mac = 0;                     // Variable pour savoir si on est sur un mac (pour les problèmes de librairie et émojis)
-    int ch;
-    int ai_ch;                           // Variable pour les caractères entrés dans le terminal
-    int i = 0;                        // Compteur pour l'auto scrolling
-    int clock = 0;                   // Variable pour calculer quand refresh
-    int background_speed = 4;          // nombres de clocks avant d'updater l'arrière plan
-    
+
+    int ch;                             // Variable pour les caractères entrés dans le terminal
+    int i = 0;                          // Compteur pour l'auto scrolling
+    int clock = 0;                      // Variable pour calculer quand refresh
+    int background_speed = 4;           // nombres de clocks avant d'updater l'arrière plan
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     x = MATRIX_HEIGHT_ACCESS / 2;
     y = MATRIX_WIDTH_ACCESS / 2;
-
-    // Paramétrage de ncurses
-    setlocale(LC_ALL, "en_US.UTF-8");
-    initscr();             
-    start_color();         // active les couleurs
-    raw();                 // récupère les caractères spéciaux
-    noecho();              // cache ce qui se passe dans le terminal
-    curs_set(0);           // cache la souris
-    keypad(stdscr, TRUE);  // autorise les touches spéciales
-    nodelay(stdscr, TRUE); // getch ne bloque pas le programme
-    use_default_colors();  // utilise les couleurs par défaut
-    setenv("NCURSES_NO_UTF8_ACS", "1", 1);
-
-while (!start_game) {
-    print_start_menu(); 
-    int ch;
-    while ((ch = getch()) != ' ') {
-        // Attente que l'utilisateur appuie sur espace
-        if (ch == 'x') {
-            exit_game = 1; // Indique que l'utilisateur veut quitter
-            endwin();      // Ferme proprement ncurses
-            exit_fullscreen();
-            exit(0);
-        }
-    }
-    if (exit_game) {
-      exit_fullscreen();
-      break; // Quitte la boucle principale si exit_game est activé
-    }
-    start_game = 1; // Indique que le jeu a commencé
-}
-    FILE *file = fopen("log.txt", "w");
-    fclose(file);
 
 
     clear();
     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
-    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
+    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
     struct timeval last_update, current_time;
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
 
+
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
+
+
+
+    int player_mode = 0; // 0 = Humain, 1 = IA
+
+    while (!start_game) {
+        player_mode = print_start_menu();  
+
+        if (player_mode == 0 || player_mode == 1) {   //initialisation
+          start_game = 1;
+          clear();
+
+          x = MATRIX_HEIGHT_ACCESS / 2;
+          y = MATRIX_WIDTH_ACCESS / 2;
+
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          p_matrix[x][y] = 'X';
+          clock = 0;
+          i = 0;
+          background_speed = 4;
+
+        // Ici pour différencier comportement Humain / IA 
+        if (player_mode == 1) {
+          endwin();
+          exit(0); 
+        }
+        
+        }
+      }
+
 
       // calcule le temps passé depuis la dernière update en microsecondes
       time_diff = (current_time.tv_sec - last_update.tv_sec) *
@@ -233,24 +244,67 @@ while (!start_game) {
           background_speed = 3;
         }
 
+        if (game_over) {
+            char action = print_death_screen(best_score, current_score, start_game);
 
-        // Affichage
-        if (game_over) { // Si le joueur est mort
-          fprintf(file, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n");
-          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-          log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, file);
-          fclose(file);
-          print_death_screen(best_score);
-          if(exit_game){
-            exit_fullscreen();
-            break;
+            if (action == 'x') {
+                exit_game = 1;
+                break;
+            }
+            if (action == 'r') {
+                start_game = 0;  
+                game_over = 0;
+                current_score = 0;
+                clear();
+                refresh();
+                flushinp();
+                continue;
+            }
+            if (action == ' ') {
+                game_over = 0;
+                current_score = 0;
+                
+                x = MATRIX_HEIGHT_ACCESS / 2;
+                y = MATRIX_WIDTH_ACCESS / 2;
+
+                generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+                p_matrix[x][y] = 'X';
+                clock = 0;
+                i = 0;
+                background_speed = 4;
+                clear();
+                refresh();
+                continue;
+            }
+        }
+
+        else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
+          print_death_screen(best_score, current_score, start_game);
+          if (exit_game) {
+              break;
+          } else {
+              game_over = 0;
+              current_score = 0;
+              x = MATRIX_HEIGHT_ACCESS / 2;
+              y = MATRIX_WIDTH_ACCESS / 2;
+
+              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+              create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+              p_matrix[x][y] = 'X';
+              clock = 0;
+              i = 0;
+              background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
+
+              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
+              refresh();
           }
         }
+
         else { // Affiche le jeu
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
-          fclose(file);
-          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
+          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
           refresh();
         }
 
@@ -260,29 +314,33 @@ while (!start_game) {
       }
       // ----------------
       if (paused) {
-        clear();
-        print_pause_menu();
-        refresh();
-
-        flushinp(); // Vide le tampon d'entrée pour éviter les entrées résiduelles
-
-        int ch;
-        while ((ch = getch()) != ' ') {
-            if (ch == 'x') { // Permet de quitter même en pause
-                exit_game = 1;
-                break;
-            }
+        char choix_pause = print_pause_menu();
+        if (choix_pause == 'x') {
+          exit_game = 1;
+          break;
         }
-
-        paused = false; // Reprendre le jeu
-        clear();
-        print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, mac);
-        refresh();
-        continue; // Revenir au début de la boucle principale
+        if (choix_pause == 'r') {
+          start_game = 0;  
+          paused = 0;
+          game_over = 0;
+          current_score = 0;
+          clear();
+          refresh();
+          continue;
+        }
+        if (choix_pause == ' ') {
+          paused = 0; // Reprendre le jeu
+          clear();
+          refresh();          
+        }
       }
     }
     endwin();
   }
+
+
+
+  
   // ----------------------------------------------------------------------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
@@ -632,5 +690,6 @@ while (!start_game) {
         }
       }
     }
+
   return 0;
 }

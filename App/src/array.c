@@ -43,86 +43,73 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
     }
 }
 
-void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score, int mac) {
-  if (mac == 1) {
-    print_matrixw(xlength, ylength, print_matrix, current_score, best_score);
-    return;
-  }
-  for (int i = 0; i < xlength; i++) {
-    for (int j = 0; j < ylength; j++) {
-      switch (print_matrix[i][j]) {
-      case 'X':
-        mvprintw(i, 2*j,"%ls", L"🐔"); 
-        break;
-      case 'o':
-        mvprintw(i, 2*j,"%ls", L"🗿"); 
-        break;
-      case '|':
-        mvprintw(i, 2*j,"%ls", L"🌳"); 
-        break;
-      case '#':
-        mvprintw(i, 2*j,"%ls", L"🌱"); 
-        break;
-      case '~':
-        mvprintw(i, 2*j,"%ls", L"🟦"); 
-        break;
-      case 'u':
-        mvprintw(i, 2*j,"%ls", L"🌸"); 
-        break;
-      case 'v':
-        mvprintw(i, 2*j,"%ls", L"🚘"); 
-        break;
-      case 't':
-        mvprintw(i, 2*j,"%ls", L"🚃"); 
-        break;
-      case 'b':
-        mvprintw(i, 2*j,"%ls", L"🟫"); 
-        break;
-      case '-':
-        mvprintw(i, 2*j,"%ls", L"⬛"); 
-        break;
-      case '=':
-        mvprintw(i, 2*j,"%ls", L"🔲"); 
-        break;
-      case 'a':
-        mvprintw(i, 2*j,"%ls", L"⛔"); 
-        break;
-      default:
-        mvprintw(i, 2*j,"  "); 
-      }
-    }
-  }
+void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score) {
+    int screen_width = COLS;
+    int screen_height = LINES;
 
-  mvprintw(0, 100, "Commandes du jeu :");
-    mvprintw(1, 100, "z : aller en haut");
-    mvprintw(2, 100, "s : aller en bas");
-    mvprintw(3, 100, "q : aller à gauche");
-    mvprintw(4, 100, "d : aller à droite");
-    mvprintw(5, 100, "ESPACE : mettre en pause");
-    mvprintw(6, 100, "x : quitter");
+    int game_width = 2 * ylength;
+    int game_height = xlength;
 
-    mvprintw(0, 50, "Correspondance type de sol:");
-    mvprintw(1, 50, "🌱 : herbe");
-    mvprintw(2, 50, "🌳 : arbre");
-    mvprintw(3, 50, "🗿 : rocher");
-    mvprintw(4, 50, "⬛ : route");               
-    mvprintw(5, 50, "🚘 : voiture");
-    mvprintw(6, 50, "🔲 : voie ferrée");
-    mvprintw(7, 50, "🚃 : train");
-    mvprintw(8, 50, "🟦 : eau");                
-    mvprintw(9, 50, "🟫 : bûche");              
-    mvprintw(10, 50, "🌸 : nunuphar");
-    mvprintw(11, 50, "⛔ : attention au train !");
-    mvprintw(12, 50, "🐔 : joueur");
+    int start_x = (screen_width - game_width) / 2;
+    int start_y = (screen_height - game_height) / 2;
 
-    
-    if (current_score > best_score){
-        mvprintw(10, 100, "Score: %d", current_score);
-    }else{
-        mvprintw(10, 100, "Meilleur Score: %d", best_score);
+    int legend_x = start_x - 35;                //espacement légende
+    int right_x = start_x + game_width + 15;    //espacement commandes
+    for (int i = 0; i < xlength; i++) {
+        for (int j = 0; j < ylength; j++) {
+            int draw_x = start_y + i;
+            int draw_y = start_x + 2*j;
+
+            switch (print_matrix[i][j]) {
+                case 'X': mvprintw(draw_x, draw_y, "%ls", L"🐔"); break;
+                case 'o': mvprintw(draw_x, draw_y, "%ls", L"🗿"); break;
+                case '|': mvprintw(draw_x, draw_y, "%ls", L"🌳"); break;
+                case '#': mvprintw(draw_x, draw_y, "%ls", L"🌱"); break;
+                case '~': mvprintw(draw_x, draw_y, "%ls", L"🟦"); break;
+                case 'u': mvprintw(draw_x, draw_y, "%ls", L"🌸"); break;
+                case 'v': mvprintw(draw_x, draw_y, "%ls", L"🚘"); break;
+                case 't': mvprintw(draw_x, draw_y, "%ls", L"🚃"); break;
+                case 'b': mvprintw(draw_x, draw_y, "%ls", L"🟫"); break;
+                case '-': mvprintw(draw_x, draw_y, "%ls", L"⬛"); break;
+                case '=': mvprintw(draw_x, draw_y, "%ls", L"🔲"); break;
+                case 'a': mvprintw(draw_x, draw_y, "%ls", L"⛔"); break;
+                default: mvprintw(draw_x, draw_y, "  ");
+            }
+        }
     }
 
-  refresh();
+    // Légende à gauche
+    mvprintw(start_y + 0, legend_x, "Correspondance type de sol:");
+    mvprintw(start_y + 1, legend_x, "🌱 : herbe");
+    mvprintw(start_y + 2, legend_x, "🌳 : arbre");
+    mvprintw(start_y + 3, legend_x, "🗿 : rocher");
+    mvprintw(start_y + 4, legend_x, "⬛ : route");
+    mvprintw(start_y + 5, legend_x, "🚘 : voiture");
+    mvprintw(start_y + 6, legend_x, "🔲 : voie ferrée");
+    mvprintw(start_y + 7, legend_x, "🚃 : train");
+    mvprintw(start_y + 8, legend_x, "🟦 : eau");
+    mvprintw(start_y + 9, legend_x, "🟫 : bûche");
+    mvprintw(start_y +10, legend_x, "🌸 : nénuphar");
+    mvprintw(start_y +11, legend_x, "⛔ : attention au train !");
+    mvprintw(start_y +12, legend_x, "🐔 : joueur");
+
+    // Commandes à droite
+    mvprintw(start_y + 0, right_x, "Commandes du jeu :");
+    mvprintw(start_y + 1, right_x, "z : aller en haut");
+    mvprintw(start_y + 2, right_x, "s : aller en bas");
+    mvprintw(start_y + 3, right_x, "q : aller à gauche");
+    mvprintw(start_y + 4, right_x, "d : aller à droite");
+    mvprintw(start_y + 5, right_x, "ESPACE : mettre en pause");
+    mvprintw(start_y + 6, right_x, "x : quitter");
+
+    // Score
+    if (current_score > best_score) {
+        mvprintw(start_y + 10, right_x, "Score: %d", current_score);
+    } else {
+        mvprintw(start_y + 10, right_x, "Meilleur Score: %d", best_score);
+    }
+
+    refresh();
 }
 
 void print_array(int length, char array[length]) {
