@@ -1,4 +1,4 @@
-#include "menu.h"
+#include "menu.h" 
 
 int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
 int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
@@ -122,7 +122,7 @@ int print_start_menu(void) {
     curs_set(0);
 
     while (1) {
-        clear();
+        refresh();
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
 
