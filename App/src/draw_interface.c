@@ -78,7 +78,7 @@ void render_title(struct Game *game) {
 }
 
 // affiche les boutons de l'interface
-void render_interface(struct Game *game, int current_score_max, int best_score) {
+void render_interface(struct Game *game, int current_score_max, int best_score, bool doom) {
     // Couleur du contour de la fenêtre du jeu
     SDL_SetRenderDrawColor(game->renderer, 95, 117, 131, 255);
     DrawRectEmpty(game->renderer, game->outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
@@ -106,7 +106,12 @@ void render_interface(struct Game *game, int current_score_max, int best_score) 
         SDL_RenderCopy(game->renderer, game->paused_icon, NULL, &game->paused_button_rect);
     }
 
-    // Afficher l'icône mode doom
+    // Arrière plan bouton en fonction de l'état
+    if (doom) {
+        SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);  // Couleur rouge
+        SDL_RenderFillRect(game->renderer, &game->doom_button_rect);  // Remplir le rectangle
+    }
+    // Afficher l'icône dans le bouton
     if (game->doom_button_icon) {
         SDL_RenderCopy(game->renderer, game->doom_button_icon, NULL, &game->doom_button_rect);
     }

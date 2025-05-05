@@ -1,8 +1,6 @@
 #ifndef MAIN_SDL_H
 #define MAIN_SDL_H
 
-// #define _POSIX_C_SOURCE 200112L
-
 // Inclusion des librairies externes
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -84,10 +82,18 @@ extern bool death;              // pour le texte de mort
 #define TRACK 5
 #define DEFAULT 0
 
-// Taille pour les sprites
-#define SPRITE_WIDTH 64  // pour le sprite principal (le poulet)
+// Taille pour le sprite principal (le poulet)
+#define SPRITE_WIDTH 64  // taille voulue sur le rendu
 #define SPRITE_HEIGHT 64
-#define TREE_WIDTH 80 // pour les autres sprites
+#define SPRITESET_WIDTH 96
+#define SPRITESET_HEIGHT 96
+#define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
+#define COOLDOWN_ANIMATION 4  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
+#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset
+#define SPRITE_SLIDE_VEL 15 // en combien d'étapes le sprite glisse d'une case à l'autre
+
+// Taille pour les autres sprites
+#define TREE_WIDTH 80
 #define TREE_HEIGHT 150
 #define ROCK_WIDTH 80
 #define ROCK_HEIGHT 80
@@ -119,7 +125,7 @@ extern bool death;              // pour le texte de mort
 #define TRUCK_RIGHT_POS TRUNK_POS + TRUNK_LENGTH
 
 
-
+#define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 
 // ---------------------------------------------------
 
@@ -134,6 +140,17 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int counter_offset_y;  // pour le décalage horizontal
     int velocity;  // vitesse de déplacement de la carte
     int velocity_default;  // vitesse de déplacement de la carte par défaut
+    int sprite_direction;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+    int ind_sprite_animation;  // pour l'animation du sprite principal (index de l'image)
+    bool dead;
+    // Animation de déplacement
+    bool is_moving;
+    int move_dx; // déplacement en x (pixels)
+    int move_dy; // déplacement en y (pixels)
+    int move_steps; // nombre d'étapes de l'animation
+    int move_progress; // progression actuelle de l'animation
+    int target_x, target_y; // position cible
+
 
     // SDL
     SDL_Window *window;
@@ -169,14 +186,16 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect outer_rect;  // rectangle pour le contour de l'écran
     SDL_Rect boudary_window_game_rect;  // rectangle pour le contour de la fenêtre de jeu
 
-    SDL_Texture *sprite_image;
+    SDL_Texture *spriteset_image;
     SDL_Rect sprite_rect;
-
+    SDL_Texture *sprite_egg_image;
+    SDL_Rect sprite_egg_rect;
 
     Mix_Chunk *bell_sound;
     Mix_Chunk *train_sound;
     Mix_Chunk *plouf_sound;
     Mix_Chunk *dead_sound;
+    Mix_Chunk *cotcot_sound;
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;

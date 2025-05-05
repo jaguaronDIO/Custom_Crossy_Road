@@ -1,5 +1,6 @@
 #include "main_sdl.h"
 #include "main_loop.h"
+#include "sounds.h"
 
 // Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression
 bool move_up_auth;
@@ -9,19 +10,32 @@ bool move_right_auth;
 
 int grass_modulo = 0;  // pour alterner les textures de l'herbe au bon moment
 
+void initialize_move(struct Game *game, int dy, int dx) {
+    game->is_moving = true;
+    game->move_dx = dx * TILE_MOD_WIDTH;
+    game->move_dy = dy * TILE_MOD_HEIGHT;
+    game->move_steps = SPRITE_SLIDE_VEL;
+    game->move_progress = 0;
+}
+
 // Fonction gestionnaire des déplacements
 void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
     
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
-        if (move_up_auth) {
+        if (move_up_auth && !game->is_moving) {
             move_up_auth = false;
+            game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+            game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x - 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
-                x --;
+                initialize_move(game, -1, 0);  // on initialise le mouvement
+                game->target_x = x - 1;
+                game->target_y = y;
                 current_score ++; // on incrémente le score si le joueur avance
             }
             else if (test == 1) {  // si le mouvement est mortel
-                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+                x --;
+                game->dead = true;
             }
         }
     }
@@ -29,15 +43,20 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         move_up_auth = true;
     }
     if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
-        if (move_down_auth) {
+        if (move_down_auth && !game->is_moving) {
             move_down_auth = false;
+            game->sprite_direction = 1;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+            game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x + 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
-                x ++;
+                initialize_move(game, 1, 0);  // on initialise le mouvement
+                game->target_x = x + 1;
+                game->target_y = y;
                 current_score --; // on décrémente le score si le joueur recule
             }
             else if (test == 1) {  // si le mouvement est mortel
-                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+                x ++;
+                game->dead = true;
             }
         }
     }
@@ -45,14 +64,19 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         move_down_auth = true;
     }
     if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
-        if (move_left_auth) {
+        if (move_left_auth && !game->is_moving) {
             move_left_auth = false;
+            game->sprite_direction = 3;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+            game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x, y - 1, game_state);
             if (test == 10) {  // si le mouvement est possible
-                y --;
+                initialize_move(game, 0, -1);  // on initialise le mouvement
+                game->target_x = x;
+                game->target_y = y - 1;
             }
             else if (test == 1) {  // si le mouvement est mortel
-                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+                y --; // déplacer pour savoir où il est mort
+                game->dead = true;
             }
         }
     }
@@ -60,14 +84,19 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
         move_left_auth = true;
     }
     if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
-        if (move_right_auth) {
+        if (move_right_auth && !game->is_moving) {
             move_right_auth = false;
+            game->sprite_direction = 2;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+            game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x, y + 1,  game_state);
             if (test == 10) {  // si le mouvement est possible
-                y ++;
+                initialize_move(game, 0, 1);  // on initialise le mouvement
+                game->target_x = x;
+                game->target_y = y + 1;
             }
             else if (test == 1) {  // si le mouvement est mortel
-                y = MATRIX_WIDTH_ACCESS + 10; // on met en dehors de la map pour que le poulet meurt
+                y++;
+                game->dead = true;
             }
         }
     }
@@ -98,17 +127,14 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
         return 0;
     }
     if (game_state[new_x][new_y] == '~') {
-        Mix_PlayChannel(-1, game->plouf_sound, 0);  // -1 = tous les canaux
+        play_sound(game->plouf_sound);  // son tombé dans l'eau
         return 1;
     }
     return 10;
   }
 
+// Sert à modifier le rectangle du sprite principal pour qu'il soit superposé sur l'affichage principal de ce dit sprite
 void sprites_update_collide(struct Game *game) {
-    // Sert à modifier le rectangle du sprite principal pour qu'il soit superposé sur l'affichage principal de ce dit sprite
-    game->sprite_rect.w = SPRITE_WIDTH;
-    game->sprite_rect.h = SPRITE_HEIGHT;
-
     // Offsets de rotation (calculés par rapport au centre de la texture temporaire)
     int offset_rot_x = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * cos(ROTATION * 3.1416 / 180.0f) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * sin(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2));
     int offset_rot_y = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * sin(ROTATION * 3.1416 / 180.0f) + (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * cos(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2));
@@ -116,6 +142,14 @@ void sprites_update_collide(struct Game *game) {
     // Application des offsets + recentrage (comme la fenetre du jeu est centrée)
     game->sprite_rect.x += game->x_offset + offset_rot_x + ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_MOD_WIDTH) / 2);
     game->sprite_rect.y += game->y_offset + offset_rot_y + ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_MOD_HEIGHT) / 2) - (TILE_MOD_HEIGHT / 2);
+
+    // On met à jour le rectangle de collision de l'oeuf (sprite principal mort)
+    game->sprite_egg_rect.x = game->sprite_rect.x;
+    game->sprite_egg_rect.y = game->sprite_rect.y;
+
+    // réduction des collisions afin d'éviter la frustation
+    game->sprite_rect.w = SPRITE_WIDTH - 2 * REDUCE_COLLISION;
+    game->sprite_rect.h = SPRITE_HEIGHT - REDUCE_COLLISION;
 }
 
 
@@ -176,7 +210,7 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
     return (int*)ground_matrix;
 }
 
-bool check_collision_window(struct Game *game) {
+void check_collision_window(struct Game *game) {
     SDL_Rect sprite = game->sprite_rect;
     SDL_Rect bounds = game->boudary_window_game_rect;
 
@@ -186,10 +220,9 @@ bool check_collision_window(struct Game *game) {
         sprite.y > bounds.y + bounds.h) {          // en dessous
 
         // son de mort
-        Mix_PlayChannel(-1, game->dead_sound, 0);  // -1 = tous les canaux
-        return true;
+        play_sound(game->dead_sound);
+        game->dead = true;  // le joueur est mort
     }
-    return false;
 }
 
 
@@ -208,8 +241,6 @@ void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {  // 
 
     // Dessiner le rectangle
     SDL_RenderDrawRect(renderer, &marker_rect);
-    SDL_RenderCopy(game->renderer, game->sprite_image, NULL, &game->sprite_rect); // affichage du personnage
-
 
     // Faire le contour de la fenêtre de jeu
     SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);  // Couleur verte

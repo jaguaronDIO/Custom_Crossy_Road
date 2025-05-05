@@ -8,5 +8,6 @@
 #define SOUNDS_H
 
 void play_music(Mix_Music *music);
+void play_sound(Mix_Chunk *sound);
 
 #endif

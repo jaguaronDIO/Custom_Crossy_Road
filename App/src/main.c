@@ -253,8 +253,10 @@ while (!start_game) {
       .lights = NULL,
       .lights_rect = {0, 0, LIGHT_WIDTH, LIGHT_HEIGHT},
       // personnage
-      .sprite_image = NULL,
+      .spriteset_image = NULL,
       .sprite_rect = {0, 0, 0, 0},
+      .sprite_egg_image = NULL,
+      .sprite_egg_rect = {0, 0, 0, 0},
 
       // textes
       .title_font = NULL,
@@ -276,6 +278,7 @@ while (!start_game) {
       .train_sound = NULL,
       .plouf_sound = NULL,
       .dead_sound = NULL,
+      .cotcot_sound = NULL,
       .menu_music = NULL,
       .game_music = NULL,
       .doom_music = NULL,
@@ -302,6 +305,7 @@ while (!start_game) {
         game_cleanup(&game, EXIT_FAILURE);
     }
 
+    int clock_animation = 0;  // pour l'animation du sprite principal
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
     int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
@@ -390,19 +394,20 @@ while (!start_game) {
               init = false;  // l'initialisation est faite, on l'arrête
               Mix_HaltMusic();  // on arrête la musique de fond
               if (doom) {
-                play_music(game.doom_music);  // musique de fond
+                play_music(game.doom_music);
               } else {
-                play_music(game.game_music);  // musique de fond
+                play_music(game.game_music);
               }
               
             }  // reprise du jeu
             game_running = true;
             paused = false;
-            if (!mute) {  // couper directement la musique si mode mute
+            if (!mute) {  // ne pas reprendre la musique si mode mute
               Mix_ResumeMusic();
             }
             SDL_Delay(50);
           }
+          play_sound(game.cotcot_sound);
           space = false;
         }
 
@@ -432,9 +437,9 @@ while (!start_game) {
           }
           Mix_HaltMusic();  // on arrête la musique de fond
           if (doom) {
-            play_music(game.doom_music);  // musique de fond
+            play_music(game.doom_music);
           } else {
-            play_music(game.menu_music);  // musique de fond
+            play_music(game.menu_music);
           }
           game_running = true;  // pour déclencher le premier affichage
           init = true;
@@ -451,16 +456,18 @@ while (!start_game) {
             // gestion de la difficulté
             if (best_score > 200) {
               difficulty = 2;
+              play_sound(game.cotcot_sound);
             }
             else if (best_score > 100) {
-              difficulty = 2;
+              difficulty = 1;
+              play_sound(game.cotcot_sound);
             }
             // gestion de la vitesse de défilement si le joueur avance vite
             if (x < 3) {
-              game.velocity = 2*GS_HEIGHT - x + (game.velocity_default - 1);
+              game.velocity = 2*MATRIX_HEIGHT_ACCESS - x + (game.velocity_default - 1);
             }
             else if ( x < 7 ) {
-              game.velocity = 0.75*GS_HEIGHT - x + (game.velocity_default - 1);
+              game.velocity = 0.75*MATRIX_HEIGHT_ACCESS - x + (game.velocity_default - 1);
             }
             else {
               game.velocity = game.velocity_default;
@@ -482,30 +489,43 @@ while (!start_game) {
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
             
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
-
             if (clock_sprite % 4 == 0){ 
               player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
+            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
+
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
-            render_rect_sprites_debug(game.renderer, &game);
+            //render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
             // affichage de l'interface
-            render_interface(&game, current_score_max, best_score);
+            render_interface(&game, current_score_max, best_score, doom);
 
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     
             SDL_Delay(16);
 
-             // ___________________________________________________
-             // __________4) Gestion du défilement de la carte_____
-             // ___________________________________________________
+             // _______________________________________________________
+             // _4) Gestion du défilement de la carte et des animations_
+             // ________________________________________________________
 
-            if (check_collision_window(&game)) {  // vérifie si le sprite principal est en dehors de la fenêtre
+            if (game.dead) {  // vérifie si le sprite principal est en dehors de la fenêtre
                 death = true;
+            }
+
+            // Animation du sprite principal
+            if (game.ind_sprite_animation > 0) {  // si une animation est en cours
+              clock_animation++;
+            }
+            if (clock_animation >= COOLDOWN_ANIMATION) {  // si le temps d'animation est écoulé
+              clock_animation = 0;
+              game.ind_sprite_animation++;
+              if (game.ind_sprite_animation >= IND_MAX_ANIMATION) {
+                  game.ind_sprite_animation = 0;  // on remet l'animation à 0 (fin)
+              }
             }
 
             // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
@@ -523,6 +543,7 @@ while (!start_game) {
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
                 switch_clocks(clock_line, clock_sprite);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
             }
@@ -540,6 +561,8 @@ while (!start_game) {
         // Affichage du texte de mort
         if (death) {
             SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
+            // on affiche l'oeuf
+            SDL_RenderCopy(game.renderer, game.sprite_egg_image, NULL, &game.sprite_egg_rect);
             game_running = false;
         }
 
@@ -549,7 +572,7 @@ while (!start_game) {
 
         if (!game_running) {
           // On met à jour l'interface (tous sauf fenêtre de jeu)
-            render_interface(&game, current_score_max, best_score);  // affiche l'interface extérieur
+            render_interface(&game, current_score_max, best_score, doom);  // affiche l'interface extérieur
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
             SDL_Delay(150);
         }
