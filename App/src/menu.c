@@ -278,7 +278,7 @@ int print_mode_menu(void) {
     curs_set(0);          // Cacher le curseur
 
     while (1) {
-        clear();
+        refresh();
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
 
