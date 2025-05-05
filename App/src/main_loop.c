@@ -246,3 +246,24 @@ void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {  // 
     SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);  // Couleur verte
     SDL_RenderDrawRect(renderer, &game->boudary_window_game_rect);  // Dessiner le rectangle de la fenêtre de jeu
 }
+
+
+void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite){
+    for (int i=GS_HEIGHT-2; i >= 0; i--){
+        clock_line[i+1] = clock_line[i];
+    }
+    clock_line[0] = 0 + clock_sprite%4;
+}
+
+void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
+    *clock_sprite = *clock_sprite + 1;
+    for (int i=0; i<GS_HEIGHT; i++){
+        clock_line[i]++;
+    }
+}
+
+bool check_collision_joueur(struct Game *game, SDL_Rect *rect) {
+    // Vérifie si le sprite principal entre en collision avec un autre rectangle
+    return SDL_HasIntersection(&game->sprite_rect, rect);
+    }
+

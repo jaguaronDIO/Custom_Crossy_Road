@@ -105,16 +105,19 @@ extern bool death;              // pour le texte de mort
 #define LIGHT_IMAGE_H 1000
 
 
-#define SPRITE_MV_WIDTH TILE_MOD_WIDTH*0.8
-#define SPRITE_MV_HEIGHT TILE_MOD_HEIGHT*0.8 
+// Valeurs pour hitbox
+#define HITBOX_WIDTH TILE_MOD_WIDTH*0.8
+#define HITBOX_HEIGHT TILE_MOD_HEIGHT*0.8
+
 
 // Valeurs pour les sprites en mouvement
+#define SPRITE_MV_HEIGHT 180
 #define TRAIN_LENGHT 341
 #define CAR_RIGHT_LENGTH 210
 #define TRUCK_LEFT_LENGTH 240
-#define CAR_LEFT_LENGTH 243
+#define CAR_LEFT_LENGTH 245
 #define TRUNK_LENGTH 270
-#define TRUCK_RIGHT_LENGTH 188
+#define TRUCK_RIGHT_LENGTH 190
 
 
 #define TRAIN_POS 0
@@ -122,7 +125,7 @@ extern bool death;              // pour le texte de mort
 #define TRUCK_LEFT_POS CAR_RIGHT_POS + CAR_RIGHT_LENGTH
 #define CAR_LEFT_POS TRUCK_LEFT_POS + TRUCK_LEFT_LENGTH
 #define TRUNK_POS CAR_LEFT_POS + CAR_LEFT_LENGTH
-#define TRUCK_RIGHT_POS TRUNK_POS + TRUNK_LENGTH
+#define TRUCK_RIGHT_POS TRUNK_POS + TRUNK_LENGTH + 5 // on rajoute un léger offset pour garder la meme taille de tronc
 
 
 #define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal

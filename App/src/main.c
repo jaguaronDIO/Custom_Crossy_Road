@@ -574,14 +574,17 @@ int main(int argc, char *argv[]) {
             // __________3) Gestion de l'affichage + collisions___
             // ___________________________________________________
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
-            
-            render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
-            
+                        
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             if (clock_sprite % 4 == 0){ 
               player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
+            render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
+
+            
+            SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
+            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
