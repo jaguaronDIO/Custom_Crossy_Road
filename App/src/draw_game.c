@@ -276,14 +276,14 @@ void render_all(struct Game *game, int *tiles, int y_offset, int x_offset, char 
         }
     
         // Affichage du sprite principal à la bonne ligne
-        if (game->is_moving && game->target_x > x) {
+        if (game->is_moving && game->target_x > x && !game->dead) {
             // Si descente, afficher le sprite après la ligne suivante (x+1)
             if (i == x + 1) {
                 render_main_sprite(game, threshold);
             }
         } else {
             // Sinon, comportement normal : après la ligne du joueur
-            if (i == x) {
+            if (i == x && !game->dead) {
                 render_main_sprite(game, threshold);
             }
         }
