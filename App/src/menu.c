@@ -325,6 +325,3 @@ int print_mode_menu(void) {
     refresh();
     return mode_sdl;
 }
-
-
-
