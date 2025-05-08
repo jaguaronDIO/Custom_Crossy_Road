@@ -511,7 +511,7 @@ int main(int argc, char *argv[]) {
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
           difficulty = 0;  // réinitialisation de la difficulté
-          cotcotcot = 0;  // réinitialisation du son
+          cotcotcot = 0;
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
@@ -526,16 +526,16 @@ int main(int argc, char *argv[]) {
 
           init = true;
           for(int i=0; i<GS_HEIGHT; i++){
-            clock_line[i] = clock_sprite%4;  // pour deplacement des obstacles dynamiques
+            clock_line[i] = clock_sprite%4;  // réinitialisation de l'horloge
           }
-          Mix_HaltMusic();  // on arrête la musique de fond
+          Mix_HaltMusic();  // on arrête la musique du jeu et on lance la musique de menu
           if (doom) {
             play_music(game.doom_music);
           } else {
             play_music(game.menu_music);
           }
-          game_running = true;  // pour déclencher le premier affichage
-          init = true;
+          game_running = true;  // pour déclencher le premier affichage...
+          init = true;  // ... qui sera arrété après 1 frame
           reset = false;
         }
 
@@ -587,14 +587,11 @@ int main(int argc, char *argv[]) {
                         
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             if (clock_sprite % 4 == 0){ 
-              player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+              //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);   // a adapter pour le mode SDL
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
             render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
 
-            
-            SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
-            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
 
             sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
@@ -614,7 +611,7 @@ int main(int argc, char *argv[]) {
              // _4) Gestion du défilement de la carte et des animations_
              // ________________________________________________________
 
-            if (game.dead) {  // vérifie si le sprite principal est en dehors de la fenêtre
+            if (game.dead) {  // vérifie l'état du personnage (mort ou pas)
                 death = true;
             }
 
