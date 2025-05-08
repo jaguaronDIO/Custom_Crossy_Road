@@ -404,6 +404,7 @@ int main(int argc, char *argv[]) {
     bool space = false;  // pour savoir si on a appuyé sur espace
     bool doom = false;  // pour savoir si on a appuyé sur le bouton doom
     bool reset = true;  // pour savoir si on doit reset
+    int cotcotcot = 0;  // pour le son de cotcotcot
 
     while (true) {
       // ___________________________________________________
@@ -510,6 +511,7 @@ int main(int argc, char *argv[]) {
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
           difficulty = 0;  // réinitialisation de la difficulté
+          cotcotcot = 0;  // réinitialisation du son
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
@@ -547,11 +549,17 @@ int main(int argc, char *argv[]) {
             // gestion de la difficulté
             if (best_score > 200) {
               difficulty = 2;
-              play_sound(game.cotcot_sound);
+              if (cotcotcot == 1) {
+                play_sound(game.cotcot_sound);
+                cotcotcot = 2;
+              }
             }
             else if (best_score > 100) {
               difficulty = 1;
-              play_sound(game.cotcot_sound);
+              if (cotcotcot == 0) {
+                play_sound(game.cotcot_sound);
+                cotcotcot = 1;
+              }
             }
             // gestion de la vitesse de défilement si le joueur avance vite
             if (x < 3) {
