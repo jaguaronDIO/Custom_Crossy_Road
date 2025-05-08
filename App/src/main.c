@@ -320,9 +320,8 @@ int main(int argc, char *argv[]) {
 
   
   // ----------------------------------------------------------------------------------------------------------
+  // ------------------------------------------------------MODE SDL--------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
-  // ----------------------------------------------------------------------------------------------------------
-  // MODE SDL
   else {
     struct Game game = {  // Initialisation de la structure (version SDL)
       .window = NULL,
@@ -382,9 +381,10 @@ int main(int argc, char *argv[]) {
 
       // autres
       .keystate = SDL_GetKeyboardState(NULL),
-      .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
+      .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre entière
       .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
     };
+    // Quitter ncurses
     endwin();
     exit_fullscreen();
     
@@ -397,7 +397,7 @@ int main(int argc, char *argv[]) {
 
     int clock_animation = 0;  // pour l'animation du sprite principal
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
-    int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
+    int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     initialize_interface(&game);  // initialisation de l'interface
 
@@ -514,6 +514,7 @@ int main(int argc, char *argv[]) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
           }
+
           int old_best_score = load_best_score();  // on charge le meilleur score
           if (old_best_score < best_score) {
             save_best_score(best_score); // on enregistre le meilleur score
@@ -657,6 +658,12 @@ int main(int argc, char *argv[]) {
             // on affiche l'oeuf
             SDL_RenderCopy(game.renderer, game.sprite_egg_image, NULL, &game.sprite_egg_rect);
             game_running = false;
+            int old_best_score = load_best_score();  // on charge le meilleur score
+            if (old_best_score < best_score) {
+              save_best_score(best_score); // on enregistre le meilleur score
+            } else {
+              best_score = old_best_score;  // on met à jour le meilleur score
+            }
         }
 
         if (init) {
