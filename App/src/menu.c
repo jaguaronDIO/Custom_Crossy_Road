@@ -1,5 +1,6 @@
 #include "menu.h"
 #include "main_sdl.h"
+#include "array.h"
 
 char print_death_screen(int best_score, int current_score, int start_game) { 
     clear();
@@ -155,6 +156,7 @@ int print_start_menu(void) {
             return current_selection;  // 0 = Humain, 1 = IA
         } else if (ch == 'x') {
             endwin();
+            exit_fullscreen();
             exit(0);
         }
     }
@@ -317,6 +319,7 @@ int print_mode_menu(void) {
             break;
         } else if (ch == 'x') {
             endwin();
+            exit_fullscreen();
             exit(0);
         }
     }

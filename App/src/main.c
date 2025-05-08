@@ -66,10 +66,6 @@ int main(int argc, char *argv[]) {
     int clock = 0;                      // Variable pour calculer quand refresh
     int background_speed = 4;           // nombres de clocks avant d'updater l'arrière plan
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
-    // Position initiale du joueur (centre)
-    x = MATRIX_HEIGHT_ACCESS / 2;
-    y = MATRIX_WIDTH_ACCESS / 2;
-
 
     clear();
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
@@ -78,7 +74,6 @@ int main(int argc, char *argv[]) {
     struct timeval last_update, current_time;
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
-
 
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
@@ -89,7 +84,8 @@ int main(int argc, char *argv[]) {
           if (player_mode == 0 || player_mode == 1) {   //initialisation
             start_game = 1;
             clear();
-
+            
+            // Position initiale du joueur (centre)
             x = MATRIX_HEIGHT_ACCESS / 2;
             y = MATRIX_WIDTH_ACCESS / 2;
 
@@ -317,6 +313,7 @@ int main(int argc, char *argv[]) {
         }
     }
     endwin();
+    exit_fullscreen();
   }
 
 
