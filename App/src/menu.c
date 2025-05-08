@@ -1,12 +1,6 @@
 #include "menu.h"
 #include "main_sdl.h"
 
-int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
-int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
-int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
-
-
-
 char print_death_screen(int best_score, int current_score, int start_game) { 
     clear();
 

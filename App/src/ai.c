@@ -84,15 +84,6 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
             ai_player_on_trunk(game_state_copy, p_matrix_copy, x, &y);
             update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy);
             create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
-            if (depth == 0) { // logs
-                FILE *file = fopen("log.txt", "a");
-                fprintf(file, "cock : %d\n", clock);
-                fprintf(file, "background_speed : %d\n", background_speed);
-                fprintf(file, "mini x : %d\n", x);
-                fprintf(file, "mini y : %d\n", y);
-                log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy, file);
-                fclose(file);
-            }
         }
         if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10){
             return -1; // coup non valide
@@ -168,9 +159,6 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
             true_x = new_x;
             new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
             current_score = minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix);
-            FILE *file = fopen("log.txt", "a");
-            fprintf(file, "score[%c] : %d\n", possible_moves[j], current_score);
-            fclose(file);
             if (current_score > best_score) {
                 best_score = current_score;
                 best_x = new_x;

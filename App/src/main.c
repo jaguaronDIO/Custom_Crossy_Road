@@ -7,6 +7,11 @@ int current_score = 0;  // Score actuel
 int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
 
+// pour terminal
+int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
+int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
+int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
+
 // pour mode sdl
 bool mute = false;  // Variable pour savoir si le son est coupé ou non
 bool game_running = true;  // état du jeu
@@ -78,169 +83,191 @@ int main(int argc, char *argv[]) {
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
 
-    while (!start_game) {
-        player_mode = print_start_menu();  
+      while (!start_game) {
+          player_mode = print_start_menu();  
 
-        if (player_mode == 0 || player_mode == 1) {   //initialisation
-          start_game = 1;
-          clear();
+          if (player_mode == 0 || player_mode == 1) {   //initialisation
+            start_game = 1;
+            clear();
 
-          x = MATRIX_HEIGHT_ACCESS / 2;
-          y = MATRIX_WIDTH_ACCESS / 2;
+            x = MATRIX_HEIGHT_ACCESS / 2;
+            y = MATRIX_WIDTH_ACCESS / 2;
 
-          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-          p_matrix[x][y] = 'X';
-          clock = 0;
-          i = 0;
-          background_speed = 4;
+            generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+            p_matrix[x][y] = 'X';
+            clock = 0;
+            i = 0;
+            background_speed = 4;
+          }
         }
-      }
 
-
-      // calcule le temps passé depuis la dernière update en microsecondes
-      time_diff = (current_time.tv_sec - last_update.tv_sec) *
-                          1000000 + // tv_sec est en secondes d'où le *1 000 000
-                      (current_time.tv_usec -
-                        last_update.tv_usec); // u_sec est en microsecondes donc
-                                              // là rien besoin de changer
-      if (time_diff > 16000) { // 16ms = 60fps
-        if (player_mode) {
-          if (clock % AI_SPEED == 0) {
-            ch = minimax(game_state, &x, &y, MAX_DEPTH, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
+        // calcule le temps passé depuis la dernière update en microsecondes
+        time_diff = (current_time.tv_sec - last_update.tv_sec) *
+                            1000000 + // tv_sec est en secondes d'où le *1 000 000
+                        (current_time.tv_usec -
+                          last_update.tv_usec); // u_sec est en microsecondes donc là rien besoin de changer
+        if (time_diff > 16000) { // 16ms = 60fps
+          if (player_mode) {
+            if (clock % AI_SPEED == 0) {
+              printf("AI is playing...\n");
+              ch = minimax(game_state, &x, &y, MAX_DEPTH, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
+              printf("AI chose: %c\n", ch);
+            }
+            else {
+              ch = 'o'; // caractère pas utilisé pour quoi que ce soit
+            }
+            ai_ch = getch();
+            switch (ai_ch) {
+              case ' ': 
+                paused = 1; // Mettre le jeu en pause
+                break;
+              case 'x': // quitter le jeu
+                endwin();
+                exit_fullscreen();
+                return 0;
+            }
           }
           else {
-            ch = 'o'; // caractère pas utilisé pour quoi que ce soit
-          }
-          ai_ch = getch();
-          switch (ai_ch) {
-            case ' ': 
-              paused = 1; // Mettre le jeu en pause
-              break;
-            case 'x': // quitter le jeu
-              endwin();
-              exit_fullscreen();
-              return 0;
-          }
-        }
-        else {
-          // récupère le caractère préssé (tour du joueur)
-          ch = getch();
-          switch (ch) {
-            // PAUSE 
-            case ' ': 
-              paused = 1; // Mettre le jeu en pause
-              break;
-            // Gauche
-            case 'q':
-              y--;
-              break;
-            // Droite
-            case 'd':
-              y++;
-              break;
-            //Haut
-            case 'z':
-              x--;
-              break;
-            //Bas
-            case 's':
-              x++;
-              break;
-            case 'x':
-              endwin();
-              exit_fullscreen();
-              return 0;
-          }
-        }
-        
-        // pour ne pas pouvoir traverser de voiture
-        if ((ch == 'd' || ch == 'q')&&(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1)){ // on va à droite ou à gauche et il y a une voiture/eau
-          game_over = 1;
-        } 
-        // met à jour l'arrière plan (tour de l'arrière plan)
-        if (clock % background_speed == 0) {
-          if (i == 60) {
-            i = 0;
-            move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-          } else {
-            i++;
-          }
-          player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
-          update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
-          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-        }
-        if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
-          move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-        }
-        // collisions + calcul score
-        if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 0) { // n'est pas valide, on annule le déplacement
-          if (ch == 'q') {
-            y++;
-          } else if (ch == 'd') {
-            y--;
-          } else if (ch == 'z') {
-            x++;
-          } else if (ch == 's') {
-            x--;
-          }
-        }
-        else if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1) { // n'est pas valide et est mortel
-          game_over = 1;
-        }
-        else { // valide
-          if (ch == 'z') {
-            current_score++;
-            if (current_score > best_score) {
-              best_score = current_score;
-            }
-          }
-          else if (ch == 's') {
-            current_score--;
-          }
-        }
-        if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
-          game_over = 1;
-        }
-
-        // gestion de la difficulté
-        if (best_score > 250) {
-          background_speed = 1;
-        }
-        else if (best_score > 200) {
-          difficulty = 2;
-        }
-        else if (best_score > 150) {
-          background_speed = 2;
-        }
-        else if (best_score > 100) {
-          difficulty = 1;
-        }
-        else if (best_score > 50) {
-          background_speed = 3;
-        }
-
-        if (game_over) {
-            char action = print_death_screen(best_score, current_score, start_game);
-
-            if (action == 'x') {
-                exit_game = 1;
+            // récupère le caractère préssé (tour du joueur)
+            ch = getch();
+            switch (ch) {
+              // PAUSE 
+              case ' ': 
+                paused = 1; // Mettre le jeu en pause
                 break;
+              // Gauche
+              case 'q':
+                y--;
+                break;
+              // Droite
+              case 'd':
+                y++;
+                break;
+              //Haut
+              case 'z':
+                x--;
+                break;
+              //Bas
+              case 's':
+                x++;
+                break;
+              case 'x':
+                endwin();
+                exit_fullscreen();
+                return 0;
             }
-            if (action == 'r') {
-                start_game = 0;  
+          }
+          
+          // pour ne pas pouvoir traverser de voiture
+          if ((ch == 'd' || ch == 'q')&&(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1)){ // on va à droite ou à gauche et il y a une voiture/eau
+            game_over = 1;
+          } 
+          // met à jour l'arrière plan (tour de l'arrière plan)
+          if (clock % background_speed == 0) {
+            if (i == 60) {
+              i = 0;
+              move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            } else {
+              i++;
+            }
+            player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+            update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          }
+          if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
+            move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          }
+          // collisions + calcul score
+          if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 0) { // n'est pas valide, on annule le déplacement
+            if (ch == 'q') {
+              y++;
+            } else if (ch == 'd') {
+              y--;
+            } else if (ch == 'z') {
+              x++;
+            } else if (ch == 's') {
+              x--;
+            }
+          }
+          else if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1) { // n'est pas valide et est mortel
+            game_over = 1;
+          }
+          else { // valide
+            if (ch == 'z') {
+              current_score++;
+              if (current_score > best_score) {
+                best_score = current_score;
+              }
+            }
+            else if (ch == 's') {
+              current_score--;
+            }
+          }
+          if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
+            game_over = 1;
+          }
+
+          // gestion de la difficulté
+          if (best_score > 250) {
+            background_speed = 1;
+          }
+          else if (best_score > 200) {
+            difficulty = 2;
+          }
+          else if (best_score > 150) {
+            background_speed = 2;
+          }
+          else if (best_score > 100) {
+            difficulty = 1;
+          }
+          else if (best_score > 50) {
+            background_speed = 3;
+          }
+
+          if (game_over) {
+              char action = print_death_screen(best_score, current_score, start_game);
+
+              if (action == 'x') {
+                  exit_game = 1;
+                  break;
+              }
+              if (action == 'r') {
+                  start_game = 0;  
+                  game_over = 0;
+                  current_score = 0;
+                  clear();
+                  refresh();
+                  flushinp();
+                  continue;
+              }
+              if (action == ' ') {
+                  game_over = 0;
+                  current_score = 0;
+                  
+                  x = MATRIX_HEIGHT_ACCESS / 2;
+                  y = MATRIX_WIDTH_ACCESS / 2;
+
+                  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                  create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+                  p_matrix[x][y] = 'X';
+                  clock = 0;
+                  i = 0;
+                  background_speed = 4;
+                  clear();
+                  refresh();
+                  continue;
+              }
+          }
+
+          else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
+            print_death_screen(best_score, current_score, start_game);
+            if (exit_game) {
+                break;
+            } else {
                 game_over = 0;
                 current_score = 0;
-                clear();
-                refresh();
-                flushinp();
-                continue;
-            }
-            if (action == ' ') {
-                game_over = 0;
-                current_score = 0;
-                
                 x = MATRIX_HEIGHT_ACCESS / 2;
                 y = MATRIX_WIDTH_ACCESS / 2;
 
@@ -249,68 +276,46 @@ int main(int argc, char *argv[]) {
                 p_matrix[x][y] = 'X';
                 clock = 0;
                 i = 0;
-                background_speed = 4;
-                clear();
+                background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
+
+                print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
                 refresh();
-                continue;
             }
+          }
+
+          else { // Affiche le jeu
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+            p_matrix[x][y] = 'X';
+            print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
+            refresh();
+          }
+
+          // Gestion du temps
+          clock++;
+          last_update = current_time;
         }
-
-        else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
-          print_death_screen(best_score, current_score, start_game);
-          if (exit_game) {
-              break;
-          } else {
-              game_over = 0;
-              current_score = 0;
-              x = MATRIX_HEIGHT_ACCESS / 2;
-              y = MATRIX_WIDTH_ACCESS / 2;
-
-              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
-              create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-              p_matrix[x][y] = 'X';
-              clock = 0;
-              i = 0;
-              background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
-
-              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
-              refresh();
+        // ----------------
+        if (paused) {
+          char choix_pause = print_pause_menu();
+          if (choix_pause == 'x') {
+            exit_game = 1;
+            break;
+          }
+          if (choix_pause == 'r') {
+            start_game = 0;  
+            paused = 0;
+            game_over = 0;
+            current_score = 0;
+            clear();
+            refresh();
+            continue;
+          }
+          if (choix_pause == ' ') {
+            paused = 0; // Reprendre le jeu
+            clear();
+            refresh();          
           }
         }
-
-        else { // Affiche le jeu
-          create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
-          p_matrix[x][y] = 'X';
-          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
-          refresh();
-        }
-
-        // Gestion du temps
-        clock++;
-        last_update = current_time;
-      }
-      // ----------------
-      if (paused) {
-        char choix_pause = print_pause_menu();
-        if (choix_pause == 'x') {
-          exit_game = 1;
-          break;
-        }
-        if (choix_pause == 'r') {
-          start_game = 0;  
-          paused = 0;
-          game_over = 0;
-          current_score = 0;
-          clear();
-          refresh();
-          continue;
-        }
-        if (choix_pause == ' ') {
-          paused = 0; // Reprendre le jeu
-          clear();
-          refresh();          
-        }
-      }
     }
     endwin();
   }

@@ -7,6 +7,11 @@
 #ifndef MAIN_AUX_H
 #define MAIN_AUX_H
 
+// Déclarations externes des variables globales
+extern int game_over;
+extern int exit_game;
+extern int start_game;
+
 void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty);
 void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
 int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);

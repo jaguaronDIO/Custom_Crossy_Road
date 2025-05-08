@@ -17,7 +17,6 @@ void copy_array(int length, char array1[length], char array2[length]);
 void set_zero_array(int length, int array[length]);
 void set_zero_3d_matrix(int xlength, int ylength, int zlength, int matrix[xlength][ylength][zlength]);
 void copy_matrix(int xlength, int ylength, char matrix1[xlength][ylength], char matrix2[xlength][ylength]);
-void log_p_matrix(int xlength, int ylength, char matrix[xlength][ylength], FILE *file);
 int is_equal(char array1[], char array2[], int length);
 void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score);
 void enable_alternate_screen(void);
