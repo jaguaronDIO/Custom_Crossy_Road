@@ -44,7 +44,7 @@ int main(int argc, char *argv[]) {
   setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
 
-  int mode_sdl = print_mode_menu();  // 0 pour terminal, 1 pour sdl
+  int mode_sdl = print_mode_menu();  // Récupérer le mode voulu : 0 pour terminal, 1 pour sdl
 
 
   // ----------------------------------------------------------------------
@@ -60,18 +60,18 @@ int main(int argc, char *argv[]) {
   if (!mode_sdl) {
 
     int player_mode = 0;                // 0 = Humain, 1 = IA
-    char ai_ch;                        // Variable pour les caractères entrés dans le terminal
+    char ai_ch;                        // Variable pour les caractères choisis par l'IA
     char ch;                             // Variable pour les caractères entrés dans le terminal
     int i = 0;                          // Compteur pour l'auto scrolling
     int clock = 0;                      // Variable pour calculer quand refresh
     int background_speed = 4;           // nombres de clocks avant d'updater l'arrière plan
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+    // Position initiale du joueur (centre)
     x = MATRIX_HEIGHT_ACCESS / 2;
     y = MATRIX_WIDTH_ACCESS / 2;
 
 
     clear();
-    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
     print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
@@ -107,12 +107,11 @@ int main(int argc, char *argv[]) {
                             1000000 + // tv_sec est en secondes d'où le *1 000 000
                         (current_time.tv_usec -
                           last_update.tv_usec); // u_sec est en microsecondes donc là rien besoin de changer
+
         if (time_diff > 16000) { // 16ms = 60fps
           if (player_mode) {
             if (clock % AI_SPEED == 0) {
-              printf("AI is playing...\n");
               ch = minimax(game_state, &x, &y, MAX_DEPTH, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
-              printf("AI chose: %c\n", ch);
             }
             else {
               ch = 'o'; // caractère pas utilisé pour quoi que ce soit
@@ -276,7 +275,7 @@ int main(int argc, char *argv[]) {
                 p_matrix[x][y] = 'X';
                 clock = 0;
                 i = 0;
-                background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
+                background_speed = 4;
 
                 print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
                 refresh();
@@ -389,7 +388,7 @@ int main(int argc, char *argv[]) {
       .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
       .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
     };
-
+    endwin();
     exit_fullscreen();
     
     if (sdl_initialize(&game)) {
