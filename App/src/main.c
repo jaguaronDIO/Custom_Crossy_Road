@@ -589,24 +589,26 @@ int main(int argc, char *argv[]) {
                 best_score = current_score;
             }
 
-            // ___________________________________________________
-            // __________3) Gestion de l'affichage + collisions___
-            // ___________________________________________________
-            SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
-                        
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             if (clock_sprite % 4 == 0){ 
               //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);   // a adapter pour le mode SDL
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
-            render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
 
+            // ___________________________________________________
+            // __________3) Gestion de l'affichage + collisions___
+            // ___________________________________________________
+            SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
+            
+            render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
 
-            sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
-            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
+            //render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
+
+            //sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
+            //check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
 
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
-            //render_rect_sprites_debug(game.renderer, &game);
+            render_rect_sprites_debug(game.renderer, &game);
             // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             
             // affichage de l'interface
