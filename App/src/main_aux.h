@@ -11,6 +11,7 @@
 extern int game_over;
 extern int exit_game;
 extern int start_game;
+extern int mode_sdl;
 
 void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty);
 void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);

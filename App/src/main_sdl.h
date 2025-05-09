@@ -88,7 +88,7 @@ extern bool death;              // pour le texte de mort
 #define SPRITESET_WIDTH 96
 #define SPRITESET_HEIGHT 96
 #define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
-#define COOLDOWN_ANIMATION 4  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
+#define COOLDOWN_ANIMATION 3  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
 #define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset
 #define SPRITE_SLIDE_VEL 15 // en combien d'étapes le sprite glisse d'une case à l'autre
 
@@ -97,17 +97,12 @@ extern bool death;              // pour le texte de mort
 #define TREE_HEIGHT 150
 #define ROCK_WIDTH 80
 #define ROCK_HEIGHT 80
-#define NUNU_WIDTH 64
-#define NUNU_HEIGHT 64
+#define NUNU_WIDTH 90
+#define NUNU_HEIGHT 90
 #define LIGHT_WIDTH 40
 #define LIGHT_HEIGHT 100
 #define LIGHT_IMAGE_W 400
 #define LIGHT_IMAGE_H 1000
-
-
-// Valeurs pour hitbox
-#define HITBOX_WIDTH TILE_MOD_WIDTH*0.8
-#define HITBOX_HEIGHT TILE_MOD_HEIGHT*0.8
 
 
 // Valeurs pour les sprites en mouvement
@@ -133,8 +128,9 @@ extern bool death;              // pour le texte de mort
 // ---------------------------------------------------
 
 // rotation du sol
-#define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
-
+#define ROTATION_GROUND 12.0  // selon des expérimentations, il faut mettre 12.0
+#define COUNTER_ROTATION_SPRITE -6 // Pour que les sprites soient orientés de 12 - 6 = 6°.
+#define SMOOTHING_VEL 3  // clock a atteindre pour que la vitesse soit lissée
 
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non

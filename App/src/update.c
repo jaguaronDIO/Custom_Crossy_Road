@@ -1,5 +1,6 @@
 #include "generate.h"
 #include "update.h"
+#include "main_aux.h"
 
 // fonctions pour mettre à jour le game_state
 
@@ -94,7 +95,12 @@ void update_train(char* train){
             int next_position = TRAIN_HEAD_POSITION(train) + 2;
             if (next_position > 30){
                 TRAIN_HEAD_POSITION(train) = -1;
-                TRAIN_TIMER(train) = TRAIN_GENERATE_TIMER;
+                if (mode_sdl == 1) {
+                    TRAIN_TIMER(train) = TRAIN_GENERATE_TIMER_SDL;
+                }
+                else {
+                    TRAIN_TIMER(train) = TRAIN_GENERATE_TIMER;
+                }
             } 
             else {
                 TRAIN_HEAD_POSITION(train) = next_position;

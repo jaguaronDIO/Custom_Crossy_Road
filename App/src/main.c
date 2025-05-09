@@ -6,6 +6,7 @@ int x = 0, y = 0;   // Position du joueur
 int current_score = 0;  // Score actuel
 int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
+int mode_sdl = 0;  // Mode de jeu (0 pour terminal, 1 pour SDL)
 
 // pour terminal
 int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
@@ -29,7 +30,8 @@ int main(int argc, char *argv[]) {
 
   // Passer en écran alternatif
   enable_alternate_screen();
-
+  // Ajouter un délai de 500 millisecondes
+  usleep(500000);
 
   // Paramétrage de ncurses
   setlocale(LC_ALL, "en_US.UTF-8");
@@ -44,7 +46,8 @@ int main(int argc, char *argv[]) {
   setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
 
-  int mode_sdl = print_mode_menu();  // Récupérer le mode voulu : 0 pour terminal, 1 pour sdl
+
+  mode_sdl = print_mode_menu();  // Récupérer le mode voulu : 0 pour terminal, 1 pour sdl
 
 
   // ----------------------------------------------------------------------
@@ -405,6 +408,7 @@ int main(int argc, char *argv[]) {
     bool doom = false;  // pour savoir si on a appuyé sur le bouton doom
     bool reset = true;  // pour savoir si on doit reset
     int cotcotcot = 0;  // pour le son de cotcotcot
+    int smooth_velocity = 0;  // pour l'ajustement de la vitesse
 
     while (true) {
       // ___________________________________________________
@@ -561,24 +565,36 @@ int main(int argc, char *argv[]) {
                 cotcotcot = 1;
               }
             }
-            // gestion de la vitesse de défilement si le joueur avance vite
+            
+            // gestion de la vitesse de défilement
             if (x < 3) {
-              game.velocity = 1.5*MATRIX_HEIGHT_ACCESS - x + (game.velocity_default - 1);
-            }
-            else if ( x < 5 ) {
-              int cible = 0.75*MATRIX_HEIGHT_ACCESS - x + (game.velocity_default - 1);
-              if (game.velocity > cible) {
-                game.velocity --;
-              }else {
-                game.velocity = cible;
-              }
-            }
-            else {
-              if (game.velocity > game.velocity_default) {
-                game.velocity --;
-              }else {
-                game.velocity = game.velocity_default;
-              }
+                // Vitesse maximale pour éviter que le joueur ne sorte de la carte
+                float max_velocity = 1.2 * MATRIX_HEIGHT_ACCESS + (game.velocity_default - 1);
+                game.velocity = fmin(max_velocity, 1.5 * MATRIX_HEIGHT_ACCESS - x + (game.velocity_default - 1));
+                smooth_velocity = 0;
+            } else if (x < 5) {
+                int cible = 2 + game.velocity_default;
+                if (game.velocity > cible) {
+                    if (smooth_velocity >= SMOOTHING_VEL) {
+                        game.velocity -= 0.5;
+                        smooth_velocity = 0;
+                    } else {
+                        smooth_velocity++;
+                    }
+                } else {
+                    game.velocity = cible;
+                }
+            } else {
+                if (game.velocity > game.velocity_default) {
+                    if (smooth_velocity >= SMOOTHING_VEL) {
+                        game.velocity -= 0.5;
+                        smooth_velocity = 0;
+                    } else {
+                        smooth_velocity++;
+                    }
+                } else {
+                    game.velocity = game.velocity_default;
+                }
             }
 
             // gestion meilleur score et score max actuel
@@ -594,6 +610,7 @@ int main(int argc, char *argv[]) {
               //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);   // a adapter pour le mode SDL
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
+            adapt_main_sprite_collision(&game);  // adapter le rectangle de collision du sprite principal
 
             // ___________________________________________________
             // __________3) Gestion de l'affichage + collisions___
@@ -602,10 +619,10 @@ int main(int argc, char *argv[]) {
             
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
 
-            //render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les sprites et regarde les collisions avec ceux-ci
 
-            //sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
-            //check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
+
+            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
 
             // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
             render_rect_sprites_debug(game.renderer, &game);
@@ -641,7 +658,7 @@ int main(int argc, char *argv[]) {
             // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
             game.y_offset += game.velocity;
             game.counter_offset_y += game.velocity;
-            if (ROTATION != 0.0) {  // décalage horizontal que si il y a une rotation
+            if (ROTATION_GROUND != 0.0) {  // décalage horizontal que si il y a une rotation
                 while(game.counter_offset_y >= MAGIC_COOLDOWN) {
                     game.x_offset -= 1;  // décalage horizontal
                     game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;

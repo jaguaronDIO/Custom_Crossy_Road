@@ -1,4 +1,5 @@
 #include "generate.h"
+#include "main_aux.h"
 
 // fonctions pour générer le game_state
 
@@ -89,7 +90,12 @@ void generate_train(char* line, char direction, int global_speed){
     LINE_STATE(line) = 'd'; // dynamique
     LINE_TYPE(line) = 't'; // train
     TRAIN_DIRECTION(line) = direction; // sens
-    TRAIN_TIMER(line) = TRAIN_GENERATE_TIMER; // timer
+    if (mode_sdl == 1) {
+        TRAIN_TIMER(line) = TRAIN_GENERATE_TIMER_SDL; // timer sdl
+    }
+    else {
+        TRAIN_TIMER(line) = TRAIN_GENERATE_TIMER; // timer
+    }
     TRAIN_HEAD_POSITION(line) = -1; // position de la tête du train
     TRAIN_SPEED(line) = global_speed; // vitesse du train
 }
