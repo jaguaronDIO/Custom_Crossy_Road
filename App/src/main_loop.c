@@ -135,7 +135,28 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
   }
 
 // Sert à modifier le rectangle du sprite principal pour qu'il soit superposé sur l'affichage principal de ce dit sprite
-void adapt_main_sprite_collision(struct Game *game) {
+void adapt_main_sprite_collision_first(struct Game *game) {
+    // Ajustement de la position du sprite principal
+    int col = y + THRESHOLD;  // colonne du sprite principal
+    game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+    game->sprite_rect.y = (x * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+
+    if (game->is_moving) {
+        float ratio = (float)game->move_progress / game->move_steps;
+        game->sprite_rect.x += (game->move_dx * ratio);
+        game->sprite_rect.y += (game->move_dy * ratio);
+    }
+    
+    // On met à jour le rectangle de collision de l'oeuf (sprite principal mort)
+    game->sprite_egg_rect.x = game->sprite_rect.x;
+    game->sprite_egg_rect.y = game->sprite_rect.y;
+
+    // réduction des collisions afin d'éviter la frustation
+    game->sprite_rect.w = SPRITE_WIDTH - 2 * REDUCE_COLLISION;
+    game->sprite_rect.h = SPRITE_HEIGHT - REDUCE_COLLISION;
+}
+
+void adapt_main_sprite_collision_second(struct Game *game) {
     // Ajustement de la position du sprite principal
     int col = y + THRESHOLD;  // colonne du sprite principal
     game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);

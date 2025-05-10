@@ -206,10 +206,18 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
 
+        // Reduction de la hitbox du train
+        dest_rect.w -= REDUCE_COLLISION;
+        dest_rect.h -= 8*REDUCE_COLLISION;
+        // Centrage de la hitbox réduite
+        dest_rect.x += REDUCE_COLLISION / 2;
+        dest_rect.y += 4*REDUCE_COLLISION;
+
         // Affichage de la hitbox du train
         SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
         SDL_RenderDrawRect(game->renderer, &dest_rect);
-        render_rect_sprites_debug(game->renderer, game, 0);
+        render_rect_sprites_debug(game->renderer, game, 0);  // Affichage du sprite vu par le train
+
         // Test des collisions si le sprite est sur la ligne
         if (x == i_line) {
             if (check_collision_with_player(game, &dest_rect) == true) {
@@ -385,6 +393,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
     // Ordre d'affichage : commencer par les éléments du haut puis finir avec ceux du bas et faire de gauche à droite sur une ligne
     // Rappel : le seuil (threshold) est le nombre de cases sur chaque côtés où le joueur ne peut pas aller
     for (int i = 0; i < MATRIX_HEIGHT; i++) {
+        adapt_main_sprite_collision_first(game);  // ré-adapter le rectangle de collision du sprite principal
         if (IS_STATIC(game_state[i])) {  // Sprite statique sur la ligne
             for (int j = 0; j < MATRIX_WIDTH; j++) {
             // Sprite statique sur la case
@@ -403,7 +412,6 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
 
         if (x == i) {  // si le joueur est sur la ligne
             render_main_sprite(game);  // afficher le sprite principal (après obstacles dynamiques pour qu'il soit au dessus des bûches)
-            adapt_main_sprite_collision(game);  // ré-adapter le rectangle de collision du sprite principal
         }
     }
 

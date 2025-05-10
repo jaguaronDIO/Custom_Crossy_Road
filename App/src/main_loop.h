@@ -7,7 +7,8 @@
 #ifndef MAIN_LOOP_H
 #define MAIN_LOOP_H
 
-void adapt_main_sprite_collision(struct Game *game);
+void adapt_main_sprite_collision_first(struct Game *game);
+void adapt_main_sprite_collision_second(struct Game *game);
 void initialize_move(struct Game *game, int dy, int dx);
 void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
 void check_collision_window(struct Game *game);
