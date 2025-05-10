@@ -240,6 +240,13 @@ void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
     }
 }
 
+void switch_lines(int train_exit_pos_line[GS_HEIGHT]){
+    for (int i=GS_HEIGHT-1; i>0; i--){
+        train_exit_pos_line[i] = train_exit_pos_line[i-1];
+    }
+    train_exit_pos_line[0] = 0;
+}
+
 bool check_collision_joueur(struct Game *game, SDL_Rect *rect) {
     // Vérifie si le sprite principal entre en collision avec un autre rectangle
     return SDL_HasIntersection(&game->sprite_rect, rect);

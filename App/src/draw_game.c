@@ -124,7 +124,7 @@ void render_main_sprite(struct Game *game) {
     SDL_RenderCopyEx(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect, -ROTATION_GROUND, NULL, SDL_FLIP_NONE);
 }
 
-void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT]) {
+void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT]) {
     bool is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc
     int rotation = 0; // rotation des sprites pour matche la position de la map A ENLEVER
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source
@@ -140,23 +140,33 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.w = MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
         dest_rect.h = TILE_MOD_HEIGHT * 2;
 
+        int timer = TRAIN_TIMER(game_line);
         int train_offset = speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);  // vitesse du train
-        
-        // Variable statique pour mémoriser la position de sortie
-        static int train_exit_pos[MAX_TRAINS] = {0};
+
+        if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
+            // Pré-affichage du train à gauche, hors de la fenêtre
+            // Le train commence à -dest_rect.w (hors écran) et arrive à 0 (entrée de la fenêtre)
+            float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
+            dest_rect.x = RECTANGLE_TOP_LEFT_X - dest_rect.w + (int)(ratio * dest_rect.w) + train_offset;
+            dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
+
+            SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
+
+            return; // On ne fait rien d'autre sur cette ligne
+        }
 
         if (TRAIN_DIRECTION(game_line) == 'd') {
             if (TRAIN_HEAD_POSITION(game_line) != -1) {  // le train est sur la ligne
                 // Nouveau train : on réinitialise la position de sortie
-                train_exit_pos[i_line] = -1;
+                train_exit_pos_line[i_line] = -1;
                 dest_rect.x = RECTANGLE_TOP_LEFT_X + (TRAIN_HEAD_POSITION(game_line)) * TILE_MOD_WIDTH + train_offset;
             } else {  // le train n'est pas sur la ligne ou doit sortir
-                if (train_exit_pos[i_line] == -1) {  // le train n'est pas encore sorti
-                    train_exit_pos[i_line] = RECTANGLE_TOP_LEFT_X + RECTANGLE_WIDTH;  // position actuelle
+                if (train_exit_pos_line[i_line] == -1) {  // le train n'est pas encore sorti
+                    train_exit_pos_line[i_line] = RECTANGLE_TOP_LEFT_X + RECTANGLE_WIDTH;  // position actuelle
                 } else {
-                    train_exit_pos[i_line] += train_offset;  // le train continue à avancer
+                    train_exit_pos_line[i_line] += train_offset;  // le train continue à avancer
                 }
-                dest_rect.x = train_exit_pos[i_line];
+                dest_rect.x = train_exit_pos_line[i_line];
             }
          } //else {  // si le train va vers la gauche
         //     if (TRAIN_HEAD_POSITION(game_line) != -1) {
@@ -179,7 +189,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         // Affichage du rectangle de collision (dest_rect)
         SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
         SDL_RenderDrawRect(game->renderer, &dest_rect);
-        SDL_RenderFillRect(game->renderer, &dest_rect);
     }
     // DESACTIVE
     else if (false && IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
@@ -308,9 +317,24 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
     }
 }
 
+// Fonction pour afficher le feu
+void render_light(struct Game *game, int i_line, int timer) {
+    SDL_Rect light_rect = game->lights_rect;
+    light_rect.w = LIGHT_WIDTH;
+    light_rect.h = LIGHT_HEIGHT;
+
+    SDL_Rect source_rect = {0, 0, LIGHT_IMAGE_W, LIGHT_IMAGE_H};  // Rectangle source pour les feux
+    if (timer < WARNING_TRAIN) {
+        source_rect.x = LIGHT_IMAGE_W;  // on prend la deuxième image du sprite si on veut le feu rouge
+    }
+
+    light_rect.x = (MATRIX_WIDTH / 2 * TILE_MOD_WIDTH) - ((LIGHT_WIDTH - TILE_MOD_WIDTH) / 2);
+    light_rect.y = (i_line * TILE_MOD_WIDTH);
+    SDL_RenderCopyEx(game->renderer, game->lights, &source_rect, &light_rect, COUNTER_ROTATION_SPRITE, NULL, SDL_FLIP_NONE);
+}
 
 
-void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT]) {
+void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT]) {
     // Création d'une texture temporaire transparente
     SDL_Texture *sprite_texture = SDL_CreateTexture(
         game->renderer, 
@@ -343,19 +367,12 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             }
             }
         } else if (IS_DYNAMIC(game_state[i])) {  // Sprite dynamique sur la ligne
-            render_dynamics_sprite_and_collisions(game, game_state[i], i, clock_line);
-            // if (game_state[line][1] == 't' && col == (threshold + (MATRIX_WIDTH_ACCESS / 2))) {  // affichage du feu
-            //     SDL_Rect light_rect = game->lights_rect;
-            //     light_rect.w = LIGHT_WIDTH;
-            //     light_rect.h = LIGHT_HEIGHT;
-
-            //     SDL_Rect source_rect = {0, 0, LIGHT_IMAGE_W, LIGHT_IMAGE_H};  // Rectangle source pour les feux
-            //     //source_rect.x = LIGHT_IMAGE_W;  // on prend la deuxième image du sprite si on veut le feu rouge
-
-            //     light_rect.x = (col * TILE_MOD_WIDTH);  // le feu est centré entre 2 cases
-            //     light_rect.y = (line * TILE_MOD_HEIGHT) - (LIGHT_HEIGHT - TILE_MOD_HEIGHT);
-            //     SDL_RenderCopy(game->renderer, game->lights, &source_rect, &light_rect);
-            // }
+            render_dynamics_sprite_and_collisions(game, game_state[i], i, clock_line, train_exit_pos_line);
+            // affichage du feu
+            if (IS_TRAIN(game_state[i])) {
+                int timer = TRAIN_TIMER(game_state[i]);
+                render_light(game, i, timer);
+            }
         }
 
         if (x == i) {  // si le joueur est sur la ligne

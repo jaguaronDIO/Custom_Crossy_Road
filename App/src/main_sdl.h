@@ -127,7 +127,8 @@ extern bool death;              // pour le texte de mort
 // Rotation des éléments et ajustement position
 #define TRAIN_ROTATION 1
 #define TRAIN_GAP 60
-#define MAX_TRAINS GS_HEIGHT // MAX_TRAINS = nombre max de lignes de train
+#define PRE_DRAW_TRAIN 3
+#define WARNING_TRAIN 10
 
 #define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 
