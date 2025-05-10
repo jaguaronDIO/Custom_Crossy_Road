@@ -247,7 +247,7 @@ void switch_lines(int train_exit_pos_line[GS_HEIGHT]){
     train_exit_pos_line[0] = 0;
 }
 
-bool check_collision_joueur(struct Game *game, SDL_Rect *rect) {
+bool check_collision_with_player(struct Game *game, SDL_Rect *rect) {
     // Vérifie si le sprite principal entre en collision avec un autre rectangle
     return SDL_HasIntersection(&game->sprite_rect, rect);
     }

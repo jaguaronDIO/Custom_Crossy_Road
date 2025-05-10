@@ -188,6 +188,13 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
         // Affichage du rectangle de collision (dest_rect)
         SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+        // Test des collisions si le sprite est sur la ligne
+        if (x == i_line) {
+            if (check_collision_with_player(game, &dest_rect) == true) {
+                game->dead = true;  // le joueur est mort
+            }
+        }
+
         SDL_RenderDrawRect(game->renderer, &dest_rect);
     }
     // DESACTIVE

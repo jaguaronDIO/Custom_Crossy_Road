@@ -16,6 +16,6 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
 void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite);
 void switch_lines(int train_exit_pos_line[GS_HEIGHT]);
 void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite);
-bool check_collision_joueur(struct Game *game, SDL_Rect *rect);
+bool check_collision_with_player(struct Game *game, SDL_Rect *rect);
 float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]);
 #endif
