@@ -100,6 +100,9 @@ void render_main_sprite(struct Game *game) {
             x = game->target_x;
             y = game->target_y;
             game->is_moving = false;
+            game->move_progress = 0;
+            game->move_dx = 0;
+            game->move_dy = 0;
             // Réinitialiser la position du sprite par la toute nouvelle
             game->sprite_rect.x = (y + THRESHOLD) * TILE_MOD_WIDTH - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
             game->sprite_rect.y = x * TILE_MOD_HEIGHT - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
@@ -206,20 +209,15 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
 
-        // Reduction de la hitbox du train
-        dest_rect.w -= REDUCE_COLLISION;
-        dest_rect.h -= 8*REDUCE_COLLISION;
-        // Centrage de la hitbox réduite
-        dest_rect.x += REDUCE_COLLISION / 2;
-        dest_rect.y += 4*REDUCE_COLLISION;
-
-        // Affichage de la hitbox du train
+        // Affichage de la hitbox du train et du sprite vu par le train
         SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
         SDL_RenderDrawRect(game->renderer, &dest_rect);
-        render_rect_sprites_debug(game->renderer, game, 0);  // Affichage du sprite vu par le train
+        render_rect_sprites_debug(game->renderer, game, 0);
 
         // Test des collisions si le sprite est sur la ligne
-        if (x == i_line) {
+        bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la ligne du train et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
+        condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la ligne du train et se déplace vers le bas avec la moitié du déplacement déjà fait
+        if (condition_check) {
             if (check_collision_with_player(game, &dest_rect) == true) {
                 game->dead = true;  // le joueur est mort
             }

@@ -626,8 +626,8 @@ int main(int argc, char *argv[]) {
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
             
             //TEMPORAIRE--------------------------------
-            render_rect_sprites_debug(game.renderer, &game, 1);  // affiche les rectangles de collision du sprite principal (temporaire)
-            //TEMPORAIRE--------------------------------
+            //render_rect_sprites_debug(game.renderer, &game, 1);  // affiche les rectangles de collision du sprite principal (temporaire)
+            //--------------------------------
 
             // affichage de l'interface
             render_interface(&game, current_score_max, best_score, doom);
