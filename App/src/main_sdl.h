@@ -54,6 +54,8 @@ extern bool death;              // pour le texte de mort
 // matrice de jeu accessible et gérée par la version terminal
 #define MATRIX_WIDTH_ACCESS 10
 #define MATRIX_HEIGHT_ACCESS 10
+// seuil pour savoir si on est dans la partie jouable ou non
+#define THRESHOLD (MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2  // seuil pour savoir si on est dans la partie jouable ou non
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
@@ -63,9 +65,11 @@ extern bool death;              // pour le texte de mort
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
 
-// Récupération du point haut gauche du rectangle de la fenêtre de jeu
+// Récupération des points du rectangle de la fenêtre de jeu
 #define RECTANGLE_TOP_LEFT_X (SCREEN_WIDTH / 2 - RECTANGLE_WIDTH / 2)
 #define RECTANGLE_TOP_LEFT_Y (SCREEN_HEIGHT / 2 - RECTANGLE_HEIGHT / 2)
+#define RECTANGLE_BOTTOM_RIGHT_X (SCREEN_WIDTH / 2 + RECTANGLE_WIDTH / 2)
+#define RECTANGLE_BOTTOM_RIGHT_Y (SCREEN_HEIGHT / 2 + RECTANGLE_HEIGHT / 2)
 
 // pour les interfaces
 #define SCROLL_TITLE 8  // vitesse de montée du titre
@@ -106,6 +110,7 @@ extern bool death;              // pour le texte de mort
 
 
 // Valeurs pour les sprites en mouvement
+// Positions sur le spriteset (longueur et position)
 #define SPRITE_MV_HEIGHT 180
 #define TRAIN_LENGHT 341
 #define CAR_RIGHT_LENGTH 210
@@ -113,15 +118,16 @@ extern bool death;              // pour le texte de mort
 #define CAR_LEFT_LENGTH 245
 #define TRUNK_LENGTH 270
 #define TRUCK_RIGHT_LENGTH 190
-
-
 #define TRAIN_POS 0
 #define CAR_RIGHT_POS TRAIN_POS + TRAIN_LENGHT
 #define TRUCK_LEFT_POS CAR_RIGHT_POS + CAR_RIGHT_LENGTH
 #define CAR_LEFT_POS TRUCK_LEFT_POS + TRUCK_LEFT_LENGTH
 #define TRUNK_POS CAR_LEFT_POS + CAR_LEFT_LENGTH
 #define TRUCK_RIGHT_POS TRUNK_POS + TRUNK_LENGTH + 5 // on rajoute un léger offset pour garder la meme taille de tronc
-
+// Rotation des éléments et ajustement position
+#define TRAIN_ROTATION 1
+#define TRAIN_GAP 60
+#define MAX_TRAINS GS_HEIGHT // MAX_TRAINS = nombre max de lignes de train
 
 #define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 
