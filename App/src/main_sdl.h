@@ -130,6 +130,13 @@ extern bool death;              // pour le texte de mort
 #define PRE_DRAW_TRAIN 3
 #define WARNING_TRAIN 10
 
+#define CAR_RIGHT_ROTATION -21
+#define HEIGHT_MOD_TRUCK 150
+#define OFSSET_TRUCK_Y -20
+#define OFFSET_BUS_Y -45
+#define TRUCK_RIGHT_ROTATION -13
+#define BUS_RIGHT_ROTATION -6
+
 #define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 
 // ---------------------------------------------------

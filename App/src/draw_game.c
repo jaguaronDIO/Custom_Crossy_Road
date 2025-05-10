@@ -129,12 +129,9 @@ void render_main_sprite(struct Game *game) {
 
 void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT]) {
     bool is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc
-    int rotation = 0; // rotation des sprites pour matche la position de la map A ENLEVER
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source
     SDL_Rect dest_rect = {0, 0, 0, 0}; // Rectangle destination
 
-    
-    
     // Affichage des sprites dynamiques, c'est a-dire les troncs, les voitures, les camions et les trains, en fonction du
     // game state. Pour chaque ligne, selon si l'objet se deplace vers la droite ou vers la gauche, on incremente sa position
     // en fonction de la vitesse de l'objet, du temps écoulé depuis qu'il est à cette position dans le game state et la direction
@@ -210,9 +207,9 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
 
         // Affichage de la hitbox du train et du sprite vu par le train
-        SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
-        SDL_RenderDrawRect(game->renderer, &dest_rect);
-        render_rect_sprites_debug(game->renderer, game, 0);
+        // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+        // SDL_RenderDrawRect(game->renderer, &dest_rect);
+        // render_rect_sprites_debug(game->renderer, game, 0);
 
         // Test des collisions si le sprite est sur la ligne
         bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la ligne du train et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
@@ -230,7 +227,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
                 src_rect.x = TRUNK_POS;
                 src_rect.w = TRUNK_LENGTH;
-                rotation = -33;
+                //rotation = -33;
                 dest_rect.w = TILE_WIDTH + 5;
                 dest_rect.h = TILE_MOD_HEIGHT;
                 dest_rect.y = i_line * TILE_MOD_HEIGHT;
@@ -250,62 +247,64 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 //     game->sprite_rect.x = dest_rect.x;
                 //     is_player_on_trunk = true;
                 // }
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND, NULL, SDL_FLIP_NONE);
             }
         }
         if (!is_player_on_trunk && x == i_line) {
             
         }
     }
-    // DESACTIVE
-    else if (false && IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a une voiture
-        dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
+    else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a au moins un véhicule
+        int rotation = 0; // rotation des sprites pour matche la position de la map
+        dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ;
         dest_rect.w = TILE_MOD_WIDTH*ROAD_CAR_SIZE(game_line);
         dest_rect.h = TILE_MOD_HEIGHT;
-        dest_rect.y = i_line * TILE_MOD_HEIGHT ; // on centre le sprite verticalement
-        if (ROAD_DIRECTION(game_line) == 'd') {  // si la route va vers la droite
-            if (ROAD_CAR_SIZE(game_line) != 3) { // si c'est une voiture
+        dest_rect.y = i_line * TILE_MOD_HEIGHT ; // on centre le sprite verticalement à la ligne
 
+        if (ROAD_DIRECTION(game_line) == 'd') {  // si la route va vers la droite
+            // Sélection du sprite
+            if (ROAD_CAR_SIZE(game_line) == 1) {  // si c'est une voiture
                 src_rect.x = CAR_RIGHT_POS;
                 src_rect.w = CAR_RIGHT_LENGTH;
-                if (ROAD_CAR_SIZE(game_line) == 1){
-                    rotation = -33;
-                }
-                else{
-                    dest_rect.h *= 1.25;
-                    dest_rect.y -= 20;
-                    rotation = -25;
-                }
+                rotation = -ROTATION_GROUND + CAR_RIGHT_ROTATION;
             }
-            else { // si c'est un camion
-                dest_rect.h = TILE_MOD_HEIGHT*1.5;
-                dest_rect.y -= 45;
+            else if (ROAD_CAR_SIZE(game_line) == 2) {  // si c'est un camion
+                dest_rect.h = HEIGHT_MOD_TRUCK;
+                dest_rect.y += OFSSET_TRUCK_Y;
+                rotation = -ROTATION_GROUND + TRUCK_RIGHT_ROTATION;
+            }
+            else if (ROAD_CAR_SIZE(game_line) == 3) {  // si c'est un bus
+                dest_rect.h = HEIGHT_MOD_TRUCK;
+                dest_rect.y += OFFSET_BUS_Y;
                 src_rect.x = TRUCK_RIGHT_POS;
                 src_rect.w = TRUCK_RIGHT_LENGTH;
-                rotation = -18;
+                rotation = -ROTATION_GROUND + BUS_RIGHT_ROTATION;
+            } 
+            
+            // Placement du sprite
+            int base_x = (SCREEN_WIDTH - RECTANGLE_WIDTH) / 2;
+            int car_gap = ROAD_GAP(game_line);
+            int car_size = ROAD_CAR_SIZE(game_line);
+            int nb_cars = ROAD_CAR_NUMBER(game_line);
+            int first_pos = ROAD_FIRST_CAR_POSITION(game_line);
+            int speed = speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
 
-            }
-            for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion
-                if (clock_line[i_line] < 100){
-                    dest_rect.x += (ROAD_FIRST_CAR_POSITION(game_line) - j * (ROAD_GAP(game_line))) * TILE_MOD_WIDTH  + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
+            for (int j = 0; j < nb_cars; ++j) {
+                // La tête du véhicule (case la plus à droite)
+                int car_head_pos = first_pos - j * car_gap;
+                // Position en pixels de la tête
+                float car_head_x = base_x + car_head_pos * TILE_MOD_WIDTH + speed;
+                // Position en pixels de la queue
+                float car_tail_x = car_head_x - (car_size - 1) * TILE_MOD_WIDTH;
+
+                // Afficher si une partie du véhicule est visible ou en train de sortir
+                if (car_tail_x < RECTANGLE_BOTTOM_RIGHT_X && car_head_x > RECTANGLE_TOP_LEFT_X - car_size * TILE_MOD_WIDTH) {
+                    dest_rect.x = (int)car_tail_x;
+                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                 }
-                else {
-                    dest_rect.x += ((10 + ROAD_FIRST_CAR_POSITION(game_line) - j * (ROAD_GAP(game_line)))%10) * TILE_MOD_WIDTH  + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
-                }
-                if (j>0) {
-                    dest_rect.x -= ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
-                }
-                // if (check_collision_joueur(game, &hitbox_rect) == true) {
-                //     printf("collision voiture\n");
-                //     game->sprite_rect.x = 0;
-                //     game->sprite_rect.y = 0;
-                // }
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
-                dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
             }
         }
-        // DESACTIVE
-        else if (false && ROAD_DIRECTION(game_line) == 'g') {  // si la voiture va vers la gauche
+        else if (ROAD_DIRECTION(game_line) == 'g') {  // si la voiture va vers la gauche
             if (ROAD_CAR_SIZE(game_line) != 3) {
                 src_rect.x = CAR_LEFT_POS;
                 src_rect.w = CAR_LEFT_LENGTH;
@@ -335,17 +334,14 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 if (j>0) {
                     dest_rect.x += ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
                 }
-                // hitbox_rect.x = dest_rect.x ;
-                // if (check_collision_joueur(game, &hitbox_rect) == true) {
-                //     printf("collision voiture/n");
-                //     game->sprite_rect.x = 0;
-                //     game->sprite_rect.y = 0;
-                // }
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
-                dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
             }
         }   
-        
+        // if (check_collision_joueur(game, &hitbox_rect) == true) {
+        //     printf("collision voiture\n");
+        //     game->sprite_rect.x = 0;
+        //     game->sprite_rect.y = 0;
+        // }
+        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
     }
 }
 
