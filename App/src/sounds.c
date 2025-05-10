@@ -20,22 +20,29 @@ void play_sound(Mix_Chunk *sound) {
 }
 
 void train_sounds(struct Game *game, char game_state[GS_HEIGHT][GS_WIDTH]) {
-  for (int i = 0; i < GS_HEIGHT; i++) {
-    if (IS_TRAIN(game_state[i])) {  // si ligne de train
-      int canal = i; // Un canal par ligne de train
+  static int last_timer[GS_HEIGHT] = {-1};
 
-      if (TRAIN_TIMER(game_state[i]) == PRE_DRAW_TRAIN) {  // si le train vient de sortir
-        // Vérifie si le son du train n'est pas déjà joué sur ce canal
+  for (int i = 0; i < GS_HEIGHT; i++) {
+    if (IS_TRAIN(game_state[i])) {
+      int canal = i;
+      int timer = TRAIN_TIMER(game_state[i]);
+
+      // Détection du front montant pour PRE_DRAW_TRAIN
+      if (timer == PRE_DRAW_TRAIN && last_timer[i] != PRE_DRAW_TRAIN) {
         if (!Mix_Playing(canal)) {
           Mix_PlayChannel(canal, game->train_sound, 0);
         }
       }
-      else if (TRAIN_TIMER(game_state[i]) == WARNING_TRAIN) {  // si le train va sortir
-        // Vérifie si le son de la cloche n'est pas déjà joué sur ce canal
+      // Détection du front montant pour WARNING_TRAIN
+      else if (timer == WARNING_TRAIN && last_timer[i] != WARNING_TRAIN) {
         if (!Mix_Playing(canal)) {
           Mix_PlayChannel(canal, game->bell_sound, 0);
         }
       }
+
+      last_timer[i] = timer; // met à jour le timer précédent
+    } else {
+      last_timer[i] = -1; // reset si ce n'est plus une ligne de train
     }
   }
 }

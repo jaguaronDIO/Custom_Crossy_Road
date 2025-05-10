@@ -107,11 +107,11 @@ void render_main_sprite(struct Game *game) {
             game->sprite_rect.x = x_sprite_normal + (game->move_dx * ratio);
             game->sprite_rect.y = y_sprite_normal + (game->move_dy * ratio);
         }
-        } else {
-            // Position normale
-            game->sprite_rect.x = x_sprite_normal;
-            game->sprite_rect.y = y_sprite_normal;
-        }
+    } else {
+        // Position normale
+        game->sprite_rect.x = x_sprite_normal;
+        game->sprite_rect.y = y_sprite_normal;
+    }
     
 
     // Calcul du rectangle source en fonction de la direction du sprite
@@ -129,6 +129,8 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
     int rotation = 0; // rotation des sprites pour matche la position de la map A ENLEVER
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source
     SDL_Rect dest_rect = {0, 0, 0, 0}; // Rectangle destination
+
+    
     
     // Affichage des sprites dynamiques, c'est a-dire les troncs, les voitures, les camions et les trains, en fonction du
     // game state. Pour chaque ligne, selon si l'objet se deplace vers la droite ou vers la gauche, on incremente sa position
@@ -143,59 +145,77 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         int timer = TRAIN_TIMER(game_line);
         int train_offset = speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);  // vitesse du train
 
-        if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
-            // Pré-affichage du train à gauche, hors de la fenêtre
-            // Le train commence à -dest_rect.w (hors écran) et arrive à 0 (entrée de la fenêtre)
-            float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
-            dest_rect.x = RECTANGLE_TOP_LEFT_X - dest_rect.w + (int)(ratio * dest_rect.w) + train_offset;
-            dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
-
-            SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
-
-            return; // On ne fait rien d'autre sur cette ligne
-        }
-
         if (TRAIN_DIRECTION(game_line) == 'd') {
+             if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
+                // Pré-affichage du train à gauche, hors de la fenêtre
+                // Le train commence à -dest_rect.w (hors écran) et arrive à 0 (entrée de la fenêtre)
+                float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
+                dest_rect.x = RECTANGLE_TOP_LEFT_X - dest_rect.w + (int)(ratio * dest_rect.w) + train_offset;
+                dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
+
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
+
+                return; // On ne fait rien d'autre sur cette ligne
+            }
+
             if (TRAIN_HEAD_POSITION(game_line) != -1) {  // le train est sur la ligne
                 // Nouveau train : on réinitialise la position de sortie
                 train_exit_pos_line[i_line] = -1;
                 dest_rect.x = RECTANGLE_TOP_LEFT_X + (TRAIN_HEAD_POSITION(game_line)) * TILE_MOD_WIDTH + train_offset;
             } else {  // le train n'est pas sur la ligne ou doit sortir
                 if (train_exit_pos_line[i_line] == -1) {  // le train n'est pas encore sorti
-                    train_exit_pos_line[i_line] = RECTANGLE_TOP_LEFT_X + RECTANGLE_WIDTH;  // position actuelle
+                    train_exit_pos_line[i_line] = RECTANGLE_BOTTOM_RIGHT_X;  // position actuelle
                 } else {
                     train_exit_pos_line[i_line] += train_offset;  // le train continue à avancer
                 }
                 dest_rect.x = train_exit_pos_line[i_line];
             }
-         } //else {  // si le train va vers la gauche
-        //     if (TRAIN_HEAD_POSITION(game_line) != -1) {
-        //         // Nouveau train : on réinitialise la position de sortie
-        //         train_exit_pos[i_line] = 1;
-        //         dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X - (TRAIN_HEAD_POSITION(game_line)) * TILE_MOD_WIDTH - train_offset;
-        //     } else {
-        //         if (train_exit_pos[i_line] == -1) {
-        //             train_exit_pos[i_line] = RECTANGLE_TOP_LEFT_X - train_offset;
-        //         } else {
-        //             train_exit_pos[i_line] -= train_offset;
-        //         }
-        //         dest_rect.x = train_exit_pos[i_line];
-        //     }
-        // }
+         } else {  // si le train va vers la gauche
+            if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
+                // Pré-affichage du train à droite
+                float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
+                //dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X + (int)((1.0 - ratio) * dest_rect.w) - train_offset;
+                dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X + dest_rect.w - (int)(ratio * dest_rect.w) - train_offset;
+
+                dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
+
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
+
+                return;
+            }
+
+            if (TRAIN_HEAD_POSITION(game_line) != -1) {
+                // Nouveau train : on réinitialise la position de sortie
+                train_exit_pos_line[i_line] = -1;
+                dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X - (TRAIN_HEAD_POSITION(game_line)) * TILE_MOD_WIDTH - train_offset;
+             } else {
+                if (train_exit_pos_line[i_line] == -1) {
+                    train_exit_pos_line[i_line] = RECTANGLE_TOP_LEFT_X - dest_rect.w;  // position actuelle
+                } else {
+                    train_exit_pos_line[i_line] -= train_offset;
+                }
+                
+                dest_rect.x = train_exit_pos_line[i_line];
+            }
+
+            if (timer > PRE_DRAW_TRAIN) {
+                dest_rect.w = 0;  // on ne veut pas afficher le train 
+            }
+        }
 
         dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
 
-        // Affichage du rectangle de collision (dest_rect)
+        // Affichage de la hitbox du train
         SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+        SDL_RenderDrawRect(game->renderer, &dest_rect);
+        render_rect_sprites_debug(game->renderer, game, 0);
         // Test des collisions si le sprite est sur la ligne
         if (x == i_line) {
             if (check_collision_with_player(game, &dest_rect) == true) {
                 game->dead = true;  // le joueur est mort
             }
         }
-
-        SDL_RenderDrawRect(game->renderer, &dest_rect);
     }
     // DESACTIVE
     else if (false && IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
@@ -228,8 +248,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             }
         }
         if (!is_player_on_trunk && x == i_line) {
-            game->sprite_rect.x = 0;
-            game->sprite_rect.y = 0;
+            
         }
     }
     // DESACTIVE
@@ -408,7 +427,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
 
 
 // Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprite en raison de la rotation)
-void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {  // TEMPORAIRE
+void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game, int color) {  // TEMPORAIRE
     SDL_Rect marker_rect;
 
     // Centrer le rectangle sur le sprite et l'afficher
@@ -418,7 +437,13 @@ void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {  // 
     marker_rect.h = game->sprite_rect.h;
 
     // Définir la couleur rouge
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+    if (color == 1) {
+        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+    } else if (color == 2) {
+        SDL_SetRenderDrawColor(renderer, 0, 0, 255, 255);
+    } else {
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+    }
 
     // Dessiner le rectangle
     SDL_RenderDrawRect(renderer, &marker_rect);

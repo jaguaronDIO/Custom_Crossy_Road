@@ -612,23 +612,20 @@ int main(int argc, char *argv[]) {
               //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);   // a adapter pour le mode SDL
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
-            adapt_main_sprite_collision(&game);  // adapter le rectangle de collision du sprite principal
-
+            
             // ___________________________________________________
             // __________3) Gestion de l'affichage + collisions___
             // ___________________________________________________
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
-
+            
             render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line);  // affiche les sprites et regarde les collisions avec ceux-ci
-
-
+            
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
 
-            // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
-            render_rect_sprites_debug(game.renderer, &game);
-            // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
+            adapt_main_sprite_collision(&game);  // adapte le sprite principal à la fenêtre de jeu (pour les collisions)
+            render_rect_sprites_debug(&game.renderer, &game, 1);  // affiche les rectangles de collision du sprite principal (temporaire)
             
             // affichage de l'interface
             render_interface(&game, current_score_max, best_score, doom);

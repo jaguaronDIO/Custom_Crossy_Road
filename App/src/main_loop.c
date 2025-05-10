@@ -136,6 +136,17 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
 
 // Sert à modifier le rectangle du sprite principal pour qu'il soit superposé sur l'affichage principal de ce dit sprite
 void adapt_main_sprite_collision(struct Game *game) {
+    // Ajustement de la position du sprite principal
+    int col = y + THRESHOLD;  // colonne du sprite principal
+    game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+    game->sprite_rect.y = (x * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+
+    if (game->is_moving) {
+        float ratio = (float)game->move_progress / game->move_steps;
+        game->sprite_rect.x += (game->move_dx * ratio);
+        game->sprite_rect.y += (game->move_dy * ratio);
+    }
+    
     // Offsets de rotation (calculés par rapport au centre de la texture temporaire)
     int offset_rot_x = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * cos(ROTATION_GROUND * 3.1416 / 180.0f) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * sin(ROTATION_GROUND * 3.1416 / 180.0f)) - (game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2));
     int offset_rot_y = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * sin(ROTATION_GROUND * 3.1416 / 180.0f) + (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * cos(ROTATION_GROUND * 3.1416 / 180.0f)) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2));
