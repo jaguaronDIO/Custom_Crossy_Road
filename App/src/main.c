@@ -560,7 +560,7 @@ int main(int argc, char *argv[]) {
                 cotcotcot = 2;
               }
             }
-            else if (best_score > 100) {
+            else if (best_score > 100 && !doom) {
               difficulty = 1;
               if (cotcotcot == 0) {
                 play_sound(game.cotcot_sound);
@@ -637,9 +637,12 @@ int main(int argc, char *argv[]) {
     
             SDL_Delay(16);
 
-             // _______________________________________________________
-             // _4) Gestion du défilement de la carte et des animations_
-             // ________________________________________________________
+            // _______________________________________________________
+            // _4) Gestion du défilement de la carte et des animations_
+            // ________________________________________________________
+            // Sons
+            train_sounds(&game, game_state);  // vérifie si le train doit faire du bruit
+
 
             if (game.dead) {  // vérifie l'état du personnage (mort ou pas)
                 death = true;
