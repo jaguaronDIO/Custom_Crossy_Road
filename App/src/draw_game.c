@@ -127,11 +127,11 @@ void render_main_sprite(struct Game *game) {
     SDL_RenderCopyEx(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect, -ROTATION_GROUND, NULL, SDL_FLIP_NONE);
 }
 
-void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT]) {
+void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], int car_exit_pos_line[GS_HEIGHT][MATRIX_WIDTH_ACCESS]) {
     bool is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source
     SDL_Rect dest_rect = {0, 0, 0, 0}; // Rectangle destination
-
+    
     // Affichage des sprites dynamiques, c'est a-dire les troncs, les voitures, les camions et les trains, en fonction du
     // game state. Pour chaque ligne, selon si l'objet se deplace vers la droite ou vers la gauche, on incremente sa position
     // en fonction de la vitesse de l'objet, du temps écoulé depuis qu'il est à cette position dans le game state et la direction
@@ -289,18 +289,35 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             int first_pos = ROAD_FIRST_CAR_POSITION(game_line);
             int speed = speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
 
+            // Pour chaque voiture/camion/bus
             for (int j = 0; j < nb_cars; ++j) {
-                // La tête du véhicule (case la plus à droite)
                 int car_head_pos = first_pos - j * car_gap;
-                // Position en pixels de la tête
                 float car_head_x = base_x + car_head_pos * TILE_MOD_WIDTH + speed;
-                // Position en pixels de la queue
-                float car_tail_x = car_head_x - (car_size - 1) * TILE_MOD_WIDTH;
+                float car_tail_x = car_head_x + car_size * TILE_MOD_WIDTH;
 
-                // Afficher si une partie du véhicule est visible ou en train de sortir
-                if (car_tail_x < RECTANGLE_BOTTOM_RIGHT_X && car_head_x > RECTANGLE_TOP_LEFT_X - car_size * TILE_MOD_WIDTH) {
-                    dest_rect.x = (int)car_tail_x;
-                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
+                // Si la tête du véhicule est dans la fenêtre et qu'il n'était pas en train de sortir, on réinitialise la mémoire de sortie
+                if (car_head_pos >= 0 && car_head_pos < MATRIX_WIDTH && car_exit_pos_line[i_line][j] == -1) {
+                    // Voiture "nouvelle" sur la grille
+                    if (car_tail_x < RECTANGLE_BOTTOM_RIGHT_X && car_head_x > RECTANGLE_TOP_LEFT_X - car_size * TILE_MOD_WIDTH) {
+                        dest_rect.x = (int)car_tail_x;
+                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
+                    }
+                }
+                // Si la tête sort à droite, on mémorise la position de sortie et on continue à déplacer les autres voitures de la ligne
+                else if (car_head_pos >= MATRIX_WIDTH || car_exit_pos_line[i_line][j] != -1) {
+                    // Si c'est la première fois qu'elle sort, on mémorise la position de la tête
+                    if (car_exit_pos_line[i_line][j] == -1) {
+                        car_exit_pos_line[i_line][j] = car_head_x;
+                    } else {
+                        car_exit_pos_line[i_line][j] += ROAD_SPEED(game_line); // avancer à la même vitesse
+                    }
+                    float exit_tail_x = car_exit_pos_line[i_line][j] - (car_size - 1) * TILE_MOD_WIDTH;
+                    if (exit_tail_x < RECTANGLE_BOTTOM_RIGHT_X) {
+                        dest_rect.x = (int)exit_tail_x;
+                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
+                    } else {
+                        car_exit_pos_line[i_line][j] = -1; // reset quand tout est sorti
+                    }
                 }
             }
         }
@@ -341,7 +358,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         //     game->sprite_rect.x = 0;
         //     game->sprite_rect.y = 0;
         // }
-        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
     }
 }
 
@@ -356,13 +372,13 @@ void render_light(struct Game *game, int i_line, int timer) {
         source_rect.x = LIGHT_IMAGE_W;  // on prend la deuxième image du sprite si on veut le feu rouge
     }
 
-    light_rect.x = (MATRIX_WIDTH / 2 * TILE_MOD_WIDTH) - ((LIGHT_WIDTH - TILE_MOD_WIDTH) / 2);
+    light_rect.x = ((MATRIX_WIDTH / 2) * TILE_MOD_WIDTH) - (LIGHT_WIDTH / 2);
     light_rect.y = (i_line * TILE_MOD_WIDTH);
     SDL_RenderCopyEx(game->renderer, game->lights, &source_rect, &light_rect, COUNTER_ROTATION_SPRITE, NULL, SDL_FLIP_NONE);
 }
 
 
-void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT]) {
+void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], int car_exit_pos_line[GS_HEIGHT][MATRIX_WIDTH_ACCESS]) {
     // Création d'une texture temporaire transparente
     SDL_Texture *sprite_texture = SDL_CreateTexture(
         game->renderer, 
@@ -396,7 +412,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             }
             }
         } else if (IS_DYNAMIC(game_state[i])) {  // Sprite dynamique sur la ligne
-            render_dynamics_sprite_and_collisions(game, game_state[i], i, clock_line, train_exit_pos_line);
+            render_dynamics_sprite_and_collisions(game, game_state[i], i, clock_line, train_exit_pos_line, car_exit_pos_line);  // afficher le sprite dynamique et gérer les collisions
             // affichage du feu
             if (IS_TRAIN(game_state[i])) {
                 int timer = TRAIN_TIMER(game_state[i]);

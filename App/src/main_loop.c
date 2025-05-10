@@ -268,11 +268,20 @@ void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
     }
 }
 
-void switch_lines(int train_exit_pos_line[GS_HEIGHT]){
+void switch_lines(int train_exit_pos_line[GS_HEIGHT], int car_exit_pos_line[GS_HEIGHT][MATRIX_WIDTH_ACCESS]){
     for (int i=GS_HEIGHT-1; i>0; i--){
         train_exit_pos_line[i] = train_exit_pos_line[i-1];
     }
     train_exit_pos_line[0] = 0;
+
+    for (int i=GS_HEIGHT-1; i>0; i--){
+        for (int j=0; j<MATRIX_WIDTH_ACCESS; j++){
+            car_exit_pos_line[i][j] = car_exit_pos_line[i-1][j];
+        }
+    }
+    for (int j=0; j<MATRIX_WIDTH_ACCESS; j++){
+        car_exit_pos_line[0][j] = -1;
+    }
 }
 
 bool check_collision_with_player(struct Game *game, SDL_Rect *rect) {
