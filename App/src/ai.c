@@ -1,4 +1,5 @@
 #include "dependencies.h"
+#include <stdio.h>
 
 int possible_plays[5][2] = {{-1, 0}, {0, 1}, {0, -1},{0, 0}, {1, 0}}; // haut, droite, gauche, attendre, bas
 char possible_moves[5] = {'z', 'd', 'q', ' ', 's'}; // haut, droite, gauche, attendre, bas
@@ -69,10 +70,16 @@ void ai_update_game_state(int xlength, int ylength, char game_state[xlength][yle
 int eval_score(int x, int y){
     // position x + points pour le centre
     int score = x+9 - 2*x; // conversion de x matriciel à x jeu : 0 -> 9 ... 9 -> 0
-    if (y == 5 || y == 4){ // se mettre au centre = + de points
-        return score + 2;
+    if (y == 5){ // se mettre au centre = + de points
+        return score + 9;
     } 
-    else if (y == 3 || y == 6) { // se mettre a peu près au centre = + de points
+    else if (y == 4 || y == 6) { // se mettre a peu près au centre = + de points
+        return score + 6;
+    }
+    else if (y == 3 || y == 7) { // se mettre a peu près au centre = + de points
+        return score + 3;
+    }
+    else if (y == 2 || y == 8) { // se mettre a peu près au centre = + de points
         return score + 1;
     }
     else {
@@ -102,11 +109,6 @@ void ai_move_window(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficu
 
 int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x, int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]){
     // renvoie le score associé à la position (x,y) 
-
-    // coup non valide
-    if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10){
-        return -1;
-    }
 
     // on est arrivé au bout de la simulation sans mourir (cas de base) 
     if (depth == max_depth){
@@ -244,5 +246,8 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
     }
     *x = best_x;
     *y = best_y;
+    FILE *file = fopen("log.txt", "a");
+    fprintf(file, "move : %c\n", possible_moves[best_index]);
+    fclose(file);
     return possible_moves[best_index]; // renvoie le meilleur coup
 }
