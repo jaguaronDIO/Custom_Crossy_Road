@@ -248,8 +248,6 @@ void check_collision_window(struct Game *game) {
         sprite.y + sprite.h < bounds.y ||          // au-dessus
         sprite.y > bounds.y + bounds.h) {          // en dessous
 
-        // son de mort
-        play_sound(game->dead_sound);
         game->dead = true;  // le joueur est mort
     }
 }

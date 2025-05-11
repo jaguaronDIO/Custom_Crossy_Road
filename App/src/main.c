@@ -655,6 +655,8 @@ int main(int argc, char *argv[]) {
 
             if (game.dead) {  // vérifie l'état du personnage (mort ou pas)
                 death = true;
+                // son de mort
+                play_sound(game.dead_sound);
             }
 
             // Animation du sprite principal

@@ -261,6 +261,9 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.h = TILE_MOD_HEIGHT;
         dest_rect.y = i_line * TILE_MOD_HEIGHT ; // on centre le sprite verticalement à la ligne
 
+        bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la route et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
+        condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la route et se déplace vers le bas avec la moitié du déplacement déjà fait
+
         if (ROAD_DIRECTION(game_line) == 'd') {  // si la route va vers la droite
             // Sélection du sprite
             if (ROAD_CAR_SIZE(game_line) == 1) {  // si c'est une voiture
@@ -326,9 +329,21 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 } else {
                     // Rendu de la voiture
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
+                    
+                    // Affichage de la hitbox de la voiture
+                    // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+                    // SDL_RenderDrawRect(game->renderer, &dest_rect);
+                    // render_rect_sprites_debug(game->renderer, game, 0);
+
+                    // Gestions des collisions
+                    if (condition_check) {
+                        if (check_collision_with_player(game, &dest_rect) == true) {
+                            game->dead = true;  // le joueur est mort
+                        }
+                    }
                 }
 
-                // Supprimer les voitures qui sortent de l'écran
+                // Supprimer et gérer les voitures qui sortent de l'écran
                 for (int k = 0; k < car_exit_rects[i_line].count; k++) {
                     if (car_exit_rects[i_line].cars[k].active) {
                         // Faire avancer la voiture en fonction de sa vitesse
@@ -345,6 +360,18 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         } else {
                             // Rendu de la voiture
                             SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &car_exit_rects[i_line].cars[k].rect, rotation, NULL, SDL_FLIP_NONE);
+                            
+                            // Affichage de la hitbox de la voiture
+                            // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+                            // SDL_RenderDrawRect(game->renderer, &car_exit_rects[i_line].cars[k].rect);
+                            // render_rect_sprites_debug(game->renderer, game, 0);
+
+                            // Gestions des collisions
+                            if (condition_check) {
+                                if (check_collision_with_player(game, &car_exit_rects[i_line].cars[k].rect) == true) {
+                                    game->dead = true;  // le joueur est mort
+                                }
+                            }
                         }
                     }
                 }
@@ -414,16 +441,28 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 } else {
                     // Rendu de la voiture
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
+                    
+                    // Affichage de la hitbox de la voiture
+                    // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+                    // SDL_RenderDrawRect(game->renderer, &dest_rect);
+                    // render_rect_sprites_debug(game->renderer, game, 0);
+
+                    // Gestions des collisions
+                    if (condition_check) {
+                        if (check_collision_with_player(game, &dest_rect) == true) {
+                            game->dead = true;  // le joueur est mort
+                        }
+                    }
                 }
 
-                // Supprimer les voitures qui sortent de l'écran
+                // Supprimer et gérer les voitures qui sortent de l'écran
                 for (int k = 0; k < car_exit_rects[i_line].count; k++) {
                     if (car_exit_rects[i_line].cars[k].active) {
                         // Faire avancer la voiture en fonction de sa vitesse
                         car_exit_rects[i_line].cars[k].rect.x -= car_exit_rects[i_line].cars[k].speed + 1;
 
                         // Vérifier si la voiture est complètement hors de l'écran
-                        if (car_exit_rects[i_line].cars[k].rect.x < RECTANGLE_TOP_LEFT_X - 3*TILE_MOD_WIDTH) {
+                        if (car_exit_rects[i_line].cars[k].rect.x < RECTANGLE_TOP_LEFT_X - 3*TILE_MOD_WIDTH) {  // *3 car les véhicules font jusqu'à 3 cases
                             // Supprimer complètement la voiture de la structure
                             for (int m = k; m < car_exit_rects[i_line].count - 1; m++) {
                                 car_exit_rects[i_line].cars[m] = car_exit_rects[i_line].cars[m + 1]; // Décaler les voitures suivantes
@@ -433,6 +472,18 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         } else {
                             // Rendu de la voiture
                             SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &car_exit_rects[i_line].cars[k].rect, rotation, NULL, SDL_FLIP_NONE);
+                            
+                            // Affichage de la hitbox de la voiture
+                            // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+                            // SDL_RenderDrawRect(game->renderer, &car_exit_rects[i_line].cars[k].rect);
+                            // render_rect_sprites_debug(game->renderer, game, 0);
+
+                            // Gestions des collisions
+                            if (condition_check) {
+                                if (check_collision_with_player(game, &car_exit_rects[i_line].cars[k].rect) == true) {
+                                    game->dead = true;  // le joueur est mort
+                                }
+                            }
                         }
                     }
                 }
