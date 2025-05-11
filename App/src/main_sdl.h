@@ -119,6 +119,8 @@ extern bool death;              // pour le texte de mort
 #define CAR_LEFT_LENGTH 245
 #define TRUNK_LENGTH 270
 #define TRUCK_RIGHT_LENGTH 190
+#define BUS_LENGTH 272
+#define TRAM_LENGTH 265
 // Position d'origine
 #define TRAIN_POS 0
 #define CAR_RIGHT_POS TRAIN_POS + TRAIN_LENGHT
@@ -126,6 +128,8 @@ extern bool death;              // pour le texte de mort
 #define CAR_LEFT_POS TRUCK_LEFT_POS + TRUCK_LEFT_LENGTH
 #define TRUNK_POS CAR_LEFT_POS + CAR_LEFT_LENGTH
 #define TRUCK_RIGHT_POS TRUNK_POS + TRUNK_LENGTH + 5 // on rajoute un léger offset pour garder la meme taille de tronc
+#define BUS_POS 1505
+#define TRAM_POS 1790
 // Rotation des éléments et ajustement position
 #define TRAIN_ROTATION 1
 #define TRAIN_GAP 60
@@ -134,13 +138,14 @@ extern bool death;              // pour le texte de mort
 #define CAR_LEFT_ROTATION -25
 
 #define HEIGHT_MOD_TRUCK 150
-#define OFSSET_TRUCK_Y -45
+#define OFFSET_TRUCK_Y -45
 #define TRUCK_RIGHT_ROTATION -13
 #define TRUCK_LEFT_ROTATION -13
 
-#define OFFSET_BUS_Y -0
-#define BUS_RIGHT_ROTATION -0
-#define BUS_LEFT_ROTATION -0
+#define OFFSET_BUS_Y -45
+#define OFFSET_TRAM_Y -45
+#define BUS_RIGHT_ROTATION -5
+#define TRAM_LEFT_ROTATION -5
 
 // Autre paramètres
 #define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train

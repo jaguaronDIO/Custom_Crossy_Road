@@ -273,17 +273,17 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             }
             else if (ROAD_CAR_SIZE(game_line) == 2) {  // si c'est un camion
                 dest_rect.h = HEIGHT_MOD_TRUCK;
-                dest_rect.y += OFSSET_TRUCK_Y;
+                dest_rect.y += OFFSET_TRUCK_Y;
                 src_rect.x = TRUCK_RIGHT_POS;
                 src_rect.w = TRUCK_RIGHT_LENGTH;
                 rotation = -ROTATION_GROUND + TRUCK_RIGHT_ROTATION;
             }
             else if (ROAD_CAR_SIZE(game_line) == 3) {  // si c'est un bus
                 dest_rect.h = HEIGHT_MOD_TRUCK;
-                dest_rect.y += OFSSET_TRUCK_Y;
-                src_rect.x = TRUCK_RIGHT_POS;
-                src_rect.w = TRUCK_RIGHT_LENGTH;
-                rotation = -ROTATION_GROUND + TRUCK_RIGHT_ROTATION;
+                dest_rect.y += OFFSET_BUS_Y;
+                src_rect.x = BUS_POS;
+                src_rect.w = BUS_LENGTH;
+                rotation = -ROTATION_GROUND + BUS_RIGHT_ROTATION;
             } 
             
             // Placement du sprite
@@ -388,17 +388,17 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             }
             else if (ROAD_CAR_SIZE(game_line) == 2) {  // si c'est un camion
                 dest_rect.h = HEIGHT_MOD_TRUCK;
-                dest_rect.y += OFSSET_TRUCK_Y;
+                dest_rect.y += OFFSET_TRUCK_Y;
                 src_rect.x = TRUCK_LEFT_POS;
                 src_rect.w = TRUCK_LEFT_LENGTH;
                 rotation = -ROTATION_GROUND + TRUCK_LEFT_ROTATION;
             }
-            else if (ROAD_CAR_SIZE(game_line) == 3) {  // si c'est un bus
+            else if (ROAD_CAR_SIZE(game_line) == 3) {  // si c'est un tram :)
                 dest_rect.h = HEIGHT_MOD_TRUCK;
-                dest_rect.y += OFSSET_TRUCK_Y;
-                src_rect.x = TRUCK_LEFT_POS;
-                src_rect.w = TRUCK_LEFT_LENGTH;
-                rotation = -ROTATION_GROUND + TRUCK_LEFT_ROTATION;
+                dest_rect.y += OFFSET_TRAM_Y;
+                src_rect.x = TRAM_POS;
+                src_rect.w = TRAM_LENGTH;
+                rotation = -ROTATION_GROUND + TRAM_LEFT_ROTATION;
             }
 
             // Placement du sprite
