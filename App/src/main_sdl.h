@@ -111,7 +111,7 @@ extern bool death;              // pour le texte de mort
 
 
 // Valeurs pour les sprites en mouvement
-// Positions sur le spriteset (longueur et position)
+// Longueur des sprites sur le spriteset
 #define SPRITE_MV_HEIGHT 180
 #define TRAIN_LENGHT 341
 #define CAR_RIGHT_LENGTH 210
@@ -119,6 +119,7 @@ extern bool death;              // pour le texte de mort
 #define CAR_LEFT_LENGTH 245
 #define TRUNK_LENGTH 270
 #define TRUCK_RIGHT_LENGTH 190
+// Position d'origine
 #define TRAIN_POS 0
 #define CAR_RIGHT_POS TRAIN_POS + TRAIN_LENGHT
 #define TRUCK_LEFT_POS CAR_RIGHT_POS + CAR_RIGHT_LENGTH
@@ -128,18 +129,22 @@ extern bool death;              // pour le texte de mort
 // Rotation des éléments et ajustement position
 #define TRAIN_ROTATION 1
 #define TRAIN_GAP 60
-#define PRE_DRAW_TRAIN 3
-#define WARNING_TRAIN 10
 
 #define CAR_RIGHT_ROTATION -21
 #define CAR_LEFT_ROTATION -25
+
 #define HEIGHT_MOD_TRUCK 150
-#define OFSSET_TRUCK_Y -20
-#define OFFSET_BUS_Y -45
+#define OFSSET_TRUCK_Y -45
 #define TRUCK_RIGHT_ROTATION -13
 #define TRUCK_LEFT_ROTATION -13
-#define BUS_RIGHT_ROTATION -6
-#define BUS_LEFT_ROTATION -6
+
+#define OFFSET_BUS_Y -0
+#define BUS_RIGHT_ROTATION -0
+#define BUS_LEFT_ROTATION -0
+
+// Autre paramètres
+#define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
+#define WARNING_TRAIN 10  // Temps du timer où il faut commencer à afficher le feu rouge
 
 #define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 

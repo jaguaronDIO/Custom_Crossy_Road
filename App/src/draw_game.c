@@ -274,14 +274,16 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             else if (ROAD_CAR_SIZE(game_line) == 2) {  // si c'est un camion
                 dest_rect.h = HEIGHT_MOD_TRUCK;
                 dest_rect.y += OFSSET_TRUCK_Y;
+                src_rect.x = TRUCK_RIGHT_POS;
+                src_rect.w = TRUCK_RIGHT_LENGTH;
                 rotation = -ROTATION_GROUND + TRUCK_RIGHT_ROTATION;
             }
             else if (ROAD_CAR_SIZE(game_line) == 3) {  // si c'est un bus
                 dest_rect.h = HEIGHT_MOD_TRUCK;
-                dest_rect.y += OFFSET_BUS_Y;
+                dest_rect.y += OFSSET_TRUCK_Y;
                 src_rect.x = TRUCK_RIGHT_POS;
                 src_rect.w = TRUCK_RIGHT_LENGTH;
-                rotation = -ROTATION_GROUND + BUS_RIGHT_ROTATION;
+                rotation = -ROTATION_GROUND + TRUCK_RIGHT_ROTATION;
             } 
             
             // Placement du sprite
@@ -387,14 +389,16 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             else if (ROAD_CAR_SIZE(game_line) == 2) {  // si c'est un camion
                 dest_rect.h = HEIGHT_MOD_TRUCK;
                 dest_rect.y += OFSSET_TRUCK_Y;
+                src_rect.x = TRUCK_LEFT_POS;
+                src_rect.w = TRUCK_LEFT_LENGTH;
                 rotation = -ROTATION_GROUND + TRUCK_LEFT_ROTATION;
             }
             else if (ROAD_CAR_SIZE(game_line) == 3) {  // si c'est un bus
                 dest_rect.h = HEIGHT_MOD_TRUCK;
-                dest_rect.y += OFFSET_BUS_Y;
+                dest_rect.y += OFSSET_TRUCK_Y;
                 src_rect.x = TRUCK_LEFT_POS;
                 src_rect.w = TRUCK_LEFT_LENGTH;
-                rotation = -ROTATION_GROUND + BUS_LEFT_ROTATION;
+                rotation = -ROTATION_GROUND + TRUCK_LEFT_ROTATION;
             }
 
             // Placement du sprite
