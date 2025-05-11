@@ -110,7 +110,7 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
         direction = 'd';
     }
     else {
-        direction = 'd';
+        direction = 'g';
     }
     randint = rand()%3;
     int speed = 15 - 3*randint;

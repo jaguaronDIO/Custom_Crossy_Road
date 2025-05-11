@@ -644,7 +644,7 @@ int main(int argc, char *argv[]) {
 
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     
-            SDL_Delay(16);
+            SDL_Delay(FPS_WAIT);
 
             // _______________________________________________________
             // _4) Gestion du défilement de la carte et des animations_

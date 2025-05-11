@@ -19,6 +19,7 @@
 #define WINDOW_TITLE "Crossy Road"
 extern int SCREEN_WIDTH;  // il faut mettre extern car elle sera utilisée dans plusieurs fichiers
 extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initialize_screen_resolution
+#define FPS_WAIT 16
 
 // Pour la position du joueur
 extern int x;
@@ -131,11 +132,14 @@ extern bool death;              // pour le texte de mort
 #define WARNING_TRAIN 10
 
 #define CAR_RIGHT_ROTATION -21
+#define CAR_LEFT_ROTATION -25
 #define HEIGHT_MOD_TRUCK 150
 #define OFSSET_TRUCK_Y -20
 #define OFFSET_BUS_Y -45
 #define TRUCK_RIGHT_ROTATION -13
+#define TRUCK_LEFT_ROTATION -13
 #define BUS_RIGHT_ROTATION -6
+#define BUS_LEFT_ROTATION -6
 
 #define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 
