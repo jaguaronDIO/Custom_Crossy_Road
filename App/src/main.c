@@ -233,6 +233,7 @@ int main(int argc, char *argv[]) {
 
             if (action == 'x') {
                 exit_game = 1;
+                exit_fullscreen();
                 break;
             }
             if (action == 'r') {
