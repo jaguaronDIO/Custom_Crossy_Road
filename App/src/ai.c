@@ -65,7 +65,7 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
     char game_state_copy[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
     char p_matrix_copy[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     copy_matrix(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, game_state_copy);
-    copy_matrix(MATRIX_HEIGHT_ACCESS, GS_WIDTH, p_matrix, p_matrix_copy);
+    copy_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, p_matrix_copy);
 
     if (x < 3) {  // on ne le fait qu'une seule fois vu qu'après on ne bouge plus
         ai_move_window(game_state_copy, difficulty, &x);
@@ -76,6 +76,9 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
     for (int j = 0; j < AI_SPEED; j++) {
         if (clock % background_speed == 0) {
             if (i == 60) {
+                if (x == 9) {
+                    return -1; // le joueur meurt à cause du déplacement de la fenêtre
+                }
                 i = 0;
                 ai_move_window(game_state_copy, difficulty, &x);
             } else {

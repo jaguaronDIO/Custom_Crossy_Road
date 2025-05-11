@@ -1,5 +1,4 @@
 #include "dependencies.h"
-#include "menu.h"
 
 // Déclaration et initialisation des variables globales
 int x = 0, y = 0;   // Position du joueur
@@ -15,6 +14,9 @@ bool paused = false;  // pour le texte de pause
 bool death = false;  // pour le texte de mort
 
 int main(int argc, char *argv[]) {
+
+  FILE *file = fopen("log.txt", "w");
+  fclose(file);
   
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
@@ -162,7 +164,12 @@ int main(int argc, char *argv[]) {
         if (clock % background_speed == 0) {
           if (i == 60) {
             i = 0;
-            move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            if (x == 9) {
+              game_over = 1; // le joueur meurt à cause du déplacement de la fenêtre
+            }
+            else {
+              move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            }
           } else {
             i++;
           }
