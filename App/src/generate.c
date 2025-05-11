@@ -145,7 +145,9 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
 }
 
 void generate_new_line(char* under_line, char* line, int difficulty){
-    // crée une nouvelle ligne en prennant en compte celle d'en dessous
+    // crée une nouvelle ligne en prenant en compte celle d'en dessous
+    // et place éventuellement une pièce sur une ligne de forêt
+
     if (difficulty == 0) {
         if (IS_FOREST(under_line)) {
             generate_line(line, 35, 4, 4, 50);
@@ -189,8 +191,9 @@ void generate_new_line(char* under_line, char* line, int difficulty){
         }
     }
 
-    
 }
+
+
 
 void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength], int difficulty){
     // génère le game_state de départ
@@ -210,3 +213,10 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
         }
     }
 }
+
+
+
+
+
+
+

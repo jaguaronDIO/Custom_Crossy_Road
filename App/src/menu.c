@@ -203,6 +203,8 @@ int print_start_menu(void) {
         } else if (ch == 'x') {
             endwin();
             exit(0);
+        } else if (ch == 'r') {
+            return 1000;                // retour au menu de sélection
         }
     }
 }                                                                              

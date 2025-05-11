@@ -39,6 +39,9 @@ int main(int argc, char *argv[]) {
   setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
 
+
+START:
+  clear();
   int mode_sdl = print_mode_menu();  // 0 pour terminal, 1 pour sdl
 
 
@@ -81,6 +84,10 @@ int main(int argc, char *argv[]) {
 
     while (!start_game) {
         int menu_value = print_start_menu();
+
+        if (menu_value/1000==1){goto START;}
+        
+
         player_mode = menu_value % 10;
         player_skin = menu_value / 10; 
 
