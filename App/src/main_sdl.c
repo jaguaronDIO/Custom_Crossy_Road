@@ -66,6 +66,8 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     Mix_FreeMusic(game->menu_music);
     Mix_FreeMusic(game->game_music);
     Mix_FreeChunk(game->bell_sound);
+    Mix_FreeChunk(game->bell_tram_sound);
+    Mix_FreeChunk(game->klaxon_sound);
     Mix_FreeChunk(game->train_sound);
 
     Mix_HaltMusic();
@@ -303,6 +305,18 @@ bool load_media(struct Game *game) {
     // sons ----------------------------------------------------------------
     game->bell_sound = Mix_LoadWAV("bin/sounds/bell_sound.ogg");
     if (!game->bell_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->bell_tram_sound = Mix_LoadWAV("bin/sounds/cloche_tram.ogg");
+    if (!game->bell_tram_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->klaxon_sound = Mix_LoadWAV("bin/sounds/klaxon.ogg");
+    if (!game->klaxon_sound) {
         fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
         return true;
     }

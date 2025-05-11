@@ -367,6 +367,8 @@ int main(int argc, char *argv[]) {
 
       // sons
       .bell_sound = NULL,
+      .bell_tram_sound = NULL,
+      .klaxon_sound = NULL,
       .train_sound = NULL,
       .plouf_sound = NULL,
       .dead_sound = NULL,

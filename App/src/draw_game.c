@@ -1,6 +1,7 @@
 #include "draw_game.h"
 #include "generate.h"
 #include "main_loop.h"
+#include "sounds.h"
 
 
 void render_ground(struct Game *game, int *tiles, int y_offset, int x_offset) {
@@ -260,25 +261,26 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.w = TILE_MOD_WIDTH*ROAD_CAR_SIZE(game_line);
         dest_rect.h = TILE_MOD_HEIGHT;
         dest_rect.y = i_line * TILE_MOD_HEIGHT ; // on centre le sprite verticalement à la ligne
+        int type = ROAD_CAR_SIZE(game_line); // type de véhicule
 
         bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la route et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
         condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la route et se déplace vers le bas avec la moitié du déplacement déjà fait
 
         if (ROAD_DIRECTION(game_line) == 'd') {  // si la route va vers la droite
             // Sélection du sprite
-            if (ROAD_CAR_SIZE(game_line) == 1) {  // si c'est une voiture
+            if (type == 1) {  // si c'est une voiture
                 src_rect.x = CAR_RIGHT_POS;
                 src_rect.w = CAR_RIGHT_LENGTH;
                 rotation = -ROTATION_GROUND + CAR_RIGHT_ROTATION;
             }
-            else if (ROAD_CAR_SIZE(game_line) == 2) {  // si c'est un camion
+            else if (type == 2) {  // si c'est un camion
                 dest_rect.h = HEIGHT_MOD_TRUCK;
                 dest_rect.y += OFFSET_TRUCK_Y;
                 src_rect.x = TRUCK_RIGHT_POS;
                 src_rect.w = TRUCK_RIGHT_LENGTH;
                 rotation = -ROTATION_GROUND + TRUCK_RIGHT_ROTATION;
             }
-            else if (ROAD_CAR_SIZE(game_line) == 3) {  // si c'est un bus
+            else if (type == 3) {  // si c'est un bus
                 dest_rect.h = HEIGHT_MOD_TRUCK;
                 dest_rect.y += OFFSET_BUS_Y;
                 src_rect.x = BUS_POS;
@@ -341,6 +343,19 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     if (condition_check) {
                         if (check_collision_with_player(game, &dest_rect) == true) {
                             game->dead = true;  // le joueur est mort
+                        } else {
+                            // Vérifier si le joueur est dans la case suivante selon le déplacement du sprite dynamique
+                            int next_x = dest_rect.x + (ROAD_DIRECTION(game_line) == 'd' ? TILE_MOD_WIDTH : -TILE_MOD_WIDTH);
+                            int next_y = dest_rect.y;
+
+                            SDL_Rect next_rect = {next_x, next_y, dest_rect.w, dest_rect.h};
+                            if (check_collision_with_player(game, &next_rect)) {
+                                if (type == 3) {
+                                    play_sound_once(game->bell_tram_sound);  // Jouer le son de la clochette
+                                } else {
+                                    play_sound_once(game->klaxon_sound);  // Jouer le son du klaxon
+                                }
+                            }
                         }
                     }
                 }
@@ -381,19 +396,19 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         }
         else if (ROAD_DIRECTION(game_line) == 'g') {  // si la voiture va vers la gauche
             // Sélection du sprite
-            if (ROAD_CAR_SIZE(game_line) == 1) {  // si c'est une voiture
+            if (type == 1) {  // si c'est une voiture
                 src_rect.x = CAR_LEFT_POS;
                 src_rect.w = CAR_LEFT_LENGTH;
                 rotation = -ROTATION_GROUND + CAR_LEFT_ROTATION;
             }
-            else if (ROAD_CAR_SIZE(game_line) == 2) {  // si c'est un camion
+            else if (type == 2) {  // si c'est un camion
                 dest_rect.h = HEIGHT_MOD_TRUCK;
                 dest_rect.y += OFFSET_TRUCK_Y;
                 src_rect.x = TRUCK_LEFT_POS;
                 src_rect.w = TRUCK_LEFT_LENGTH;
                 rotation = -ROTATION_GROUND + TRUCK_LEFT_ROTATION;
             }
-            else if (ROAD_CAR_SIZE(game_line) == 3) {  // si c'est un tram :)
+            else if (type == 3) {  // si c'est un tram :)
                 dest_rect.h = HEIGHT_MOD_TRUCK;
                 dest_rect.y += OFFSET_TRAM_Y;
                 src_rect.x = TRAM_POS;
@@ -455,6 +470,19 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     if (condition_check) {
                         if (check_collision_with_player(game, &dest_rect) == true) {
                             game->dead = true;  // le joueur est mort
+                        } else {
+                            // Vérifier si le joueur est dans la case suivante selon le déplacement du sprite dynamique
+                            int next_x = dest_rect.x + (ROAD_DIRECTION(game_line) == 'd' ? TILE_MOD_WIDTH : -TILE_MOD_WIDTH);
+                            int next_y = dest_rect.y;
+
+                            SDL_Rect next_rect = {next_x, next_y, dest_rect.w, dest_rect.h};
+                            if (check_collision_with_player(game, &next_rect)) {
+                                if (type == 3) {
+                                    play_sound_once(game->bell_tram_sound);  // Jouer le son de la clochette
+                                } else {
+                                    play_sound_once(game->klaxon_sound);  // Jouer le son du klaxon
+                                }
+                            }
                         }
                     }
                 }

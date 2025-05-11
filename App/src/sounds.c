@@ -27,13 +27,13 @@ void train_sounds(struct Game *game, char game_state[GS_HEIGHT][GS_WIDTH]) {
       int canal = i;
       int timer = TRAIN_TIMER(game_state[i]);
 
-      // Détection du front montant pour PRE_DRAW_TRAIN
+      // Détection si son déjà en cours pour PRE_DRAW_TRAIN
       if (timer == PRE_DRAW_TRAIN && last_timer[i] != PRE_DRAW_TRAIN) {
         if (!Mix_Playing(canal)) {
           Mix_PlayChannel(canal, game->train_sound, 0);
         }
       }
-      // Détection du front montant pour WARNING_TRAIN
+      // Détection si son déjà en cours pour WARNING_TRAIN
       else if (timer == WARNING_TRAIN && last_timer[i] != WARNING_TRAIN) {
         if (!Mix_Playing(canal)) {
           Mix_PlayChannel(canal, game->bell_sound, 0);
@@ -43,6 +43,17 @@ void train_sounds(struct Game *game, char game_state[GS_HEIGHT][GS_WIDTH]) {
       last_timer[i] = timer; // met à jour le timer précédent
     } else {
       last_timer[i] = -1; // reset si ce n'est plus une ligne de train
+    }
+  }
+}
+
+void play_sound_once(Mix_Chunk *sound) {
+  if (mute) {  // ne pas jouer le son si mode mute
+    return;
+  }
+  if (!already_playing(sound)) {
+    if (Mix_PlayChannel(-1, sound, 0) == -1) {
+      fprintf(stderr, "Error playing Sound : %s\n", Mix_GetError());
     }
   }
 }

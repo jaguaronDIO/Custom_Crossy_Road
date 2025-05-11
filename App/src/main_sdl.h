@@ -231,6 +231,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect sprite_egg_rect;
 
     Mix_Chunk *bell_sound;
+    Mix_Chunk *bell_tram_sound;
+    Mix_Chunk *klaxon_sound;
     Mix_Chunk *train_sound;
     Mix_Chunk *plouf_sound;
     Mix_Chunk *dead_sound;
