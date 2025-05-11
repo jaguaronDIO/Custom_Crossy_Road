@@ -266,27 +266,27 @@ void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
     }
 }
 
-void switch_lines(int train_exit_pos_line[GS_HEIGHT], CarRectList car_exit_rects[GS_HEIGHT]) {
+void switch_lines(int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT]) {
     // Décaler les lignes vers le bas
     for (int i = GS_HEIGHT - 1; i > 0; i--) {
         train_exit_pos_line[i] = train_exit_pos_line[i - 1];
-        car_exit_rects[i] = car_exit_rects[i - 1];
+        save_exit_rects[i] = save_exit_rects[i - 1];
 
         // Mettre à jour la position verticale des voitures dans la nouvelle ligne
-        for (int j = 0; j < car_exit_rects[i].count; j++) {
-            car_exit_rects[i].cars[j].rect.y += TILE_MOD_HEIGHT;
+        for (int j = 0; j < save_exit_rects[i].count; j++) {
+            save_exit_rects[i].save[j].rect.y += TILE_MOD_HEIGHT;
         }
     }
     train_exit_pos_line[0] = 0;
 
     // Pour la partie voiture
-    car_exit_rects[0].count = 0;
+    save_exit_rects[0].count = 0;
 
     // Réinitialiser les voitures de la première ligne
     for (int j = 0; j < MATRIX_WIDTH; j++) {
-        car_exit_rects[0].cars[j].active = 0;
-        car_exit_rects[0].cars[j].id = -1; // ID invalide pour indiquer qu'il n'y a pas de voiture
-        car_exit_rects[0].cars[j].speed = 0; // Réinitialiser la vitesse
+        save_exit_rects[0].save[j].active = 0;
+        save_exit_rects[0].save[j].id = -1; // ID invalide pour indiquer qu'il n'y a pas de voiture
+        save_exit_rects[0].save[j].speed = 0; // Réinitialiser la vitesse
     }
 }
 

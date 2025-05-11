@@ -404,7 +404,7 @@ int main(int argc, char *argv[]) {
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
     int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};
     int train_exit_pos_line[GS_HEIGHT] = {0};  // pour la position de sortie des trains
-    CarRectList car_exit_rects[GS_HEIGHT];  // pour la position de sortie des voitures
+    SaveRectList save_exit_rects[GS_HEIGHT];  // pour la position de sortie des voitures
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     initialize_interface(&game);  // initialisation de l'interface
 
@@ -539,10 +539,10 @@ int main(int argc, char *argv[]) {
           }
           // réinitialisation de la position de sortie des voitures
           for (int i = 0; i < GS_HEIGHT; i++) {
-            car_exit_rects[i].count = 0;
+            save_exit_rects[i].count = 0;
             for (int j = 0; j < MATRIX_WIDTH; j++) {
-                car_exit_rects[i].cars[j].active = 0;
-                car_exit_rects[i].cars[j].id = 0;
+                save_exit_rects[i].save[j].active = 0;
+                save_exit_rects[i].save[j].id = 0;
             }
           }
 
@@ -632,7 +632,7 @@ int main(int argc, char *argv[]) {
             
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, car_exit_rects);  // affiche les sprites et regarde les collisions avec ceux-ci
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects);  // affiche les sprites et regarde les collisions avec ceux-ci
             
             adapt_main_sprite_collision_second(&game);
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
@@ -690,7 +690,7 @@ int main(int argc, char *argv[]) {
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
                 switch_clocks(clock_line, clock_sprite);
-                switch_lines(train_exit_pos_line, car_exit_rects);  // on met à jour les positions de sortie des trains et voitures
+                switch_lines(train_exit_pos_line, save_exit_rects);  // on met à jour les positions de sortie des trains et voitures
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
             }
           // ___________________________________________________

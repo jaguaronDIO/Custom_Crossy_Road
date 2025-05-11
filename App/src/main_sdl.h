@@ -155,15 +155,15 @@ extern bool death;              // pour le texte de mort
 
 typedef struct {
     SDL_Rect rect;
-    int active; // 1 si la voiture est encore visible, 0 sinon
-    int id; // identifiant de la voiture
-    int speed; // vitesse de la voiture sur la route
-} CarRect;
+    int active; // 1 si l'élément est encore visible, 0 sinon
+    int id; // identifiant de l'élément
+    int speed; // vitesse de l'élément sur la route/rivière
+} SaveRect;
 
 typedef struct {
-    CarRect cars[MATRIX_WIDTH]; // à définir selon le max possible de voitures sur une ligne
+    SaveRect save[MATRIX_WIDTH]; // à définir selon le max possible d'éléments sur une ligne
     int count;
-} CarRectList;
+} SaveRectList;
 
 // ---------------------------------------------------
 
