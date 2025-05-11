@@ -127,7 +127,7 @@ void render_main_sprite(struct Game *game) {
     SDL_RenderCopyEx(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect, -ROTATION_GROUND, NULL, SDL_FLIP_NONE);
 }
 
-void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], int car_exit_pos_line[GS_HEIGHT][MATRIX_WIDTH_ACCESS]) {
+void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], CarRectList car_exit_rects[GS_HEIGHT]) {
     bool is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source
     SDL_Rect dest_rect = {0, 0, 0, 0}; // Rectangle destination
@@ -282,77 +282,106 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             } 
             
             // Placement du sprite
-            int base_x = (SCREEN_WIDTH - RECTANGLE_WIDTH) / 2;
-            int car_gap = ROAD_GAP(game_line);
-            int car_size = ROAD_CAR_SIZE(game_line);
-            int nb_cars = ROAD_CAR_NUMBER(game_line);
-            int first_pos = ROAD_FIRST_CAR_POSITION(game_line);
-            int speed = speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
-
             // Pour chaque voiture/camion/bus
-            for (int j = 0; j < nb_cars; ++j) {
-                int car_head_pos = first_pos - j * car_gap;
-                float car_head_x = base_x + car_head_pos * TILE_MOD_WIDTH + speed;
-                float car_tail_x = car_head_x + car_size * TILE_MOD_WIDTH;
+            for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) {
+                int car_x;
 
-                // Si la tête du véhicule est dans la fenêtre et qu'il n'était pas en train de sortir, on réinitialise la mémoire de sortie
-                if (car_head_pos >= 0 && car_head_pos < MATRIX_WIDTH && car_exit_pos_line[i_line][j] == -1) {
-                    // Voiture "nouvelle" sur la grille
-                    if (car_tail_x < RECTANGLE_BOTTOM_RIGHT_X && car_head_x > RECTANGLE_TOP_LEFT_X - car_size * TILE_MOD_WIDTH) {
-                        dest_rect.x = (int)car_tail_x;
-                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
-                    }
+                // Calcul de la position horizontale de la voiture
+                int base_position = (ROAD_FIRST_CAR_POSITION(game_line) - j * ROAD_GAP(game_line)) % MATRIX_WIDTH_ACCESS;
+                if (base_position < 0) {
+                    base_position += MATRIX_WIDTH_ACCESS; // Gérer les indices négatifs
                 }
-                // Si la tête sort à droite, on mémorise la position de sortie et on continue à déplacer les autres voitures de la ligne
-                else if (car_head_pos >= MATRIX_WIDTH || car_exit_pos_line[i_line][j] != -1) {
-                    // Si c'est la première fois qu'elle sort, on mémorise la position de la tête
-                    if (car_exit_pos_line[i_line][j] == -1) {
-                        car_exit_pos_line[i_line][j] = car_head_x;
-                    } else {
-                        car_exit_pos_line[i_line][j] += ROAD_SPEED(game_line); // avancer à la même vitesse
+
+                car_x = base_position * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
+
+                // Ajustement pour les voitures suivantes
+                if (j > 0) {
+                    car_x -= ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
+                }
+
+                // Calcul de la position finale
+                dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH) / 2 + car_x;
+
+                // Vérifier si la voiture atteint la dernière case
+                // Vérifier si la voiture atteint la dernière case
+                if (base_position == MATRIX_WIDTH_ACCESS - 1) {
+                    // Vérifier si la voiture est déjà dans car_exit_rects
+                    bool already_in_list = false;
+                    for (int k = 0; k < car_exit_rects[i_line].count; k++) {
+                        if (car_exit_rects[i_line].cars[k].id == j) { // Vérifier uniquement l'ID
+                            already_in_list = true;
+                            break;
+                        }
                     }
-                    float exit_tail_x = car_exit_pos_line[i_line][j] - (car_size - 1) * TILE_MOD_WIDTH;
-                    if (exit_tail_x < RECTANGLE_BOTTOM_RIGHT_X) {
-                        dest_rect.x = (int)exit_tail_x;
-                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
-                    } else {
-                        car_exit_pos_line[i_line][j] = -1; // reset quand tout est sorti
+
+                    // Ajouter la voiture à car_exit_rects si elle n'y est pas déjà
+                    if (!already_in_list && car_exit_rects[i_line].count < MATRIX_WIDTH) {
+                        int ind = car_exit_rects[i_line].count;
+                        car_exit_rects[i_line].cars[ind].rect = dest_rect;
+                        car_exit_rects[i_line].cars[ind].active = 1;
+                        car_exit_rects[i_line].cars[ind].id = j; // Attribuer l'identifiant à la voiture
+                        car_exit_rects[i_line].count++;
+                        car_exit_rects[i_line].cars[ind].speed = SPEED(ROAD_SPEED(game_line)) / 16;
+                    }
+                } else {
+                    // Rendu de la voiture
+                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
+                }
+
+                // Supprimer les voitures qui sortent de l'écran
+                for (int k = 0; k < car_exit_rects[i_line].count; k++) {
+                    if (car_exit_rects[i_line].cars[k].active) {
+                        // Faire avancer la voiture en fonction de sa vitesse
+                        car_exit_rects[i_line].cars[k].rect.x += car_exit_rects[i_line].cars[k].speed + 1;
+
+                        // Vérifier si la voiture est complètement hors de l'écran
+                        if (car_exit_rects[i_line].cars[k].rect.x > RECTANGLE_BOTTOM_RIGHT_X + TILE_MOD_WIDTH) {
+                            // Supprimer complètement la voiture de la structure
+                            for (int m = k; m < car_exit_rects[i_line].count - 1; m++) {
+                                car_exit_rects[i_line].cars[m] = car_exit_rects[i_line].cars[m + 1]; // Décaler les voitures suivantes
+                            }
+                            car_exit_rects[i_line].count--; // Réduire le compteur
+                            k--; // Réajuster l'indice après suppression
+                        } else {
+                            // Rendu de la voiture
+                            SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &car_exit_rects[i_line].cars[k].rect, rotation, NULL, SDL_FLIP_NONE);
+                        }
                     }
                 }
             }
         }
-        else if (ROAD_DIRECTION(game_line) == 'g') {  // si la voiture va vers la gauche
-            if (ROAD_CAR_SIZE(game_line) != 3) {
-                src_rect.x = CAR_LEFT_POS;
-                src_rect.w = CAR_LEFT_LENGTH;
-                if (ROAD_CAR_SIZE(game_line) == 1){
-                    rotation = -37;
-                }
-                else{
-                    dest_rect.h *= 1.25;
-                    rotation = -25;
-                    dest_rect.y -= 20;
-                }
-            }
-            else {
-                dest_rect.h = TILE_MOD_HEIGHT*1.5;
-                dest_rect.y -= 35;
-                src_rect.x = TRUCK_LEFT_POS;
-                src_rect.w = TRUCK_LEFT_LENGTH;
-                rotation = -18;
-            }
-            for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion
-                if (clock_line[i_line] < 100){
-                    dest_rect.x += (ROAD_FIRST_CAR_POSITION(game_line) + j * (ROAD_GAP(game_line))) * TILE_MOD_WIDTH  - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
-                }
-                else {
-                    dest_rect.x += ((ROAD_FIRST_CAR_POSITION(game_line) + j * (ROAD_GAP(game_line)))%10) * TILE_MOD_WIDTH  - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
-                } 
-                if (j>0) {
-                    dest_rect.x += ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
-                }
-            }
-        }   
+        // else if (ROAD_DIRECTION(game_line) == 'g') {  // si la voiture va vers la gauche
+        //     if (ROAD_CAR_SIZE(game_line) != 3) {
+        //         src_rect.x = CAR_LEFT_POS;
+        //         src_rect.w = CAR_LEFT_LENGTH;
+        //         if (ROAD_CAR_SIZE(game_line) == 1){
+        //             rotation = -37;
+        //         }
+        //         else{
+        //             dest_rect.h *= 1.25;
+        //             rotation = -25;
+        //             dest_rect.y -= 20;
+        //         }
+        //     }
+        //     else {
+        //         dest_rect.h = TILE_MOD_HEIGHT*1.5;
+        //         dest_rect.y -= 35;
+        //         src_rect.x = TRUCK_LEFT_POS;
+        //         src_rect.w = TRUCK_LEFT_LENGTH;
+        //         rotation = -18;
+        //     }
+        //     for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) { // pour chaque voiture/camion
+        //         if (clock_line[i_line] < 100){
+        //             dest_rect.x += (ROAD_FIRST_CAR_POSITION(game_line) + j * (ROAD_GAP(game_line))) * TILE_MOD_WIDTH  - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
+        //         }
+        //         else {
+        //             dest_rect.x += ((ROAD_FIRST_CAR_POSITION(game_line) + j * (ROAD_GAP(game_line)))%10) * TILE_MOD_WIDTH  - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
+        //         } 
+        //         if (j>0) {
+        //             dest_rect.x += ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
+        //         }
+        //     }
+        // }   
         // if (check_collision_joueur(game, &hitbox_rect) == true) {
         //     printf("collision voiture\n");
         //     game->sprite_rect.x = 0;
@@ -378,7 +407,7 @@ void render_light(struct Game *game, int i_line, int timer) {
 }
 
 
-void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], int car_exit_pos_line[GS_HEIGHT][MATRIX_WIDTH_ACCESS]) {
+void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], CarRectList car_exit_rects[GS_HEIGHT]) {
     // Création d'une texture temporaire transparente
     SDL_Texture *sprite_texture = SDL_CreateTexture(
         game->renderer, 
@@ -412,7 +441,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             }
             }
         } else if (IS_DYNAMIC(game_state[i])) {  // Sprite dynamique sur la ligne
-            render_dynamics_sprite_and_collisions(game, game_state[i], i, clock_line, train_exit_pos_line, car_exit_pos_line);  // afficher le sprite dynamique et gérer les collisions
+            render_dynamics_sprite_and_collisions(game, game_state[i], i, clock_line, train_exit_pos_line, car_exit_rects);  // afficher le sprite dynamique et gérer les collisions
             // affichage du feu
             if (IS_TRAIN(game_state[i])) {
                 int timer = TRAIN_TIMER(game_state[i]);

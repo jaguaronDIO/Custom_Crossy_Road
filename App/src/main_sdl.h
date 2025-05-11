@@ -139,6 +139,18 @@ extern bool death;              // pour le texte de mort
 
 #define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 
+typedef struct {
+    SDL_Rect rect;
+    int active; // 1 si la voiture est encore visible, 0 sinon
+    int id; // identifiant de la voiture
+    int speed; // vitesse de la voiture sur la route
+} CarRect;
+
+typedef struct {
+    CarRect cars[MATRIX_WIDTH]; // à définir selon le max possible de voitures sur une ligne
+    int count;
+} CarRectList;
+
 // ---------------------------------------------------
 
 // rotation du sol
