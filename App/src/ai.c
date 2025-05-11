@@ -4,6 +4,67 @@ int possible_plays[5][2] = {{-1, 0}, {0, 1}, {0, -1},{0, 0}, {1, 0}}; // haut, d
 char possible_moves[5] = {'z', 'd', 'q', ' ', 's'}; // haut, droite, gauche, attendre, bas
 char new_line[GS_WIDTH] = {'s', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|'}; // ligne d'arbre pour bloquer les prédictions de l'IA vu que la génération est aléatoire
 
+
+void ai_update_river(char* river){
+    // met à jour la rivière du game_state
+    if (CURRENT_SPEED(RIVER_SPEED(river)) == SPEED(RIVER_SPEED(river))) {
+        SET_CURRENT_SPEED(RIVER_SPEED(river), 0);
+        if (RIVER_TRUNK_NUMBER(river) == 2){
+            RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 0) + 1;
+            
+            int next_position = RIVER_ITH_TRUNK_POSITION(river, 1) + 1;
+            if (next_position - RIVER_ITH_TRUNK_SIZE(river, 1) >= 9){
+                RIVER_ITH_TRUNK_POSITION(river, 1) = RIVER_ITH_TRUNK_POSITION(river, 0);
+                RIVER_ITH_TRUNK_SIZE(river, 1) = RIVER_ITH_TRUNK_SIZE(river, 0);
+                if (RIVER_ITH_TRUNK_POSITION(river, 1) - RIVER_ITH_TRUNK_SIZE(river, 1) < 1) {
+                    RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 1) - RIVER_ITH_TRUNK_SIZE(river, 1) - 1; 
+                }
+                else {
+                    RIVER_ITH_TRUNK_POSITION(river, 0) = 0;
+                }
+                RIVER_ITH_TRUNK_SIZE(river, 0) = 1;
+            }
+            else {
+                RIVER_ITH_TRUNK_POSITION(river, 1) = next_position;
+            }
+
+        }
+        else {
+            RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 0) + 1;
+            RIVER_ITH_TRUNK_POSITION(river, 1) = RIVER_ITH_TRUNK_POSITION(river, 1) + 1;
+            int next_position = RIVER_ITH_TRUNK_POSITION(river, 2) + 1;
+            if (next_position - RIVER_ITH_TRUNK_SIZE(river, 2) >= 9){
+                RIVER_TRUNK_NUMBER(river) = 2;
+            }
+            else {
+                RIVER_ITH_TRUNK_POSITION(river, 2) = next_position;
+            }
+        }
+    }
+    else {
+        SET_CURRENT_SPEED(RIVER_SPEED(river), CURRENT_SPEED(RIVER_SPEED(river))+1);
+    }
+}
+
+
+void ai_update_game_state(int xlength, int ylength, char game_state[xlength][ylength]){
+    // met à jour l'entiereté du game_state
+    for (int i = 0; i < xlength; i++){
+        if (IS_DYNAMIC(game_state[i])){
+            if (IS_ROAD(game_state[i])){
+                update_road(game_state[i]);
+            }
+            else if (IS_RIVER(game_state[i])) {
+                ai_update_river(game_state[i]);
+            }
+            else {
+                update_train(game_state[i]);
+            }
+        }
+    }
+
+}
+
 // fonction d'évaluation du minimax
 int eval_score(int x, int y){
     // position x + points pour le centre
@@ -19,7 +80,7 @@ int eval_score(int x, int y){
     }
 }
 
-void ai_player_on_trunk(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int x, int *y){
+void ai_player_on_trunk(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int *y){
     // Met à jour la position du joueur s'il est sur une bûche
   if (IS_RIVER(game_state[x]) && CURRENT_SPEED(RIVER_SPEED(game_state[x])) == SPEED(RIVER_SPEED(game_state[x]))) {
     if (RIVER_DIRECTION(game_state[x]) == 'g' ) { // Si la direction est gauche
@@ -55,7 +116,6 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
     // on a déjà fait ce coup
     if (mem_matrix[x][y][depth] == 1){
         return -1;
-    
     }
 
     // on se souvient des positions d'appel de la fonction pour pouvoir les stocker ensuite dans la mem matrix si le chemin est valide
@@ -84,8 +144,8 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
             } else {
                 i++;
             }
-            ai_player_on_trunk(game_state_copy, p_matrix_copy, x, &y);
-            update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy);
+            ai_player_on_trunk(game_state_copy, x, &y);
+            ai_update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy);
             create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
             if (depth == 0) { // logs
                 FILE *file = fopen("log.txt", "a");
