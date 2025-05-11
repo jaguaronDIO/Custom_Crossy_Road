@@ -66,6 +66,7 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
                     if (player_skin==0){mvprintw(draw_x, draw_y, "%ls", L"🐔"); break;}
                     if (player_skin==1){mvprintw(draw_x, draw_y, "%ls", L"🦑"); break;}
                     if (player_skin==2){mvprintw(draw_x, draw_y, "%ls", L"🦐"); break;}
+                case 'C': mvprintw(draw_x, draw_y, "%ls", L"🪙"); break;
                 case 'o': mvprintw(draw_x, draw_y, "%ls", L"🗿"); break;
                 case '|': mvprintw(draw_x, draw_y, "%ls", L"🌳"); break;
                 case '#': mvprintw(draw_x, draw_y, "%ls", L"🌱"); break;
@@ -181,7 +182,6 @@ void log_p_matrix(int xlength, int ylength, char matrix[xlength][ylength], FILE 
   }
   fprintf(file, "\n");
 }
-
 
 void print_array_digits(int length, char array[length]) {
   // affiche un tableau de nombres
