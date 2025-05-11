@@ -147,6 +147,8 @@ extern bool death;              // pour le texte de mort
 #define BUS_RIGHT_ROTATION -5
 #define TRAM_LEFT_ROTATION -5
 
+#define LOG_ROTATION -21
+
 // Autre paramètres
 #define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
 #define WARNING_TRAIN 10  // Temps du timer où il faut commencer à afficher le feu rouge

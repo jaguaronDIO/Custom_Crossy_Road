@@ -221,16 +221,15 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             }
         }
     }
-    // DESACTIVE
-    else if (false && IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
-        for (int j = 0; j < RIVER_TRUNK_NUMBER(game_line); ++j) { // pour chaque tronc
+    else if (IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
+        src_rect.x = TRUNK_POS;
+        src_rect.w = TRUNK_LENGTH;
+        dest_rect.w = TILE_WIDTH + 5;
+        dest_rect.h = TILE_MOD_HEIGHT;
+
+        is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc, initialisé à faux
+        for (int j = 0; j < RIVER_TRUNK_NUMBER(game_line); j++) { // pour chaque tronc
             for (int k = RIVER_ITH_TRUNK_SIZE(game_line, j); k > 0; k--) { // pour chaque case du tronc
-                SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
-                src_rect.x = TRUNK_POS;
-                src_rect.w = TRUNK_LENGTH;
-                //rotation = -33;
-                dest_rect.w = TILE_WIDTH + 5;
-                dest_rect.h = TILE_MOD_HEIGHT;
                 dest_rect.y = i_line * TILE_MOD_HEIGHT;
                 if (RIVER_DIRECTION(game_line) == 'd') {  // si la rivière va vers la droite
                     dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
@@ -242,17 +241,17 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     dest_rect.x -= (RIVER_ITH_TRUNK_POSITION(game_line, j) + k) * TILE_MOD_WIDTH;
                     dest_rect.x -= speed_sprite(RIVER_SPEED(game_line),i_line, clock_line);
                 }
-                // if ((check_collision_joueur(game, &hitbox_rect) == true) && (is_player_on_trunk == false)) {
-                //     SDL_SetRenderDrawColor(game->renderer, 0, 255, 0, 255);
-                //     printf("\nx: %d, y: %d, buche :%d, pos_joueur:%d\n", dest_rect.x, dest_rect.y, RIVER_ITH_TRUNK_POSITION(game_line, j) - (k-1), y);
-                //     game->sprite_rect.x = dest_rect.x;
-                //     is_player_on_trunk = true;
-                // }
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND, NULL, SDL_FLIP_NONE);
+                if ((check_collision_with_player(game, &dest_rect) == true) && (x == i_line)) { // si le joueur est sur le tronc
+                    is_player_on_trunk = true;
+                }
+                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
             }
         }
-        if (!is_player_on_trunk && x == i_line) {
-            
+        bool condition_check = (x == i_line && !(game->is_moving && (game->move_dy == -TILE_MOD_HEIGHT || game->move_dy == TILE_MOD_HEIGHT)));  // si le joueur est sur la ligne de la rivière et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
+        if (!is_player_on_trunk && condition_check) { // si le joueur n'est pas sur le tronc et est sur la ligne de la rivière
+            printf("Collision avec la rivière : ligne %d, xline : %d\n, x : %d, y : %d\n", i_line, x, game->sprite_rect.x, game->sprite_rect.y);
+            game->dead = true;  // le joueur est mort
+            play_sound(game->plouf_sound);
         }
     }
     else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a au moins un véhicule
