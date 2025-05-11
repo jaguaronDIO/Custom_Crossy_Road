@@ -55,17 +55,17 @@ char print_death_screen(int best_score, int current_score, int start_game) {
     getmaxyx(stdscr, rows, cols);
 
     int logo_lines = 35;
-    int start_y = (rows - logo_lines) / 2;
+    int start_y = (rows - logo_lines) / 2 -7 ;
 
     for (int i = 0; i < logo_lines; i++) {
         int x = (cols - strlen(POULE[i])) / 2;
         mvprintw(start_y + i, x, "%s", POULE[i]);
     }
 
-    mvprintw(start_y + logo_lines + 1, (cols - 40) / 2, "Vous êtes mort ! Votre score : %d", best_score);
-    mvprintw(start_y + logo_lines + 3, (cols - 30) / 2, "Appuyez sur 'x' pour quitter");
-    mvprintw(start_y + logo_lines + 4, (cols - 45) / 2, "Appuyez sur 'r' pour retourner au menu de sélection");
-    mvprintw(start_y + logo_lines + 5, (cols - 40) / 2, "Appuyez sur 'ESPACE' pour relancer une partie");
+    mvprintw(start_y + logo_lines + 1, (cols - 40) / 2, "☠️  Vous êtes mort ! Votre score : %d ☠️", best_score);
+    mvprintw(start_y + logo_lines + 3, (cols - 30) / 2, "❌ Appuyez sur 'x' pour quitter ❌");
+    mvprintw(start_y + logo_lines + 4, (cols - 45) / 2, "🎮 Appuyez sur 'r' pour retourner au menu de sélection 🎮");
+    mvprintw(start_y + logo_lines + 5, (cols - 40) / 2, "🔁 Appuyez sur 'ESPACE' pour relancer une partie 🔁");
 
     refresh();
     flushinp();
@@ -129,7 +129,7 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
 
-        int start_y = (rows - (logo_height + 10)) / 2;
+        int start_y = (rows - (logo_height + 10)) / 2 -7 ;
 
 
         for (int i = 0; i < logo_height; i++) {
@@ -140,12 +140,16 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
 
 
         char* line1 = "Utilisez ← → pour changer l'option, ↑ ↓ pour basculer entre mode et skin";
-        char* line2 = "Appuyez sur ESPACE pour valider ou 'B' pour la boutique";
-        char* line3 = "Appuyez sur 'x' pour quitter";
+        char* line2 = "🎮 Appuyez sur ESPACE pour valider 🎮";
+        char* line3 = "🏪 Appuyez sur 'B' pour la boutique 🏪";
+        char* line4 = "★ Appuyez sur 'R' pour revenir au choix du support ★";
+        char* line5 = "❌ Appuyez sur 'x' pour quitter ❌";
 
-        mvprintw(start_y + logo_height + 1, (cols - strlen(line1)) / 2, "%s", line1);
-        mvprintw(start_y + logo_height + 2, (cols - strlen(line2)) / 2, "%s", line2);
-        mvprintw(start_y + logo_height + 3, (cols - strlen(line3)) / 2, "%s", line3);
+        mvprintw(start_y + logo_height + 4, (cols - strlen(line1)) / 2, "%s", line1);
+        mvprintw(start_y + logo_height + 5, (cols - strlen(line2)) / 2, "%s", line2);
+        mvprintw(start_y + logo_height + 6, (cols - strlen(line3)) / 2, "%s", line3);
+        mvprintw(start_y + logo_height + 7, (cols - strlen(line4)) / 2, "%s", line4);
+        mvprintw(start_y + logo_height + 8, (cols - strlen(line5)) / 2, "%s", line5);
 
 
         // Affichage mode
@@ -161,7 +165,7 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
             if (i < 1) strcat(mode_line, "   "); // Espace entre les deux
         }
         if (selection_type == 0) attron(A_REVERSE);
-        mvprintw(start_y + logo_height + 5, (cols - strlen(mode_line)) / 2, "%s", mode_line);
+        mvprintw(start_y + logo_height + 10, (cols - strlen(mode_line)) / 2, "%s", mode_line);
         if (selection_type == 0) attroff(A_REVERSE);
 
         // Affichage skins
@@ -181,7 +185,7 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
             if (i < 2) strcat(skin_line, "   ");
         }
         if (selection_type == 1) attron(A_REVERSE);
-        mvprintw(start_y + logo_height + 7, (cols - strlen(skin_line)) / 2, "%s", skin_line);
+        mvprintw(start_y + logo_height + 12, (cols - strlen(skin_line)) / 2, "%s", skin_line);
         if (selection_type == 1) attroff(A_REVERSE);
 
 
@@ -257,16 +261,16 @@ char print_pause_menu(void) {
     int logo_lines = 27;
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
-    int start_y = (rows - logo_lines) / 2;
+    int start_y = (rows - logo_lines) / 2 -7;
 
     for (int i = 0; i < logo_lines; i++) {
         int x = (cols - strlen(WAITING_LOGO[i])) / 2;
         mvprintw(start_y + i, x, "%s", WAITING_LOGO[i]);
     }
 
-    mvprintw(start_y + logo_lines + 1, (cols - 44) / 2, "Jeu en pause. Appuyez sur 'ESPACE' pour reprendre la partie");
-    mvprintw(start_y + logo_lines + 3, (cols - 30) / 2, "Appuyez sur 'x' pour quitter");
-    mvprintw(start_y + logo_lines + 4, (cols - 45) / 2, "Appuyez sur 'r' pour retourner au menu de sélection");
+    mvprintw(start_y + logo_lines + 5, (cols - 44) / 2, "🔁 Jeu en pause. Appuyez sur 'ESPACE' pour reprendre la partie 🔁");
+    mvprintw(start_y + logo_lines + 6, (cols - 30) / 2, "❌ Appuyez sur 'x' pour quitter ❌");
+    mvprintw(start_y + logo_lines + 7, (cols - 45) / 2, "★ Appuyez sur 'r' pour retourner au menu de sélection ★");
 
     refresh();
     flushinp();
@@ -390,7 +394,7 @@ int print_shop_menu(int* coins, int possessed_skin[3]) {
     int skin_selection = 0;
     int ch;
 
-    char* skins[] = { "Skin 1", "Skin 2", "Skin 3" };
+    char* skins[] = { "Skin 1 🐔", "Skin 2 🦑", "Skin 3 🦐" };
     int skin_prices[] = { 0, 1, 2 };
 
     keypad(stdscr, TRUE);
@@ -406,13 +410,15 @@ int print_shop_menu(int* coins, int possessed_skin[3]) {
         // En-tête
         char* header = "===== Boutique des Skins =====";
         char coin_line[50];
-        snprintf(coin_line, sizeof(coin_line), "Pièces disponibles : %d", *coins);
-        mvprintw(3, (cols - strlen(header)) / 2, "%s", header);
+        char* pieces_dispo = "🪙 Pièces disponibles : 3 🪙";
+
+        mvprintw(4, (cols - strlen(header)) / 2, "%s", header);
         mvprintw(5, (cols - strlen(coin_line)) / 2, "%s", coin_line);
+        mvprintw(6, (cols - strlen(pieces_dispo)+6) / 2,"🪙 Pièces disponibles : %d 🪙", *coins);
 
         // Affichage des skins
         for (int i = 0; i < 3; i++) {
-            int y = 8 + i * 4;
+            int y = 9 + i * 4;
             char line[100];
             if (possessed_skin[i]) {
                 snprintf(line, sizeof(line), "%s  | Déjà acheté", skins[i]);

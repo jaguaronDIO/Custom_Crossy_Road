@@ -82,7 +82,6 @@ START:
     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
-    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
     struct timeval last_update, current_time;
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
