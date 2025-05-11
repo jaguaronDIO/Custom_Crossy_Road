@@ -43,7 +43,7 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
     }
 }
 
-void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score) {
+void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score, int player_skin) {
     int screen_width = COLS;
     int screen_height = LINES;
 
@@ -61,7 +61,11 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
             int draw_y = start_x + 2*j;
 
             switch (print_matrix[i][j]) {
-                case 'X': mvprintw(draw_x, draw_y, "%ls", L"🐔"); break;
+                
+                case 'X': 
+                    if (player_skin==0){mvprintw(draw_x, draw_y, "%ls", L"🐔"); break;}
+                    if (player_skin==1){mvprintw(draw_x, draw_y, "%ls", L"🦑"); break;}
+                    if (player_skin==2){mvprintw(draw_x, draw_y, "%ls", L"🦐"); break;}
                 case 'o': mvprintw(draw_x, draw_y, "%ls", L"🗿"); break;
                 case '|': mvprintw(draw_x, draw_y, "%ls", L"🌳"); break;
                 case '#': mvprintw(draw_x, draw_y, "%ls", L"🌱"); break;

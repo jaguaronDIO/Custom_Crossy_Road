@@ -78,11 +78,15 @@ char print_death_screen(int best_score, int current_score, int start_game) {
         }
     }
 }
- 
+
 int print_start_menu(void) {
     int ch;
-    int current_selection = 0; // 0 = Humain, 1 = IA
+    int mode_selection = 0;  // 0 = Humain, 1 = IA
+    int skin_selection = 0;  // 0 = Skin 1, 1 = Skin 2, 2 = Skin 3
+    int selection_type = 0;  // 0 = mode, 1 = skin
+
     char* modes[] = { "Joueur Humain", "IA" };
+    char* skins[] = { "🐔", "🦑", "🦐" };
 
     char* LOGO [] = {
         "                                                                                                                        ",
@@ -125,46 +129,83 @@ int print_start_menu(void) {
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
 
-        int start_y = (rows - (logo_height + 8)) / 2;
+        int start_y = (rows - (logo_height + 10)) / 2;
 
-        // Affichage du logo
+
         for (int i = 0; i < logo_height; i++) {
             int len = strlen(LOGO[i]);
             int x = (cols - len) / 2;
             mvprintw(start_y + i, x, "%s", LOGO[i]);
         }
 
-        // Instructions
-        char* line1 = "Sélectionnez le mode de jeu avec ← →";
-        char* line2 = "Appuyez sur ESPACE pour démarrer";
+
+        char* line1 = "Utilisez ← → pour changer l'option, ↑ ↓ pour basculer entre mode et skin";
+        char* line2 = "Appuyez sur ESPACE pour valider";
         char* line3 = "Appuyez sur 'x' pour quitter";
 
-        mvprintw(start_y + logo_height + 2, (cols - strlen(line1)) / 2, "%s", line1);
-        mvprintw(start_y + logo_height + 3, (cols - strlen(line2)) / 2, "%s", line2);
-        mvprintw(start_y + logo_height + 4, (cols - strlen(line3)) / 2, "%s", line3);
+        mvprintw(start_y + logo_height + 1, (cols - strlen(line1)) / 2, "%s", line1);
+        mvprintw(start_y + logo_height + 2, (cols - strlen(line2)) / 2, "%s", line2);
+        mvprintw(start_y + logo_height + 3, (cols - strlen(line3)) / 2, "%s", line3);
 
-        // Sélection de mode
-        char mode_line[100];
-        if (current_selection == 0) {
-            snprintf(mode_line, sizeof(mode_line), ">> %s <<    %s", modes[0], modes[1]);
-        } else {
-            snprintf(mode_line, sizeof(mode_line), "%s    >> %s <<", modes[0], modes[1]);
+
+        // Affichage mode
+        char mode_line[200] = "";
+        for (int i = 0; i < 2; i++) {
+            char buffer[50];
+            if (mode_selection == i) {
+                snprintf(buffer, sizeof(buffer), ">> %s <<", modes[i]);
+            } else {
+                snprintf(buffer, sizeof(buffer), "   %s   ", modes[i]);
+            }
+            strcat(mode_line, buffer);
+            if (i < 1) strcat(mode_line, "   "); // Espace entre les deux
         }
-        mvprintw(start_y + logo_height + 6, (cols - strlen(mode_line)) / 2, "%s", mode_line);
+        if (selection_type == 0) attron(A_REVERSE);
+        mvprintw(start_y + logo_height + 5, (cols - strlen(mode_line)) / 2, "%s", mode_line);
+        if (selection_type == 0) attroff(A_REVERSE);
+
+        // Affichage skins
+        char skin_line[200] = "";
+        for (int i = 0; i < 3; i++) {
+            char buffer[50];
+            if (skin_selection == i) {
+                snprintf(buffer, sizeof(buffer), ">> %s <<", skins[i]);
+            } else {
+                snprintf(buffer, sizeof(buffer), "   %s   ", skins[i]);
+            }
+            strcat(skin_line, buffer);
+            if (i < 2) strcat(skin_line, "   "); // Espace entre les skins
+        }
+        if (selection_type == 1) attron(A_REVERSE);
+        mvprintw(start_y + logo_height + 7, (cols - strlen(skin_line)) / 2, "%s", skin_line);
+        if (selection_type == 1) attroff(A_REVERSE);
+
 
         refresh();
         ch = getch();
 
-        if (ch == KEY_LEFT || ch == KEY_RIGHT) {
-            current_selection = 1 - current_selection; // Toggle 0 <-> 1
+        if (ch == KEY_LEFT) {
+            if (selection_type == 0) {
+                mode_selection = 1 - mode_selection;
+            } else if (selection_type == 1) {
+                skin_selection = (skin_selection + 2) % 3; 
+            }
+        } else if (ch == KEY_RIGHT) {
+            if (selection_type == 0) {
+                mode_selection = 1 - mode_selection;
+            } else if (selection_type == 1) {
+                skin_selection = (skin_selection + 1) % 3; 
+            }
+        } else if (ch == KEY_UP || ch == KEY_DOWN) {
+            selection_type = 1 - selection_type; 
         } else if (ch == ' ') {
-            return current_selection;  // 0 = Humain, 1 = IA
+            return skin_selection * 10 + mode_selection;
         } else if (ch == 'x') {
             endwin();
             exit(0);
         }
     }
-}                                                                                                 
+}                                                                              
 
 char print_pause_menu(void) {
     clear();
