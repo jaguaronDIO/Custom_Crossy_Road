@@ -43,7 +43,7 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
     }
 }
 
-void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score, int player_skin) {
+void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score, int player_skin, int coin_collected) {
     int screen_width = COLS;
     int screen_height = LINES;
 
@@ -97,6 +97,7 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(start_y +10, legend_x, "🌸 : nénuphar");
     mvprintw(start_y +11, legend_x, "⛔ : attention au train !");
     mvprintw(start_y +12, legend_x, "🐔 : joueur");
+    mvprintw(start_y +13, legend_x, "🪙 : pièce");
 
     // Commandes à droite
     mvprintw(start_y + 0, right_x, "Commandes du jeu :");
@@ -107,11 +108,13 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(start_y + 5, right_x, "ESPACE : mettre en pause");
     mvprintw(start_y + 6, right_x, "x : quitter");
 
-    // Score
+
     if (current_score > best_score) {
         mvprintw(start_y + 10, right_x, "Score: %d", current_score);
+        mvprintw(start_y + 11, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
     } else {
         mvprintw(start_y + 10, right_x, "Meilleur Score: %d", best_score);
+        mvprintw(start_y + 11, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
     }
 
     refresh();

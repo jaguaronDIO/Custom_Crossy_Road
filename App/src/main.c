@@ -71,7 +71,7 @@ START:
 
     int player_skin = 0;
     int possessed_skin[3] = {1, 0, 0};  // Le premier skin est débloqué par défaut
-    int coin_collected =5;                          // POur l'instant, à adapter quand les pièces marcheront
+    int coin_collected =0;                          // POur l'instant, à adapter quand les pièces marcheront
 
 
 
@@ -82,7 +82,7 @@ START:
     generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
-    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin);
+    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
     struct timeval last_update, current_time;
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
@@ -212,6 +212,12 @@ START:
           game_over = 1;
         }
         else { // valide
+
+            if (coin_map[x][y]==1){
+              coin_collected++;
+              coin_map[x][y]=0;
+            }
+
           if (ch == 'z') {
             current_score++;
             if (current_score > best_score) {
@@ -297,7 +303,7 @@ START:
               i = 0;
               background_speed = 4; 
 
-              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin);
+              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
               refresh();
           }
         }
@@ -320,7 +326,7 @@ START:
           p_matrix[x][y] = 'X';
 
 
-          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin);
+          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
           refresh();
         }
 
