@@ -79,7 +79,7 @@ char print_death_screen(int best_score, int current_score, int start_game) {
     }
 }
 
-int print_start_menu(void) {
+int print_start_menu(int* coins, int possessed_skin[3]) {
     int ch;
     int mode_selection = 0;  // 0 = Humain, 1 = IA
     int skin_selection = 0;  // 0 = Skin 1, 1 = Skin 2, 2 = Skin 3
@@ -140,7 +140,7 @@ int print_start_menu(void) {
 
 
         char* line1 = "Utilisez ← → pour changer l'option, ↑ ↓ pour basculer entre mode et skin";
-        char* line2 = "Appuyez sur ESPACE pour valider";
+        char* line2 = "Appuyez sur ESPACE pour valider ou 'B' pour la boutique";
         char* line3 = "Appuyez sur 'x' pour quitter";
 
         mvprintw(start_y + logo_height + 1, (cols - strlen(line1)) / 2, "%s", line1);
@@ -168,13 +168,17 @@ int print_start_menu(void) {
         char skin_line[200] = "";
         for (int i = 0; i < 3; i++) {
             char buffer[50];
-            if (skin_selection == i) {
-                snprintf(buffer, sizeof(buffer), ">> %s <<", skins[i]);
+            if (possessed_skin[i]) {
+                if (skin_selection == i) {
+                    snprintf(buffer, sizeof(buffer), ">> %s <<", skins[i]);
+                } else {
+                    snprintf(buffer, sizeof(buffer), "   %s   ", skins[i]);
+                }
             } else {
-                snprintf(buffer, sizeof(buffer), "   %s   ", skins[i]);
+                snprintf(buffer, sizeof(buffer), "   🔒   ");
             }
             strcat(skin_line, buffer);
-            if (i < 2) strcat(skin_line, "   "); // Espace entre les skins
+            if (i < 2) strcat(skin_line, "   ");
         }
         if (selection_type == 1) attron(A_REVERSE);
         mvprintw(start_y + logo_height + 7, (cols - strlen(skin_line)) / 2, "%s", skin_line);
@@ -188,15 +192,20 @@ int print_start_menu(void) {
             if (selection_type == 0) {
                 mode_selection = 1 - mode_selection;
             } else if (selection_type == 1) {
-                skin_selection = (skin_selection + 2) % 3; 
+                do {
+                    skin_selection = (skin_selection + 2) % 3;
+                } while (!possessed_skin[skin_selection]);
             }
         } else if (ch == KEY_RIGHT) {
             if (selection_type == 0) {
                 mode_selection = 1 - mode_selection;
             } else if (selection_type == 1) {
-                skin_selection = (skin_selection + 1) % 3; 
+                do {
+                    skin_selection = (skin_selection + 1) % 3;
+                } while (!possessed_skin[skin_selection]);
             }
-        } else if (ch == KEY_UP || ch == KEY_DOWN) {
+        }
+        else if (ch == KEY_UP || ch == KEY_DOWN) {
             selection_type = 1 - selection_type; 
         } else if (ch == ' ') {
             return skin_selection * 10 + mode_selection;
@@ -205,6 +214,8 @@ int print_start_menu(void) {
             exit(0);
         } else if (ch == 'r') {
             return 1000;                // retour au menu de sélection
+        } else if (ch == 'b') {
+            print_shop_menu(coins, possessed_skin);
         }
     }
 }                                                                              
@@ -375,5 +386,83 @@ int print_mode_menu(void) {
     return mode_sdl;
 }
 
+int print_shop_menu(int* coins, int possessed_skin[3]) {
+    int skin_selection = 0;
+    int ch;
 
+    char* skins[] = { "Skin 1", "Skin 2", "Skin 3" };
+    int skin_prices[] = { 0, 1, 2 };
+
+    keypad(stdscr, TRUE);
+    noecho();
+    curs_set(0);
+    clear();
+
+    while (1) {
+        refresh();
+        int rows, cols;
+        getmaxyx(stdscr, rows, cols);
+
+        // En-tête
+        char* header = "===== Boutique des Skins =====";
+        char coin_line[50];
+        snprintf(coin_line, sizeof(coin_line), "Pièces disponibles : %d", *coins);
+        mvprintw(3, (cols - strlen(header)) / 2, "%s", header);
+        mvprintw(5, (cols - strlen(coin_line)) / 2, "%s", coin_line);
+
+        // Affichage des skins
+        for (int i = 0; i < 3; i++) {
+            int y = 8 + i * 4;
+            char line[100];
+            if (possessed_skin[i]) {
+                snprintf(line, sizeof(line), "%s  | Déjà acheté", skins[i]);
+            } else {
+                snprintf(line, sizeof(line), "%s  | Prix : %d", skins[i], skin_prices[i]);
+            }
+
+            int x = (cols - strlen(line)) / 2;
+            mvprintw(y, 0, "%*s", cols, " ");
+            if (i == skin_selection) {
+                mvprintw(y, x, ">> %s <<", line);
+            } else {
+                mvprintw(y, x, "%s", line);
+            }
+        }
+
+        // Instructions
+        char* instruction = "↑ ↓ pour naviguer | ESPACE pour acheter | x pour quitter la boutique";
+        mvprintw(rows - 2, (cols - strlen(instruction)) / 2, "%s", instruction);
+
+        ch = getch();
+
+        if (ch == KEY_UP) {
+            skin_selection = (skin_selection + 2) % 3;
+        } else if (ch == KEY_DOWN) {
+            skin_selection = (skin_selection + 1) % 3;
+        } else if (ch == ' ') {
+            if (possessed_skin[skin_selection]) {
+                char* msg = "Vous possédez déjà ce skin !";
+                mvprintw(rows - 4, (cols - strlen(msg)) / 2, "%s", msg);
+                refresh();
+                napms(1000);
+            } else if (*coins >= skin_prices[skin_selection]) {
+                *coins -= skin_prices[skin_selection];
+                possessed_skin[skin_selection] = 1;
+                char* msg = "Skin débloqué avec succès !";
+                mvprintw(rows - 4, (cols - strlen(msg)) / 2, "%s", msg);
+                refresh();
+                napms(1000);
+            } else {
+                char* error = "Pas assez de pièces !";
+                mvprintw(rows - 4, (cols - strlen(error)) / 2, "%s", error);
+                refresh();
+                napms(1000);
+            }
+        } else if (ch == 'x') {
+            break;  
+        }
+    }
+    clear();
+    return -1;
+}
 

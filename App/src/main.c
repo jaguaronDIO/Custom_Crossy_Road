@@ -66,7 +66,11 @@ START:
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     x = MATRIX_HEIGHT_ACCESS / 2;
     y = MATRIX_WIDTH_ACCESS / 2;
+
+
     int player_skin = 0;
+    int possessed_skin[3] = {1, 0, 0};  // Le premier skin est débloqué par défaut
+    int coin_collected =5;
 
 
     clear();
@@ -83,7 +87,7 @@ START:
       gettimeofday(&current_time, NULL);
 
     while (!start_game) {
-        int menu_value = print_start_menu();
+        int menu_value = print_start_menu(&coin_collected, possessed_skin);
 
         if (menu_value/1000==1){goto START;}
         
@@ -281,7 +285,7 @@ START:
               p_matrix[x][y] = 'X';
               clock = 0;
               i = 0;
-              background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
+              background_speed = 4; 
 
               print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin);
               refresh();
