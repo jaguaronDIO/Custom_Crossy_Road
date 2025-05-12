@@ -191,6 +191,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int move_steps; // nombre d'étapes de l'animation
     int move_progress; // progression actuelle de l'animation
     int target_x, target_y; // position cible
+    int trunk_offset; // décalage du joueur par rapport au tronc
 
 
     // SDL

@@ -11,6 +11,14 @@
     game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     game->ind_sprite_animation = 0;  // pour l'animation du sprite principal (index de l'image)
     game->dead = false;  // état du sprite principal (mort ou vivant)
+    game->is_moving = false;  // état du sprite principal (en mouvement ou pas)
+    game->move_dx = 0;  // déplacement en x (pixels)
+    game->move_dy = 0;  // déplacement en y (pixels)
+    game->move_steps = 0;  // nombre d'étapes de l'animation
+    game->move_progress = 0;  // progression actuelle de l'animation
+    game->target_x = 0;  // position cible
+    game->target_y = 0;  // position cible
+    game->trunk_offset = 0;  // décalage du tronc
     
     // initialisation du rectangle extérieur (bord de l'écran)
     game->outer_rect.x = 0;

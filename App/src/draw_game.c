@@ -89,7 +89,7 @@ void render_main_sprite(struct Game *game) {
     game->sprite_rect.h = SPRITE_HEIGHT;
     int col = y + THRESHOLD;  // colonne du sprite principal
     int line = x;  // ligne du sprite principal
-    int x_sprite_normal = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+    int x_sprite_normal = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2) + game->trunk_offset;
     int y_sprite_normal = (line * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
 
     if (game->is_moving) {
@@ -250,11 +250,29 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 // Affichage du tronc
                 SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
-                // Gestion collision joueur / morceau de tronc sorti
-                bool condition_check = (x == i_line && !(game->is_moving && (game->move_dy == -TILE_MOD_HEIGHT || game->move_dy == TILE_MOD_HEIGHT)));
-                if (condition_check && check_collision_with_player(game, &save_exit_rects[i_line].save[k].rect)) {
-                    is_player_on_trunk = true;
-                }
+            }
+        }
+
+        // si le joueur est sur le tronc, on le fait se déplacer avec le tronc
+        if (is_player_on_trunk) {
+            int trunk_speed = 2;  // vitesse sprite temporaire
+            if (RIVER_DIRECTION(game_line) == 'd') {
+                game->trunk_offset += trunk_speed; // Déplacement vers la droite
+            } else {
+                game->trunk_offset -= trunk_speed; // Déplacement vers la gauche
+            }
+
+            // Vérifiez si le joueur dépasse les limites d'une case
+            if (game->trunk_offset >= TILE_MOD_WIDTH) {
+                game->trunk_offset -= TILE_MOD_WIDTH;
+                y++; // Déplacer le joueur vers la case suivante
+            } else if (game->trunk_offset <= -TILE_MOD_WIDTH) {
+                game->trunk_offset += TILE_MOD_WIDTH;
+                y--; // Déplacer le joueur vers la case précédente
+            }
+
+            if (y < 0 || y >= MATRIX_WIDTH) {
+                game->dead = true; // Le joueur est mort (sortie de la carte)
             }
         }
 
@@ -264,6 +282,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             game->dead = true;
             play_sound(game->plouf_sound);
         }
+
     }
     else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a au moins un véhicule
         int rotation = 0; // rotation des sprites pour matche la position de la map
@@ -319,7 +338,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 // Calcul de la position finale
                 dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH) / 2 + car_x;
 
-                // Vérifier si la voiture atteint la dernière case
                 // Vérifier si la voiture atteint la dernière case
                 if (base_position == MATRIX_WIDTH_ACCESS - 1) {
                     // Vérifier si la voiture est déjà dans save_exit_rects

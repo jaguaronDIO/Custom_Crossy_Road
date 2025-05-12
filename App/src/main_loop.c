@@ -24,6 +24,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth && !game->is_moving) {
+            game->trunk_offset = 0; // Réinitialiser le décalage horizontal
             move_up_auth = false;
             game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
@@ -45,6 +46,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     }
     if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
         if (move_down_auth && !game->is_moving) {
+            game->trunk_offset = 0; // Réinitialiser le décalage horizontal
             move_down_auth = false;
             game->sprite_direction = 1;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
