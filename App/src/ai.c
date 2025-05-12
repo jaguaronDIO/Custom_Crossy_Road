@@ -1,3 +1,4 @@
+#include "ai.h"
 #include "dependencies.h"
 #include <stdio.h>
 
@@ -67,24 +68,26 @@ void ai_update_game_state(int xlength, int ylength, char game_state[xlength][yle
 }
 
 // fonction d'évaluation du minimax
-int eval_score(int x, int y){
-    // position x + points pour le centre
-    int score = x+9 - 2*x; // conversion de x matriciel à x jeu : 0 -> 9 ... 9 -> 0
-    if (y == 5){ // se mettre au centre = + de points
-        return score + 9;
+int eval_score(int x, int y, int depth){
+    
+    // conversion de x matriciel à x jeu : 0 -> 9 ... 9 -> 0
+    int score = x+9 - 2*x; 
+     // se mettre au centre = + de points
+    if (y == 5){
+        score += 9;
     } 
-    else if (y == 4 || y == 6) { // se mettre a peu près au centre = + de points
-        return score + 6;
+    else if (y == 4 || y == 6) { 
+        score += 6;
     }
-    else if (y == 3 || y == 7) { // se mettre a peu près au centre = + de points
-        return score + 3;
+    else if (y == 3 || y == 7) { 
+        score += 3;
     }
-    else if (y == 2 || y == 8) { // se mettre a peu près au centre = + de points
-        return score + 1;
+    else if (y == 2 || y == 8) { 
+        score += 1;
     }
-    else {
-        return score;
-    }
+    // plus on est profond moins on a de points (et on reste avec un score positif)
+    score += MAX_DEPTH - depth; 
+    return score;
 }
 
 void ai_player_on_trunk(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int *y){
@@ -111,8 +114,8 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
     // renvoie le score associé à la position (x,y) 
 
     // on est arrivé au bout de la simulation sans mourir (cas de base) 
-    if (depth == max_depth){
-        return eval_score(true_x, y);
+    if (depth == max_depth || true_x == 0){
+        return eval_score(true_x, y, depth);
     }
 
     // on a déjà fait ce coup
