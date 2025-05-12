@@ -7,7 +7,7 @@
 void try_generate_coin_line(int row_index, char* line, char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     if (!IS_FOREST(line)) return; 
 
-    if (rand() % 5 == 0) { // 20% chance
+    if (rand() % 2 == 0) { // 50% chance
         int tries = 5;
         while (tries--) {
             int coin_pos = 1 + (rand() % 8); // entre 1 et 8

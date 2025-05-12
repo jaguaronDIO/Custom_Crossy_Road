@@ -7,6 +7,8 @@ int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
 
 
 
+
+
 char print_death_screen(int best_score, int current_score, int start_game) { 
     clear();
 
@@ -79,14 +81,14 @@ char print_death_screen(int best_score, int current_score, int start_game) {
     }
 }
 
-int print_start_menu(int* coins, int possessed_skin[3]) {
+int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
     int ch;
     int mode_selection = 0;  // 0 = Humain, 1 = IA
     int skin_selection = 0;  // 0 = Skin 1, 1 = Skin 2, 2 = Skin 3
     int selection_type = 0;  // 0 = mode, 1 = skin
 
     char* modes[] = { "Joueur Humain", "IA" };
-    char* skins[] = { "🐔", "🦑", "🦐" };
+    char* skins[] = { "🐔", "🦑", "🦐", "🦎", "🐠"};
 
     char* LOGO [] = {
         "                                                                                                                        ",
@@ -151,6 +153,10 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
         mvprintw(start_y + logo_height + 7, (cols - strlen(line4)) / 2, "%s", line4);
         mvprintw(start_y + logo_height + 8, (cols - strlen(line5)) / 2, "%s", line5);
 
+        char coin_line[100];
+        snprintf(coin_line, sizeof(coin_line), "💰 Pièces possédées : %d", *coins);
+        mvprintw(start_y + logo_height + 10, (cols - strlen(coin_line)) / 2, "%s", coin_line);
+
 
         // Affichage mode
         char mode_line[200] = "";
@@ -162,15 +168,15 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
                 snprintf(buffer, sizeof(buffer), "   %s   ", modes[i]);
             }
             strcat(mode_line, buffer);
-            if (i < 1) strcat(mode_line, "   "); // Espace entre les deux
+            if (i < 1) strcat(mode_line, "   "); 
         }
         if (selection_type == 0) attron(A_REVERSE);
-        mvprintw(start_y + logo_height + 10, (cols - strlen(mode_line)) / 2, "%s", mode_line);
+        mvprintw(start_y + logo_height + 12, (cols - strlen(mode_line)) / 2, "%s", mode_line);
         if (selection_type == 0) attroff(A_REVERSE);
 
         // Affichage skins
         char skin_line[200] = "";
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
             char buffer[50];
             if (possessed_skin[i]) {
                 if (skin_selection == i) {
@@ -185,7 +191,7 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
             if (i < 2) strcat(skin_line, "   ");
         }
         if (selection_type == 1) attron(A_REVERSE);
-        mvprintw(start_y + logo_height + 12, (cols - strlen(skin_line)) / 2, "%s", skin_line);
+        mvprintw(start_y + logo_height + 14, (cols - strlen(skin_line)) / 2, "%s", skin_line);
         if (selection_type == 1) attroff(A_REVERSE);
 
 
@@ -197,7 +203,7 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
                 mode_selection = 1 - mode_selection;
             } else if (selection_type == 1) {
                 do {
-                    skin_selection = (skin_selection + 2) % 3;
+                    skin_selection = (skin_selection + 2) % AMOUNT_OF_SKIN;
                 } while (!possessed_skin[skin_selection]);
             }
         } else if (ch == KEY_RIGHT) {
@@ -205,7 +211,7 @@ int print_start_menu(int* coins, int possessed_skin[3]) {
                 mode_selection = 1 - mode_selection;
             } else if (selection_type == 1) {
                 do {
-                    skin_selection = (skin_selection + 1) % 3;
+                    skin_selection = (skin_selection + 1) % AMOUNT_OF_SKIN;
                 } while (!possessed_skin[skin_selection]);
             }
         }
@@ -268,9 +274,15 @@ char print_pause_menu(void) {
         mvprintw(start_y + i, x, "%s", WAITING_LOGO[i]);
     }
 
-    mvprintw(start_y + logo_lines + 5, (cols - 44) / 2, "🔁 Jeu en pause. Appuyez sur 'ESPACE' pour reprendre la partie 🔁");
-    mvprintw(start_y + logo_lines + 6, (cols - 30) / 2, "❌ Appuyez sur 'x' pour quitter ❌");
-    mvprintw(start_y + logo_lines + 7, (cols - 45) / 2, "★ Appuyez sur 'r' pour retourner au menu de sélection ★");
+
+    const char* msg1 = "🔁 Jeu en pause. Appuyez sur 'ESPACE' pour reprendre la partie 🔁";
+    const char* msg2 = "❌ Appuyez sur 'x' pour quitter ❌";
+    const char* msg3 = "★ Appuyez sur 'r' pour retourner au menu de sélection ★";
+
+    mvprintw(start_y + logo_lines + 5, (cols - strlen(msg1)) / 2, "%s", msg1);
+    mvprintw(start_y + logo_lines + 6, (cols - strlen(msg2)) / 2, "%s", msg2);
+    mvprintw(start_y + logo_lines + 7, (cols - strlen(msg3)) / 2, "%s", msg3);
+
 
     refresh();
     flushinp();
@@ -340,20 +352,17 @@ int print_mode_menu(void) {
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
 
-        // Calcul de la position verticale de départ (centrée)
         int logo_height = 34;
         int text_block_height = 7;
         int total_height = logo_height + text_block_height;
         int start_y = (rows - total_height) / 2;
 
-        // Affiche le logo centré
         for (int i = 0; i < logo_height; i++) {
             int len = strlen(LOGO[i]);
             int x = (cols - len) / 2;
             mvprintw(start_y + i, x, "%s", LOGO[i]);
         }
 
-        // Textes centrés
         char* line1 = "====== Sélection du mode de jeu ======";
         char* line2 = "Utilisez les flèches ← → pour changer de mode";
         char* line3 = "Appuyez sur ESPACE pour valider, ou 'x' pour quitter";
@@ -362,7 +371,8 @@ int print_mode_menu(void) {
         mvprintw(start_y + logo_height + 3, (cols - strlen(line2)) / 2, "%s", line2);
         mvprintw(start_y + logo_height + 4, (cols - strlen(line3)) / 2, "%s", line3);
 
-        // Affiche la sélection des modes
+
+        // sélection des modes
         char mode_line[100];
         if (current_selection == 0) {
             snprintf(mode_line, sizeof(mode_line), ">> %s <<    %s", modes[0], modes[1]);
@@ -390,12 +400,12 @@ int print_mode_menu(void) {
     return mode_sdl;
 }
 
-int print_shop_menu(int* coins, int possessed_skin[3]) {
+int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
     int skin_selection = 0;
     int ch;
 
-    char* skins[] = { "Skin 1 🐔", "Skin 2 🦑", "Skin 3 🦐" };
-    int skin_prices[] = { 0, 1, 2 };
+    char* skins[] = { "Skin 1 🐔", "Skin 2 🦑", "Skin 3 🦐", "Skin 4 🦎", "Skin 5 🐠"};
+    int skin_prices[] = { 0, 1, 2, 3, 4};
 
     keypad(stdscr, TRUE);
     noecho();
@@ -407,7 +417,6 @@ int print_shop_menu(int* coins, int possessed_skin[3]) {
         int rows, cols;
         getmaxyx(stdscr, rows, cols);
 
-        // En-tête
         char* header = "===== Boutique des Skins =====";
         char coin_line[50];
         char* pieces_dispo = "🪙 Pièces disponibles : 3 🪙";
@@ -416,8 +425,9 @@ int print_shop_menu(int* coins, int possessed_skin[3]) {
         mvprintw(5, (cols - strlen(coin_line)) / 2, "%s", coin_line);
         mvprintw(6, (cols - strlen(pieces_dispo)+6) / 2,"🪙 Pièces disponibles : %d 🪙", *coins);
 
+
         // Affichage des skins
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
             int y = 9 + i * 4;
             char line[100];
             if (possessed_skin[i]) {
@@ -426,13 +436,16 @@ int print_shop_menu(int* coins, int possessed_skin[3]) {
                 snprintf(line, sizeof(line), "%s  | Prix : %d", skins[i], skin_prices[i]);
             }
 
-            int x = (cols - strlen(line)) / 2;
-            mvprintw(y, 0, "%*s", cols, " ");
+            char line_with_cursor[120];
             if (i == skin_selection) {
-                mvprintw(y, x, ">> %s <<", line);
+                snprintf(line_with_cursor, sizeof(line_with_cursor), ">> %s <<", line);
             } else {
-                mvprintw(y, x, "%s", line);
+                snprintf(line_with_cursor, sizeof(line_with_cursor), "%s", line);
             }
+
+            int x = (cols - strlen(line_with_cursor)) / 2;
+            mvprintw(y, 0, "%*s", cols, " "); 
+            mvprintw(y, x, "%s", line_with_cursor);
         }
 
         // Instructions
@@ -442,9 +455,9 @@ int print_shop_menu(int* coins, int possessed_skin[3]) {
         ch = getch();
 
         if (ch == KEY_UP) {
-            skin_selection = (skin_selection + 2) % 3;
+            skin_selection = (skin_selection + 2) % AMOUNT_OF_SKIN;
         } else if (ch == KEY_DOWN) {
-            skin_selection = (skin_selection + 1) % 3;
+            skin_selection = (skin_selection + 1) % AMOUNT_OF_SKIN;
         } else if (ch == ' ') {
             if (possessed_skin[skin_selection]) {
                 char* msg = "Vous possédez déjà ce skin !";

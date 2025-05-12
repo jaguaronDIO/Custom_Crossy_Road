@@ -70,8 +70,9 @@ START:
 
 
     int player_skin = 0;
-    int possessed_skin[3] = {1, 0, 0};  // Le premier skin est débloqué par défaut
-    int coin_collected =0;                          // POur l'instant, à adapter quand les pièces marcheront
+    int possessed_skin[AMOUNT_OF_SKIN] = {0};   
+    possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
+    int coin_collected =0;                                  
 
 
 
