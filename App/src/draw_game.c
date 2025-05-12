@@ -255,7 +255,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
         // si le joueur est sur le tronc, on le fait se déplacer avec le tronc
         if (is_player_on_trunk) {
-            int trunk_speed = 2;  // vitesse sprite temporaire
+            int trunk_speed = 2;  // vitesse sprite temporaire à adapter
             if (RIVER_DIRECTION(game_line) == 'd') {
                 game->trunk_offset += trunk_speed; // Déplacement vers la droite
             } else {
@@ -263,16 +263,12 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             }
 
             // Vérifiez si le joueur dépasse les limites d'une case
-            if (game->trunk_offset >= TILE_MOD_WIDTH) {
+            if (game->trunk_offset >= TILE_MOD_WIDTH/2) {
                 game->trunk_offset -= TILE_MOD_WIDTH;
                 y++; // Déplacer le joueur vers la case suivante
-            } else if (game->trunk_offset <= -TILE_MOD_WIDTH) {
+            } else if (game->trunk_offset <= -TILE_MOD_WIDTH/2) {
                 game->trunk_offset += TILE_MOD_WIDTH;
                 y--; // Déplacer le joueur vers la case précédente
-            }
-
-            if (y < 0 || y >= MATRIX_WIDTH) {
-                game->dead = true; // Le joueur est mort (sortie de la carte)
             }
         }
 

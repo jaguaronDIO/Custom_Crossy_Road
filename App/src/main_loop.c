@@ -24,7 +24,10 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth && !game->is_moving) {
-            game->trunk_offset = 0; // Réinitialiser le décalage horizontal
+            // vérifier si c'est une ligne de rivière
+            if (!IS_RIVER(game_state[x])) {
+                game->trunk_offset = 0; // Réinitialiser le décalage horizontal
+            }
             move_up_auth = false;
             game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
@@ -46,7 +49,9 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     }
     if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
         if (move_down_auth && !game->is_moving) {
-            game->trunk_offset = 0; // Réinitialiser le décalage horizontal
+            if (!IS_RIVER(game_state[x])) {
+                game->trunk_offset = 0; // Réinitialiser le décalage horizontal
+            }
             move_down_auth = false;
             game->sprite_direction = 1;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
@@ -248,7 +253,7 @@ void check_collision_window(struct Game *game) {
     // Si le sprite est en dehors du rectangle de la fenêtre de jeu
     if (
         sprite.y + sprite.h < bounds.y ||          // au-dessus
-        sprite.y > bounds.y + bounds.h) {          // en dessous
+        sprite.y > bounds.y + bounds.h || y < 0 || y >= MATRIX_WIDTH_ACCESS) {          // en dessous
 
         game->dead = true;  // le joueur est mort
     }
