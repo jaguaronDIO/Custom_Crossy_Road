@@ -45,9 +45,6 @@ void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS]
 
 }
 
-
-
-  
 void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]){
     // Met à jour la position du joueur s'il est sur une bûche
   if (IS_RIVER(game_state[x]) && CURRENT_SPEED(RIVER_SPEED(game_state[x])) == SPEED(RIVER_SPEED(game_state[x]))) {

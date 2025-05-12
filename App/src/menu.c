@@ -174,25 +174,30 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
         mvprintw(start_y + logo_height + 12, (cols - strlen(mode_line)) / 2, "%s", mode_line);
         if (selection_type == 0) attroff(A_REVERSE);
 
-        // Affichage skins
-        char skin_line[200] = "";
+        // Affichage skins avec espacement fixe
+        int skin_slot_width = 9;  
+        char skin_line[AMOUNT_OF_SKIN * (skin_slot_width + 2) + 1];
+        skin_line[0] = '\0';
+
         for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
-            char buffer[50];
+            char buffer[20];
             if (possessed_skin[i]) {
                 if (skin_selection == i) {
-                    snprintf(buffer, sizeof(buffer), ">> %s <<", skins[i]);
+                    snprintf(buffer, sizeof(buffer), ">> %-3s <<", skins[i]);  
                 } else {
-                    snprintf(buffer, sizeof(buffer), "   %s   ", skins[i]);
+                    snprintf(buffer, sizeof(buffer), "   %-3s   ", skins[i]);
                 }
             } else {
                 snprintf(buffer, sizeof(buffer), "   🔒   ");
             }
             strcat(skin_line, buffer);
-            if (i < 2) strcat(skin_line, "   ");
+            strcat(skin_line, " ");  
         }
+
         if (selection_type == 1) attron(A_REVERSE);
         mvprintw(start_y + logo_height + 14, (cols - strlen(skin_line)) / 2, "%s", skin_line);
         if (selection_type == 1) attroff(A_REVERSE);
+
 
 
         refresh();
@@ -203,7 +208,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
                 mode_selection = 1 - mode_selection;
             } else if (selection_type == 1) {
                 do {
-                    skin_selection = (skin_selection + 2) % AMOUNT_OF_SKIN;
+                    skin_selection = ((skin_selection - 1)+AMOUNT_OF_SKIN) % AMOUNT_OF_SKIN;
                 } while (!possessed_skin[skin_selection]);
             }
         } else if (ch == KEY_RIGHT) {
