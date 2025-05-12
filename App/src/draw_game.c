@@ -231,26 +231,37 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         for (int j = 0; j < RIVER_TRUNK_NUMBER(game_line); j++) { // pour chaque tronc
             for (int k = RIVER_ITH_TRUNK_SIZE(game_line, j); k > 0; k--) { // pour chaque case du tronc
                 dest_rect.y = i_line * TILE_MOD_HEIGHT;
-                if (RIVER_DIRECTION(game_line) == 'd') {  // si la rivière va vers la droite
-                    dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ; // on met le décalage horizontal
-                    dest_rect.x += (RIVER_ITH_TRUNK_POSITION(game_line, j) - k) * TILE_MOD_WIDTH ;
-                    dest_rect.x += speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
-                }
-                else {  // si la rivière va vers la gauche
-                    dest_rect.x = RECTANGLE_WIDTH + ((SCREEN_WIDTH - RECTANGLE_WIDTH)/2) - 3*TILE_MOD_WIDTH; // on met le décalage horizontal
+
+                if (RIVER_DIRECTION(game_line) == 'd') {
+                    dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH) / 2;  // position de base
+                    dest_rect.x += (RIVER_ITH_TRUNK_POSITION(game_line, j) - k) * TILE_MOD_WIDTH;  // position du tronc par rapport à la case
+                    dest_rect.x += speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);  // ajout de la vitesse du tronc
+                } else {
+                    dest_rect.x = RECTANGLE_WIDTH + ((SCREEN_WIDTH - RECTANGLE_WIDTH) / 2) - 3 * TILE_MOD_WIDTH;
                     dest_rect.x -= (RIVER_ITH_TRUNK_POSITION(game_line, j) + k) * TILE_MOD_WIDTH;
-                    dest_rect.x -= speed_sprite(RIVER_SPEED(game_line),i_line, clock_line);
+                    dest_rect.x -= speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
                 }
-                if ((check_collision_with_player(game, &dest_rect) == true) && (x == i_line)) { // si le joueur est sur le tronc
+
+                // Vérifier si le joueur est sur le tronc
+                if ((check_collision_with_player(game, &dest_rect) == true) && (x == i_line)) {
                     is_player_on_trunk = true;
                 }
+
+                // Affichage du tronc
                 SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
+
+                // Gestion collision joueur / morceau de tronc sorti
+                bool condition_check = (x == i_line && !(game->is_moving && (game->move_dy == -TILE_MOD_HEIGHT || game->move_dy == TILE_MOD_HEIGHT)));
+                if (condition_check && check_collision_with_player(game, &save_exit_rects[i_line].save[k].rect)) {
+                    is_player_on_trunk = true;
+                }
             }
         }
-        bool condition_check = (x == i_line && !(game->is_moving && (game->move_dy == -TILE_MOD_HEIGHT || game->move_dy == TILE_MOD_HEIGHT)));  // si le joueur est sur la ligne de la rivière et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
-        if (!is_player_on_trunk && condition_check) { // si le joueur n'est pas sur le tronc et est sur la ligne de la rivière
-            printf("Collision avec la rivière : ligne %d, xline : %d\n, x : %d, y : %d\n", i_line, x, game->sprite_rect.x, game->sprite_rect.y);
-            game->dead = true;  // le joueur est mort
+
+        // Vérifier si le joueur est mort
+        bool condition_check = (x == i_line && !(game->is_moving && (game->move_dy == -TILE_MOD_HEIGHT || game->move_dy == TILE_MOD_HEIGHT)));
+        if (!is_player_on_trunk && condition_check) {
+            game->dead = true;
             play_sound(game->plouf_sound);
         }
     }
@@ -327,7 +338,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].save[ind].active = 1;
                         save_exit_rects[i_line].save[ind].id = j; // Attribuer l'identifiant à la voiture
                         save_exit_rects[i_line].count++;
-                        save_exit_rects[i_line].save[ind].speed = SPEED(ROAD_SPEED(game_line)) / FPS_WAIT;
+                        save_exit_rects[i_line].save[ind].speed = SPEED(ROAD_SPEED(game_line)) / (FPS_WAIT);
                     }
                 } else {
                     // Rendu de la voiture
@@ -454,7 +465,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].save[ind].active = 1;
                         save_exit_rects[i_line].save[ind].id = j; // Attribuer l'identifiant à la voiture
                         save_exit_rects[i_line].count++;
-                        save_exit_rects[i_line].save[ind].speed = SPEED(ROAD_SPEED(game_line)) / FPS_WAIT;
+                        save_exit_rects[i_line].save[ind].speed = SPEED(ROAD_SPEED(game_line)) / (FPS_WAIT);
                     }
                 } else {
                     // Rendu de la voiture
@@ -493,7 +504,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].save[k].rect.x -= save_exit_rects[i_line].save[k].speed + 1;
 
                         // Vérifier si la voiture est complètement hors de l'écran
-                        if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X - 3*TILE_MOD_WIDTH) {  // *3 car les véhicules font jusqu'à 3 cases
+                        if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X - 4*TILE_MOD_WIDTH) {  // *4 pour les longs véhicules
                             // Supprimer complètement la voiture de la structure
                             for (int m = k; m < save_exit_rects[i_line].count - 1; m++) {
                                 save_exit_rects[i_line].save[m] = save_exit_rects[i_line].save[m + 1]; // Décaler les voitures suivantes
