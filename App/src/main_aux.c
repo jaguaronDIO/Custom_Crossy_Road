@@ -5,18 +5,36 @@
 
 
 void try_generate_coin_line(int row_index, char* line, char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
-    if (!IS_FOREST(line)) return; 
+    if (!IS_STATIC(line)) return; 
 
-    if (rand() % 2 == 0) { // 50% chance
-        int tries = 5;
-        while (tries--) {
-            int coin_pos = 1 + (rand() % 8); // entre 1 et 8
-            if (line[coin_pos] == '#') {
-                coin_map[row_index][coin_pos] = 1;
-                break;
+
+    if (IS_FOREST(line)) {
+        if (rand() % 2 == 0) { // 50% chance
+            int tries = 5;
+            while (tries--) {
+                int coin_pos = 1 + (rand() % 10); // entre 1 et 10
+                if (line[coin_pos] == '#') {
+                    coin_map[row_index][coin_pos-1] = 1;
+                    break;
+                }
             }
         }
     }
+
+    if (IS_WATERLILY(line)) {
+        if (rand() % 2 == 0) { // 50% chance
+            int tries = 5;
+            while (tries--) {
+                int coin_pos = 1 + (rand() % 10); // entre 1 et 10
+                if (line[coin_pos] == 'u') {
+                    coin_map[row_index][coin_pos-1] = 1;
+                    break;
+                }
+            }
+        }
+    }
+
+
 }
 
 void clear_coin_map(char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
@@ -26,7 +44,6 @@ void clear_coin_map(char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
         }
     }
 }
-
 
 void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty, char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     // fait avancer la fenêtre
