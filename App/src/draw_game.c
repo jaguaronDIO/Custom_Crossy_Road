@@ -129,7 +129,6 @@ void render_main_sprite(struct Game *game) {
 }
 
 void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT]) {
-    bool is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source
     SDL_Rect dest_rect = {0, 0, 0, 0}; // Rectangle destination
     
@@ -227,7 +226,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.w = TILE_WIDTH + 5;
         dest_rect.h = TILE_MOD_HEIGHT;
 
-        is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc, initialisé à faux
+        bool is_player_on_trunk = false; // pour savoir si le joueur est sur un tronc, initialisé à faux
         for (int j = 0; j < RIVER_TRUNK_NUMBER(game_line); j++) { // pour chaque tronc
             for (int k = RIVER_ITH_TRUNK_SIZE(game_line, j); k > 0; k--) { // pour chaque case du tronc
                 dest_rect.y = i_line * TILE_MOD_HEIGHT;
@@ -245,6 +244,8 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 // Vérifier si le joueur est sur le tronc
                 if ((check_collision_with_player(game, &dest_rect) == true) && (x == i_line)) {
                     is_player_on_trunk = true;
+                    SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255); // couleur rouge pour le joueur
+                    SDL_RenderDrawRect(game->renderer, &dest_rect); // dessiner le rectangle de collision
                 }
 
                 // Affichage du tronc
@@ -255,25 +256,22 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
         // si le joueur est sur le tronc, on le fait se déplacer avec le tronc
         if (is_player_on_trunk) {
-            int trunk_speed = 2;  // vitesse sprite temporaire à adapter
+            int trunk_speed = 0;  // temporaires
+            if (CURRENT_SPEED(RIVER_SPEED(game_line)) == SPEED(RIVER_SPEED(game_line))) {
+                trunk_speed = 2;
+            } else {
+                trunk_speed = 2;
+            }
+
             if (RIVER_DIRECTION(game_line) == 'd') {
                 game->trunk_offset += trunk_speed; // Déplacement vers la droite
             } else {
                 game->trunk_offset -= trunk_speed; // Déplacement vers la gauche
             }
-
-            // Vérifiez si le joueur dépasse les limites d'une case
-            if (game->trunk_offset >= TILE_MOD_WIDTH/2) {
-                game->trunk_offset -= TILE_MOD_WIDTH;
-                y++; // Déplacer le joueur vers la case suivante
-            } else if (game->trunk_offset <= -TILE_MOD_WIDTH/2) {
-                game->trunk_offset += TILE_MOD_WIDTH;
-                y--; // Déplacer le joueur vers la case précédente
-            }
         }
 
         // Vérifier si le joueur est mort
-        bool condition_check = (x == i_line && !(game->is_moving && (game->move_dy == -TILE_MOD_HEIGHT || game->move_dy == TILE_MOD_HEIGHT)));
+        bool condition_check = (x == i_line && !(game->is_moving && (game->move_dy <= -TILE_MOD_HEIGHT/2 || game->move_dy >= TILE_MOD_HEIGHT/2)));
         if (!is_player_on_trunk && condition_check) {
             game->dead = true;
             play_sound(game->plouf_sound);
