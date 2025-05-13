@@ -460,9 +460,11 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
         ch = getch();
 
         if (ch == KEY_UP) {
-            skin_selection = (skin_selection + 2) % AMOUNT_OF_SKIN;
+            skin_selection = ((skin_selection -1 )+AMOUNT_OF_SKIN) % AMOUNT_OF_SKIN;
         } else if (ch == KEY_DOWN) {
             skin_selection = (skin_selection + 1) % AMOUNT_OF_SKIN;
+
+
         } else if (ch == ' ') {
             if (possessed_skin[skin_selection]) {
                 char* msg = "Vous possédez déjà ce skin !";
