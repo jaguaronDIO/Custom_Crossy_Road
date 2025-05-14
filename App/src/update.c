@@ -124,6 +124,7 @@ void update_game_state(int xlength, int ylength, char game_state[xlength][ylengt
             }
         }
     }
+    
 
 }
 

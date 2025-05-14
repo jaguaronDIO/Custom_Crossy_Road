@@ -19,7 +19,7 @@ void set_zero_3d_matrix(int xlength, int ylength, int zlength, int matrix[xlengt
 void copy_matrix(int xlength, int ylength, char matrix1[xlength][ylength], char matrix2[xlength][ylength]);
 void log_p_matrix(int xlength, int ylength, char matrix[xlength][ylength], FILE *file);
 int is_equal(char array1[], char array2[], int length);
-void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score);
+void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score, int player_skin,int coin_collected);
 void enable_alternate_screen(void);
 void disable_alternate_screen(void) ;
 int command_exists(const char *cmd) ;
@@ -27,5 +27,7 @@ void get_terminal_size(int *rows, int *cols);
 int is_probably_fullscreen(void);
 void try_fullscreen(void);
 void exit_fullscreen(void);
+
+void leave_game(void);
 
 #endif

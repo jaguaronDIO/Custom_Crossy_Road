@@ -1,3 +1,4 @@
+#include "array.h"
 #include "dependencies.h"
 #include "menu.h"
 
@@ -39,14 +40,24 @@ int main(int argc, char *argv[]) {
   setenv("NCURSES_NO_UTF8_ACS", "1", 1);
 
 
-  int mode_sdl = print_mode_menu();  // 0 pour terminal, 1 pour sdl
+
+START:                                // Choix entre terminal ou SDL
+  clear();
+  int mode_sdl = print_mode_menu();   // 0 pour terminal, 1 pour sdl
+
+
+
+
+
+
 
 
   // ----------------------------------------------------------------------
   // Initialisation commune aux 2 modes :
   char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
   int difficulty = 0;
-  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+  char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
+  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
 
   // ----------------------------------------------------------------------
   
@@ -65,11 +76,20 @@ int main(int argc, char *argv[]) {
     y = MATRIX_WIDTH_ACCESS / 2;
 
 
+    int player_skin = 0;
+    int possessed_skin[AMOUNT_OF_SKIN] = {0};   
+    possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
+    int coin_collected =0;                                  
+
+
+
+
+
+
     clear();
-    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
-    print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
     struct timeval last_update, current_time;
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
@@ -79,7 +99,13 @@ int main(int argc, char *argv[]) {
       gettimeofday(&current_time, NULL);
 
     while (!start_game) {
-        player_mode = print_start_menu();  
+        int menu_value = print_start_menu(&coin_collected, possessed_skin);
+
+        if (menu_value/1000==1){goto START;}
+        
+
+        player_mode = menu_value % 10;
+        player_skin = menu_value / 10; 
 
         if (player_mode == 0 || player_mode == 1) {   //initialisation
           start_game = 1;
@@ -88,12 +114,15 @@ int main(int argc, char *argv[]) {
           x = MATRIX_HEIGHT_ACCESS / 2;
           y = MATRIX_WIDTH_ACCESS / 2;
 
-          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+          clear_coin_map(coin_map);
+
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
           clock = 0;
           i = 0;
           background_speed = 4;
+          
         }
       }
 
@@ -118,8 +147,7 @@ int main(int argc, char *argv[]) {
               paused = 1; // Mettre le jeu en pause
               break;
             case 'x': // quitter le jeu
-              endwin();
-              exit_fullscreen();
+              leave_game();
               return 0;
           }
         }
@@ -148,8 +176,7 @@ int main(int argc, char *argv[]) {
               x++;
               break;
             case 'x':
-              endwin();
-              exit_fullscreen();
+              leave_game();
               return 0;
           }
         }
@@ -162,7 +189,7 @@ int main(int argc, char *argv[]) {
         if (clock % background_speed == 0) {
           if (i == 60) {
             i = 0;
-            move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
           } else {
             i++;
           }
@@ -171,7 +198,7 @@ int main(int argc, char *argv[]) {
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
         if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
-          move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+          move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
         // collisions + calcul score
@@ -190,6 +217,12 @@ int main(int argc, char *argv[]) {
           game_over = 1;
         }
         else { // valide
+
+            if (coin_map[x][y]==1){
+              coin_collected++;
+              coin_map[x][y]=0;
+            }
+
           if (ch == 'z') {
             current_score++;
             if (current_score > best_score) {
@@ -225,13 +258,14 @@ int main(int argc, char *argv[]) {
             char action = print_death_screen(best_score, current_score, start_game);
 
             if (action == 'x') {
-                exit_game = 1;
+                leave_game();
                 break;
             }
             if (action == 'r') {
                 start_game = 0;  
                 game_over = 0;
                 current_score = 0;
+                clear_coin_map(coin_map);
                 clear();
                 refresh();
                 flushinp();
@@ -240,11 +274,12 @@ int main(int argc, char *argv[]) {
             if (action == ' ') {
                 game_over = 0;
                 current_score = 0;
+                clear_coin_map(coin_map);
                 
                 x = MATRIX_HEIGHT_ACCESS / 2;
                 y = MATRIX_WIDTH_ACCESS / 2;
 
-                generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
                 create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
                 p_matrix[x][y] = 'X';
                 clock = 0;
@@ -265,23 +300,32 @@ int main(int argc, char *argv[]) {
               current_score = 0;
               x = MATRIX_HEIGHT_ACCESS / 2;
               y = MATRIX_WIDTH_ACCESS / 2;
-
-              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+              clear_coin_map(coin_map);
+              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
               create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
               p_matrix[x][y] = 'X';
               clock = 0;
               i = 0;
-              background_speed = 4; // Ou une valeur dépendante de difficulty si tu en gères plusieurs
+              background_speed = 4; 
 
-              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
+              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
               refresh();
           }
         }
 
         else { // Affiche le jeu
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+
+          for (int i = 0; i < MATRIX_HEIGHT_ACCESS; i++) {
+              for (int j = 0; j < MATRIX_WIDTH_ACCESS; j++) {
+                  if (coin_map[i][j]) {
+                      p_matrix[i][j] = 'C';
+                  }
+              }
+          }
           p_matrix[x][y] = 'X';
-          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
+
+          print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
           refresh();
         }
 
@@ -293,7 +337,7 @@ int main(int argc, char *argv[]) {
       if (paused) {
         char choix_pause = print_pause_menu();
         if (choix_pause == 'x') {
-          exit_game = 1;
+          leave_game();
           break;
         }
         if (choix_pause == 'r') {
@@ -312,7 +356,10 @@ int main(int argc, char *argv[]) {
         }
       }
     }
-    endwin();
+
+    leave_game(); 
+    
+
   }
 
 
@@ -503,7 +550,7 @@ int main(int argc, char *argv[]) {
         if (reset) {
           initialization(&game);  // réinitialisation des variables
           death = false;
-          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
           tiles = conversion(game_state);
           current_score = 0;  // réinitialisation du score
           current_score_max = 0;  // réinitialisation du score max
@@ -634,7 +681,7 @@ int main(int argc, char *argv[]) {
                 game.y_offset = 0;
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
-                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
                 switch_clocks(clock_line, clock_sprite);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles

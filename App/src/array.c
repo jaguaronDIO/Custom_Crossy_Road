@@ -43,7 +43,7 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
     }
 }
 
-void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score) {
+void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], int current_score, int best_score, int player_skin, int coin_collected) {
     int screen_width = COLS;
     int screen_height = LINES;
 
@@ -61,7 +61,14 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
             int draw_y = start_x + 2*j;
 
             switch (print_matrix[i][j]) {
-                case 'X': mvprintw(draw_x, draw_y, "%ls", L"🐔"); break;
+                
+                case 'X': 
+                    if (player_skin==0){mvprintw(draw_x, draw_y, "%ls", L"🐔"); break;}
+                    if (player_skin==1){mvprintw(draw_x, draw_y, "%ls", L"🦑"); break;}
+                    if (player_skin==2){mvprintw(draw_x, draw_y, "%ls", L"🦐"); break;}
+                    if (player_skin==3){mvprintw(draw_x, draw_y, "%ls", L"🦎"); break;}
+                    if (player_skin==4){mvprintw(draw_x, draw_y, "%ls", L"🐠"); break;}
+                case 'C': mvprintw(draw_x, draw_y, "%ls", L"🪙"); break;
                 case 'o': mvprintw(draw_x, draw_y, "%ls", L"🗿"); break;
                 case '|': mvprintw(draw_x, draw_y, "%ls", L"🌳"); break;
                 case '#': mvprintw(draw_x, draw_y, "%ls", L"🌱"); break;
@@ -92,6 +99,7 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(start_y +10, legend_x, "🌸 : nénuphar");
     mvprintw(start_y +11, legend_x, "⛔ : attention au train !");
     mvprintw(start_y +12, legend_x, "🐔 : joueur");
+    mvprintw(start_y +13, legend_x, "🪙 : pièce");
 
     // Commandes à droite
     mvprintw(start_y + 0, right_x, "Commandes du jeu :");
@@ -102,11 +110,13 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(start_y + 5, right_x, "ESPACE : mettre en pause");
     mvprintw(start_y + 6, right_x, "x : quitter");
 
-    // Score
+
     if (current_score > best_score) {
         mvprintw(start_y + 10, right_x, "Score: %d", current_score);
+        mvprintw(start_y + 11, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
     } else {
         mvprintw(start_y + 10, right_x, "Meilleur Score: %d", best_score);
+        mvprintw(start_y + 11, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
     }
 
     refresh();
@@ -177,7 +187,6 @@ void log_p_matrix(int xlength, int ylength, char matrix[xlength][ylength], FILE 
   }
   fprintf(file, "\n");
 }
-
 
 void print_array_digits(int length, char array[length]) {
   // affiche un tableau de nombres
@@ -311,3 +320,20 @@ void exit_fullscreen(void) {
       printf("[Info] Sortie plein écran automatique non supportée sur cette plateforme.\n");
   #endif
   }
+
+
+
+void leave_game(void){
+  // Quitte le mode terminal et le plein écran
+
+  endwin();
+  exit_fullscreen();
+  
+
+  printf("Merci d'avoir joué !\n");
+}
+
+
+
+
+
