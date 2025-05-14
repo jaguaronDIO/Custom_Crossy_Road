@@ -320,3 +320,19 @@ void exit_fullscreen(void) {
       printf("[Info] Sortie plein écran automatique non supportée sur cette plateforme.\n");
   #endif
   }
+
+
+
+void leave_game(void){
+  // Quitte le mode terminal et le plein écran
+
+  endwin();
+  exit_fullscreen();
+
+  printf("Merci d'avoir joué !\n");
+}
+
+
+
+
+

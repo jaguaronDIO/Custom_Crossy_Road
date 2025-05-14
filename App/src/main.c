@@ -1,3 +1,4 @@
+#include "array.h"
 #include "dependencies.h"
 #include "menu.h"
 
@@ -40,9 +41,15 @@ int main(int argc, char *argv[]) {
 
 
 
-START:
+START:                                // Choix entre terminal ou SDL
   clear();
-  int mode_sdl = print_mode_menu();  // 0 pour terminal, 1 pour sdl
+  int mode_sdl = print_mode_menu();   // 0 pour terminal, 1 pour sdl
+
+
+
+
+
+
 
 
   // ----------------------------------------------------------------------
@@ -140,8 +147,7 @@ START:
               paused = 1; // Mettre le jeu en pause
               break;
             case 'x': // quitter le jeu
-              endwin();
-              exit_fullscreen();
+              leave_game();
               return 0;
           }
         }
@@ -170,8 +176,7 @@ START:
               x++;
               break;
             case 'x':
-              endwin();
-              exit_fullscreen();
+              leave_game();
               return 0;
           }
         }
@@ -253,7 +258,7 @@ START:
             char action = print_death_screen(best_score, current_score, start_game);
 
             if (action == 'x') {
-                exit_game = 1;
+                leave_game();
                 break;
             }
             if (action == 'r') {
@@ -311,7 +316,6 @@ START:
         else { // Affiche le jeu
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
 
-
           for (int i = 0; i < MATRIX_HEIGHT_ACCESS; i++) {
               for (int j = 0; j < MATRIX_WIDTH_ACCESS; j++) {
                   if (coin_map[i][j]) {
@@ -319,12 +323,7 @@ START:
                   }
               }
           }
-
-
-
-
           p_matrix[x][y] = 'X';
-
 
           print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
           refresh();
@@ -338,7 +337,7 @@ START:
       if (paused) {
         char choix_pause = print_pause_menu();
         if (choix_pause == 'x') {
-          exit_game = 1;
+          leave_game();
           break;
         }
         if (choix_pause == 'r') {
@@ -357,7 +356,10 @@ START:
         }
       }
     }
-    endwin();
+
+    leave_game(); 
+    
+
   }
 
 

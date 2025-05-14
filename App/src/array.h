@@ -28,4 +28,6 @@ int is_probably_fullscreen(void);
 void try_fullscreen(void);
 void exit_fullscreen(void);
 
+void leave_game(void);
+
 #endif
