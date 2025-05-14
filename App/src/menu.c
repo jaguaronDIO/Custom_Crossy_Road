@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "array.h"
 #include "main_sdl.h"
 
 int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
@@ -395,7 +396,7 @@ int print_mode_menu(void) {
             mode_sdl = current_selection;
             break;
         } else if (ch == 'x') {
-            endwin();
+            leave_game();
             exit(0);
         }
     }

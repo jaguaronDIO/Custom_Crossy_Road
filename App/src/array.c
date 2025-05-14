@@ -328,6 +328,7 @@ void leave_game(void){
 
   endwin();
   exit_fullscreen();
+  
 
   printf("Merci d'avoir joué !\n");
 }
