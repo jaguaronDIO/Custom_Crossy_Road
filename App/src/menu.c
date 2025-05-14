@@ -226,7 +226,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
         } else if (ch == ' ') {
             return skin_selection * 10 + mode_selection;
         } else if (ch == 'x') {
-            endwin();
+            leave_game();
             exit(0);
         } else if (ch == 'r') {
             return 1000;                // retour au menu de sélection
