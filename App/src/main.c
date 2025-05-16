@@ -14,9 +14,6 @@ bool paused = false;  // pour le texte de pause
 bool death = false;  // pour le texte de mort
 
 int main(int argc, char *argv[]) {
-
-  FILE *file = fopen("log.txt", "w");
-  fclose(file);
   
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
