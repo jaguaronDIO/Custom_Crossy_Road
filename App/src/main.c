@@ -1,6 +1,5 @@
 #include "array.h"
 #include "dependencies.h"
-#include "menu.h"
 
 // Déclaration et initialisation des variables globales
 int x = 0, y = 0;   // Position du joueur
@@ -189,7 +188,12 @@ START:                                // Choix entre terminal ou SDL
         if (clock % background_speed == 0) {
           if (i == 60) {
             i = 0;
-            move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
+            if (x == 9) {
+              game_over = 1; // le joueur meurt à cause du déplacement de la fenêtre
+            }
+            else {
+              move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            }
           } else {
             i++;
           }
@@ -258,6 +262,8 @@ START:                                // Choix entre terminal ou SDL
             char action = print_death_screen(best_score, current_score, start_game);
 
             if (action == 'x') {
+                exit_game = 1;
+                exit_fullscreen();
                 leave_game();
                 break;
             }

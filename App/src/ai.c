@@ -1,25 +1,96 @@
+#include "ai.h"
 #include "dependencies.h"
+#include <stdio.h>
 
 int possible_plays[5][2] = {{-1, 0}, {0, 1}, {0, -1},{0, 0}, {1, 0}}; // haut, droite, gauche, attendre, bas
 char possible_moves[5] = {'z', 'd', 'q', ' ', 's'}; // haut, droite, gauche, attendre, bas
 char new_line[GS_WIDTH] = {'s', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|'}; // ligne d'arbre pour bloquer les prédictions de l'IA vu que la génération est aléatoire
 
-// fonction d'évaluation du minimax
-int eval_score(int x, int y){
-    // position x + points pour le centre
-    int score = x+9 - 2*x; // conversion de x matriciel à x jeu : 0 -> 9 ... 9 -> 0
-    if (y == 5 || y == 4){ // se mettre au centre = + de points
-        return score + 2;
-    } 
-    else if (y == 3 || y == 6) { // se mettre a peu près au centre = + de points
-        return score + 1;
+
+void ai_update_river(char* river){
+    // met à jour la rivière du game_state
+    if (CURRENT_SPEED(RIVER_SPEED(river)) == SPEED(RIVER_SPEED(river))) {
+        SET_CURRENT_SPEED(RIVER_SPEED(river), 0);
+        if (RIVER_TRUNK_NUMBER(river) == 2){
+            RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 0) + 1;
+            
+            int next_position = RIVER_ITH_TRUNK_POSITION(river, 1) + 1;
+            if (next_position - RIVER_ITH_TRUNK_SIZE(river, 1) >= 9){
+                RIVER_ITH_TRUNK_POSITION(river, 1) = RIVER_ITH_TRUNK_POSITION(river, 0);
+                RIVER_ITH_TRUNK_SIZE(river, 1) = RIVER_ITH_TRUNK_SIZE(river, 0);
+                if (RIVER_ITH_TRUNK_POSITION(river, 1) - RIVER_ITH_TRUNK_SIZE(river, 1) < 1) {
+                    RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 1) - RIVER_ITH_TRUNK_SIZE(river, 1) - 1; 
+                }
+                else {
+                    RIVER_ITH_TRUNK_POSITION(river, 0) = 0;
+                }
+                RIVER_ITH_TRUNK_SIZE(river, 0) = 1;
+            }
+            else {
+                RIVER_ITH_TRUNK_POSITION(river, 1) = next_position;
+            }
+
+        }
+        else {
+            RIVER_ITH_TRUNK_POSITION(river, 0) = RIVER_ITH_TRUNK_POSITION(river, 0) + 1;
+            RIVER_ITH_TRUNK_POSITION(river, 1) = RIVER_ITH_TRUNK_POSITION(river, 1) + 1;
+            int next_position = RIVER_ITH_TRUNK_POSITION(river, 2) + 1;
+            if (next_position - RIVER_ITH_TRUNK_SIZE(river, 2) >= 9){
+                RIVER_TRUNK_NUMBER(river) = 2;
+            }
+            else {
+                RIVER_ITH_TRUNK_POSITION(river, 2) = next_position;
+            }
+        }
     }
     else {
-        return score;
+        SET_CURRENT_SPEED(RIVER_SPEED(river), CURRENT_SPEED(RIVER_SPEED(river))+1);
     }
 }
 
-void ai_player_on_trunk(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int x, int *y){
+
+void ai_update_game_state(int xlength, int ylength, char game_state[xlength][ylength]){
+    // met à jour l'entiereté du game_state
+    for (int i = 0; i < xlength; i++){
+        if (IS_DYNAMIC(game_state[i])){
+            if (IS_ROAD(game_state[i])){
+                update_road(game_state[i]);
+            }
+            else if (IS_RIVER(game_state[i])) {
+                ai_update_river(game_state[i]);
+            }
+            else {
+                update_train(game_state[i]);
+            }
+        }
+    }
+
+}
+
+// fonction d'évaluation du minimax
+int eval_score(int x, int y, int depth){
+    
+    // conversion de x matriciel à x jeu : 0 -> 9 ... 9 -> 0
+    int score = x+9 - 2*x; 
+     // se mettre au centre = + de points
+    if (y == 5){
+        score += 9;
+    } 
+    else if (y == 4 || y == 6) { 
+        score += 6;
+    }
+    else if (y == 3 || y == 7) { 
+        score += 3;
+    }
+    else if (y == 2 || y == 8) { 
+        score += 1;
+    }
+    // plus on est profond moins on a de points (et on reste avec un score positif)
+    score += MAX_DEPTH - depth; 
+    return score;
+}
+
+void ai_player_on_trunk(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int *y){
     // Met à jour la position du joueur s'il est sur une bûche
   if (IS_RIVER(game_state[x]) && CURRENT_SPEED(RIVER_SPEED(game_state[x])) == SPEED(RIVER_SPEED(game_state[x]))) {
     if (RIVER_DIRECTION(game_state[x]) == 'g' ) { // Si la direction est gauche
@@ -42,20 +113,14 @@ void ai_move_window(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficu
 int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x, int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]){
     // renvoie le score associé à la position (x,y) 
 
-    // coup non valide
-    if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10){
-        return -1;
-    }
-
     // on est arrivé au bout de la simulation sans mourir (cas de base) 
-    if (depth == max_depth){
-        return eval_score(true_x, y);
+    if (depth == max_depth || true_x == 0){
+        return eval_score(true_x, y, depth);
     }
 
     // on a déjà fait ce coup
     if (mem_matrix[x][y][depth] == 1){
         return -1;
-    
     }
 
     // on se souvient des positions d'appel de la fonction pour pouvoir les stocker ensuite dans la mem matrix si le chemin est valide
@@ -65,7 +130,7 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
     char game_state_copy[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
     char p_matrix_copy[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     copy_matrix(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, game_state_copy);
-    copy_matrix(MATRIX_HEIGHT_ACCESS, GS_WIDTH, p_matrix, p_matrix_copy);
+    copy_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, p_matrix_copy);
 
     if (x < 3) {  // on ne le fait qu'une seule fois vu qu'après on ne bouge plus
         ai_move_window(game_state_copy, difficulty, &x);
@@ -76,23 +141,17 @@ int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, i
     for (int j = 0; j < AI_SPEED; j++) {
         if (clock % background_speed == 0) {
             if (i == 60) {
+                if (x == 9) {
+                    return -1; // le joueur meurt à cause du déplacement de la fenêtre
+                }
                 i = 0;
                 ai_move_window(game_state_copy, difficulty, &x);
             } else {
                 i++;
             }
-            ai_player_on_trunk(game_state_copy, p_matrix_copy, x, &y);
-            update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy);
+            ai_player_on_trunk(game_state_copy, x, &y);
+            ai_update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy);
             create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
-            if (depth == 0) { // logs
-                FILE *file = fopen("log.txt", "a");
-                fprintf(file, "cock : %d\n", clock);
-                fprintf(file, "background_speed : %d\n", background_speed);
-                fprintf(file, "mini x : %d\n", x);
-                fprintf(file, "mini y : %d\n", y);
-                log_p_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy, file);
-                fclose(file);
-            }
         }
         if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10){
             return -1; // coup non valide
@@ -160,25 +219,26 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
     int best_index = 3; // attendre par défaut si il n'y a aucun coup valide
     int new_current_player_score;
     int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]; // matrice de mémoisation pour le minimax
-    set_zero_3d_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, max_depth, mem_matrix); // réinitialise la matrice de mémoisation
-    for (int j = 0; j < 5; j++) {
-        new_x = *x + possible_plays[j][0];
-        new_y = *y + possible_plays[j][1];
-        if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
-            true_x = new_x;
-            new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
-            current_score = minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix);
-            FILE *file = fopen("log.txt", "a");
-            fprintf(file, "score[%c] : %d\n", possible_moves[j], current_score);
-            fclose(file);
-            if (current_score > best_score) {
-                best_score = current_score;
-                best_x = new_x;
-                best_y = new_y;
-                best_index = j;
+    while (best_score == -1 && max_depth >= 0) { // tant qu'on a pas trouvé de coup valide
+        for (int j = 0; j < 5; j++) {
+            new_x = *x + possible_plays[j][0];
+            new_y = *y + possible_plays[j][1];
+            if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
+                true_x = new_x;
+                new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
+                set_zero_3d_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, max_depth, mem_matrix); // réinitialise la matrice de mémoisation
+                current_score = minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix);
+                if (current_score > best_score) {
+                    best_score = current_score;
+                    best_x = new_x;
+                    best_y = new_y;
+                    best_index = j;
+                }
             }
         }
+        max_depth -= 1; // on diminue la profondeur de recherche jusqu'à ce qu'on trouve un coup valide
     }
+    
     *x = best_x;
     *y = best_y;
     return possible_moves[best_index]; // renvoie le meilleur coup
