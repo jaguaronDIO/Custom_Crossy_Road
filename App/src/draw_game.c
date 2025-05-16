@@ -232,7 +232,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         int iter;
         for (int i = 0; i < RIVER_TRUNK_NUMBER(game_line); i++){
             iter = RIVER_ITH_TRUNK_POSITION(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
-            for (int j = 0; j < RIVER_ITH_TRUNK_SIZE(game_line, i); j++){
+            for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                 if (iter < -THRESHOLD){
                     break; // continuer l'affichage
                 }
@@ -247,18 +247,17 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
                 }
-                iter --; 
+                iter --;
             }
         }
         
     }
     else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a au moins un véhicule
         int rotation = 0; // rotation des sprites pour matche la position de la map
-        dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH)/2 ;
-        dest_rect.w = TILE_MOD_WIDTH*ROAD_CAR_SIZE(game_line);
+        int type = ROAD_CAR_SIZE(game_line); // type de véhicule
+        dest_rect.w = TILE_MOD_WIDTH*type;
         dest_rect.h = TILE_MOD_HEIGHT;
         dest_rect.y = i_line * TILE_MOD_HEIGHT ; // on centre le sprite verticalement à la ligne
-        int type = ROAD_CAR_SIZE(game_line); // type de véhicule
 
         bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la route et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
         condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la route et se déplace vers le bas avec la moitié du déplacement déjà fait
