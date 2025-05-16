@@ -144,9 +144,10 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         src_rect.w = TRAIN_LENGHT;
         dest_rect.w = MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
         dest_rect.h = TILE_MOD_HEIGHT * 2;
+        dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
 
         int timer = TRAIN_TIMER(game_line);
-        int train_offset = speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);  // vitesse du train
+        int train_offset = speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);  // offsetr vitesse train
 
         if (TRAIN_DIRECTION(game_line) == 'd') {
              if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
@@ -164,7 +165,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             if (TRAIN_HEAD_POSITION(game_line) != -1) {  // le train est sur la ligne
                 // Nouveau train : on réinitialise la position de sortie
                 train_exit_pos_line[i_line] = -1;
-                dest_rect.x = RECTANGLE_TOP_LEFT_X + (TRAIN_HEAD_POSITION(game_line)) * TILE_MOD_WIDTH + train_offset;
+                dest_rect.x = (TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH + train_offset;
             } else {  // le train n'est pas sur la ligne ou doit sortir
                 if (train_exit_pos_line[i_line] == -1) {  // le train n'est pas encore sorti
                     train_exit_pos_line[i_line] = RECTANGLE_BOTTOM_RIGHT_X;  // position actuelle
@@ -190,7 +191,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             if (TRAIN_HEAD_POSITION(game_line) != -1) {
                 // Nouveau train : on réinitialise la position de sortie
                 train_exit_pos_line[i_line] = -1;
-                dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X - (TRAIN_HEAD_POSITION(game_line)) * TILE_MOD_WIDTH - train_offset;
+                dest_rect.x = (TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH - train_offset;
              } else {
                 if (train_exit_pos_line[i_line] == -1) {
                     train_exit_pos_line[i_line] = RECTANGLE_TOP_LEFT_X - dest_rect.w;  // position actuelle
@@ -206,17 +207,16 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             }
         }
 
-        dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
-
         // Affichage de la hitbox du train et du sprite vu par le train
         // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
         // SDL_RenderDrawRect(game->renderer, &dest_rect);
         // render_rect_sprites_debug(game->renderer, game, 0);
 
         // Test des collisions si le sprite est sur la ligne
-        bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la ligne du train et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
-        condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la ligne du train et se déplace vers le bas avec la moitié du déplacement déjà fait
+        bool condition_check = (x == i_line && !(game->is_moving && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la ligne et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
+        condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la ligne et se déplace vers le bas avec la moitié du déplacement déjà fait
+        condition_check = condition_check || (x == i_line + 1 && game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est en dessous de la ligne et se déplace vers le haut avec la moitié du déplacement déjà fait
         if (condition_check) {
             if (check_collision_with_player(game, &dest_rect) == true) {
                 game->dead = true;  // le joueur est mort
@@ -230,27 +230,44 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.h = TILE_MOD_HEIGHT;
 
         int iter;
-        for (int i = 0; i < RIVER_TRUNK_NUMBER(game_line); i++){
-            iter = RIVER_ITH_TRUNK_POSITION(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
-            for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
-                if (iter < -THRESHOLD){
-                    break; // continuer l'affichage
-                }
-                if (iter < MATRIX_WIDTH_ACCESS + THRESHOLD) {  // si le tronc est sur la ligne
-                    dest_rect.y = i_line * TILE_MOD_HEIGHT;
-                    if (RIVER_DIRECTION(game_line) == 'd'){
+        
+        if (RIVER_DIRECTION(game_line) == 'd'){
+            for (int i = RIVER_TRUNK_NUMBER(game_line) - 1; i >= 0 ; i--){
+                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
+                for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
+                    
+                    if (iter < MATRIX_WIDTH_ACCESS + THRESHOLD && iter >= -THRESHOLD) {  // si le tronc est sur la ligne
+                        printf("iter : %d\n", iter);
+                        dest_rect.y = i_line * TILE_MOD_HEIGHT;
+                        
                         dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
-                    }
-                    else {
-                        dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
-                    }
-                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
+                    
+                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
+                    }
+                    iter ++;
                 }
-                iter --;
             }
         }
-        
+        else{
+            for (int i = 0; i < RIVER_TRUNK_NUMBER(game_line); i++){
+                iter = RIVER_ITH_TRUNK_POSITION(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
+                for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
+                    if (iter < -THRESHOLD){
+                        break; // continuer l'affichage
+                    }
+                    if (iter < MATRIX_WIDTH_ACCESS + THRESHOLD) {  // si le tronc est sur la ligne
+                        dest_rect.y = i_line * TILE_MOD_HEIGHT;
+                        
+                        dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
+    
+                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
+
+                    }
+                    iter --;
+                }
+            }
+        }
     }
     else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a au moins un véhicule
         int rotation = 0; // rotation des sprites pour matche la position de la map
