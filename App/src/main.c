@@ -642,7 +642,7 @@ int main(int argc, char *argv[]) {
             //-----------------------------------------
 
             // affichage de l'interface
-            render_interface(&game, current_score_max, best_score, doom);
+            //render_interface(&game, current_score_max, best_score, doom);
 
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     
