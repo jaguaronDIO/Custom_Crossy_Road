@@ -191,7 +191,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             if (TRAIN_HEAD_POSITION(game_line) != -1) {
                 // Nouveau train : on réinitialise la position de sortie
                 train_exit_pos_line[i_line] = -1;
-                dest_rect.x = (TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH - train_offset;
+                dest_rect.x = (9 - TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH - train_offset;
              } else {
                 if (train_exit_pos_line[i_line] == -1) {
                     train_exit_pos_line[i_line] = RECTANGLE_TOP_LEFT_X - dest_rect.w;  // position actuelle
