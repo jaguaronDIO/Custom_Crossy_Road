@@ -413,6 +413,7 @@ int main(int argc, char *argv[]) {
     bool reset = true;  // pour savoir si on doit reset
     int cotcotcot = 0;  // pour le son de cotcotcot
     int smooth_velocity = 0;  // pour l'ajustement de la vitesse
+    int background_speed = 4;  // pour le défilement de l'arrière plan
 
     while (true) {
       // ___________________________________________________
@@ -534,7 +535,7 @@ int main(int argc, char *argv[]) {
 
           init = true;
           for(int i=0; i<GS_HEIGHT; i++){
-            clock_line[i] = clock_sprite%4;  // réinitialisation de l'horloge
+            clock_line[i] = clock_sprite%background_speed;  // réinitialisation de l'horloge
             train_exit_pos_line[i] = 0;  // réinitialisation de la position de sortie des trains
           }
           // réinitialisation de la position de sortie des voitures
@@ -632,7 +633,7 @@ int main(int argc, char *argv[]) {
             
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects);  // affiche les sprites et regarde les collisions avec ceux-ci
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed, clock);  // affiche les sprites et regarde les collisions avec ceux-ci
             
             adapt_main_sprite_collision_second(&game);
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
