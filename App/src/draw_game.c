@@ -237,32 +237,25 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     
-                    if (iter < MATRIX_WIDTH_ACCESS + THRESHOLD && iter >= -THRESHOLD) {  // si le tronc est sur la ligne
-                        printf("iter : %d\n", iter);
-                        dest_rect.y = i_line * TILE_MOD_HEIGHT;
-                        
-                        dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
+                    dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
-                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
+                    dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
+                
+                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
-                    }
                     iter ++;
                 }
             }
             else{
                 iter = RIVER_ITH_TRUNK_POSITION(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
-                    if (iter < -THRESHOLD){
-                        break; // continuer l'affichage
-                    }
-                    if (iter < MATRIX_WIDTH_ACCESS + THRESHOLD) {  // si le tronc est sur la ligne
-                        dest_rect.y = i_line * TILE_MOD_HEIGHT;
-                        
-                        dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
-    
-                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
+                    
+                    dest_rect.y = i_line * TILE_MOD_HEIGHT;
+                    
+                    dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
 
-                    }
+                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
+                    
                     iter --;
                 }
             }
