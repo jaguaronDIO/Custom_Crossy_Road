@@ -296,23 +296,15 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             // Placement du sprite
             // Pour chaque voiture/camion/bus
             for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) {
-                int car_x;
-
                 // Calcul de la position horizontale de la voiture
-                int base_position = (ROAD_FIRST_CAR_POSITION(game_line) - j * ROAD_GAP(game_line)) % MATRIX_WIDTH_ACCESS;
+                int base_position = ROAD_FIRST_CAR_POSITION(game_line) - j * ROAD_GAP(game_line) - j * ROAD_CAR_SIZE(game_line);
+
                 if (base_position < 0) {
-                    base_position += MATRIX_WIDTH_ACCESS; // Gérer les indices négatifs
-                }
-
-                car_x = base_position * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
-
-                // Ajustement pour les voitures suivantes
-                if (j > 0) {
-                    car_x -= ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
+                    base_position += MATRIX_WIDTH_ACCESS ;  // Pour gérer la rotation des voitures
                 }
 
                 // Calcul de la position finale
-                dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH) / 2 + car_x;
+                dest_rect.x = (base_position + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
 
                 // Vérifier si la voiture atteint la dernière case
                 if (base_position == MATRIX_WIDTH_ACCESS - 1) {
@@ -423,23 +415,15 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             // Placement du sprite
             // Pour chaque voiture/camion/bus
             for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) {
-                int car_x;
-
                 // Calcul de la position horizontale de la voiture
-                int base_position = (ROAD_FIRST_CAR_POSITION(game_line) + j * ROAD_GAP(game_line)) % MATRIX_WIDTH_ACCESS;
-                if (base_position < 0) {
-                    base_position += MATRIX_WIDTH_ACCESS; // Gérer les indices négatifs
-                }
+                int base_position = ROAD_FIRST_CAR_POSITION(game_line) + j * ROAD_GAP(game_line) + j * ROAD_CAR_SIZE(game_line);
 
-                car_x = base_position * TILE_MOD_WIDTH - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
-
-                // Ajustement pour les voitures suivantes
-                if (j > 0) {
-                    car_x += ROAD_CAR_SIZE(game_line) * TILE_MOD_WIDTH;
+                if (base_position > 9) {
+                    base_position -= MATRIX_WIDTH_ACCESS ;  // Pour gérer la rotation des voitures
                 }
 
                 // Calcul de la position finale
-                dest_rect.x = (SCREEN_WIDTH - RECTANGLE_WIDTH) / 2 + car_x;
+                dest_rect.x = (base_position + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
 
                 // Vérifier si la voiture atteint la première case
                 if (base_position == 0) {
