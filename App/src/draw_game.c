@@ -147,7 +147,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
 
         int timer = TRAIN_TIMER(game_line);
-        int train_offset = speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);  // offsetr vitesse train
+        int train_offset = 2*speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);  // offsetr vitesse train
 
         if (TRAIN_DIRECTION(game_line) == 'd') {
              if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
@@ -191,7 +191,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             if (TRAIN_HEAD_POSITION(game_line) != -1) {
                 // Nouveau train : on réinitialise la position de sortie
                 train_exit_pos_line[i_line] = -1;
-                dest_rect.x = (9 - TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH - train_offset;
+                dest_rect.x = (MATRIX_WIDTH_ACCESS-1 - TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH - train_offset;
              } else {
                 if (train_exit_pos_line[i_line] == -1) {
                     train_exit_pos_line[i_line] = RECTANGLE_TOP_LEFT_X - dest_rect.w;  // position actuelle
