@@ -1,6 +1,4 @@
-#include "ai.h"
 #include "dependencies.h"
-#include <stdio.h>
 
 int possible_plays[5][2] = {{-1, 0}, {0, 1}, {0, -1},{0, 0}, {1, 0}}; // haut, droite, gauche, attendre, bas
 char possible_moves[5] = {'z', 'd', 'q', ' ', 's'}; // haut, droite, gauche, attendre, bas

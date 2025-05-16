@@ -192,7 +192,7 @@ START:                                // Choix entre terminal ou SDL
               game_over = 1; // le joueur meurt à cause du déplacement de la fenêtre
             }
             else {
-              move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+              move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
             }
           } else {
             i++;
