@@ -56,7 +56,7 @@ extern bool death;              // pour le texte de mort
 #define MATRIX_WIDTH_ACCESS 10
 #define MATRIX_HEIGHT_ACCESS 10
 // seuil pour savoir si on est dans la partie jouable ou non
-#define THRESHOLD (MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2  // seuil pour savoir si on est dans la partie jouable ou non
+#define THRESHOLD (int)((MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2)  // seuil pour savoir si on est dans la partie jouable ou non
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
