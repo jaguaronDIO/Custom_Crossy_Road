@@ -388,7 +388,6 @@ int main(int argc, char *argv[]) {
       // autres
       .keystate = SDL_GetKeyboardState(NULL),
       .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre entière
-      .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
     };
     // Quitter ncurses
     endwin();
@@ -636,19 +635,10 @@ int main(int argc, char *argv[]) {
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
+
+            adapt_main_sprite_display(&game);
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci
-            
-            adapt_main_sprite_collision_second(&game);
-            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
-            
-            //TEMPORAIRE--------------------------------
-            // if (game.on_trunk) {
-            //   render_rect_sprites_debug(game.renderer, &game, 1);  // affiche les rectangles de collision du sprite principal (temporaire)
-            // }else {
-            //   render_rect_sprites_debug(game.renderer, &game, 0);  // affiche les rectangles de collision du sprite principal (temporaire)
-            // }
-            //-----------------------------------------
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci           
 
             // affichage de l'interface
             render_interface(&game, current_score_max, best_score, doom);
@@ -715,9 +705,7 @@ int main(int argc, char *argv[]) {
 
         // Affichage du texte de mort
         if (death) {
-            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
-            // on affiche l'oeuf
-            SDL_RenderCopy(game.renderer, game.sprite_egg_image, NULL, &game.sprite_egg_rect);
+            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);           
             game_running = false;
             int old_best_score = load_best_score();  // on charge le meilleur score
             if (old_best_score < best_score) {

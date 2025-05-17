@@ -85,43 +85,6 @@ void render_static_sprite(struct Game *game, int line, int col, char game_state[
 }
 
 void render_main_sprite(struct Game *game) {
-    // Ajustement de la position du sprite principal
-    game->sprite_rect.w = SPRITE_WIDTH;  // réinitialisation de la taille du sprite en fonction de l'image et non des collisions voulues
-    game->sprite_rect.h = SPRITE_HEIGHT;
-    int col = y + THRESHOLD;  // colonne du sprite principal
-    int line = x;  // ligne du sprite principal
-    int x_sprite_normal = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
-    if (game->on_trunk) {
-        x_sprite_normal += game->offset_trunk;  // décalage du sprite par rapport au tronc
-    }
-    int y_sprite_normal = (line * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
-
-    if (game->is_moving) {
-        game->move_progress++;
-        // déplacement progressif
-        float ratio = (float)game->move_progress / game->move_steps;
-        if (game->move_progress >= game->move_steps) {
-            // Fin de l'animation
-            x = game->target_x;
-            y = game->target_y;
-            game->is_moving = false;
-            game->move_progress = 0;
-            game->move_dx = 0;
-            game->move_dy = 0;
-            // Réinitialiser la position du sprite par la toute nouvelle
-            game->sprite_rect.x = (y + THRESHOLD) * TILE_MOD_WIDTH - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
-            game->sprite_rect.y = x * TILE_MOD_HEIGHT - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
-        } else {  // continuer l'animation
-            game->sprite_rect.x = x_sprite_normal + (game->move_dx * ratio);
-            game->sprite_rect.y = y_sprite_normal + (game->move_dy * ratio);
-        }
-    } else {
-        // Position normale
-        game->sprite_rect.x = x_sprite_normal;
-        game->sprite_rect.y = y_sprite_normal;
-    }
-    
-
     // Calcul du rectangle source en fonction de la direction du sprite
     SDL_Rect source_rect;
     source_rect.x = game->ind_sprite_animation * SPRITESET_WIDTH;  // l'index de l'animation donne la colonne
@@ -134,8 +97,7 @@ void render_main_sprite(struct Game *game) {
 
 void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed) {
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source
-    SDL_Rect dest_rect = {0, 0, 0, 0}; // Rectangle destination
-    
+    SDL_Rect dest_rect = {0, 0, 0, 0}; // Rectangle destination    
     // Affichage des sprites dynamiques, c'est a-dire les troncs, les voitures, les camions et les trains, en fonction du
     // game state. Pour chaque ligne, selon si l'objet se deplace vers la droite ou vers la gauche, on incremente sa position
     // en fonction de la vitesse de l'objet, du temps écoulé depuis qu'il est à cette position dans le game state et la direction
@@ -148,7 +110,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
 
         int timer = TRAIN_TIMER(game_line);
-        int train_offset = 2*speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);  // offsetr vitesse train
+        int train_offset = 2*speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line);  // offset vitesse train. x2 car le train bouge de 2 cases par 2 en y
 
         if (TRAIN_DIRECTION(game_line) == 'd') {
              if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
@@ -160,7 +122,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
                 SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
 
-                return; // On ne fait rien d'autre sur cette ligne
+                return; // On ne fait rien d'autre sur cette ligne (éviter double affichage)
             }
 
             if (TRAIN_HEAD_POSITION(game_line) != -1) {  // le train est sur la ligne
@@ -379,7 +341,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     // Affichage de la hitbox de la voiture
                     // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
                     // SDL_RenderDrawRect(game->renderer, &dest_rect);
-                    // render_rect_sprites_debug(game->renderer, game, 0);
+                    //render_rect_sprites_debug(game->renderer, game, 0);
 
                     // Gestions des collisions
                     if (condition_check) {
@@ -424,12 +386,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         k--; // Réajuster l'indice après suppression
                     } else {
                         // Rendu de la voiture
-                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);
-                        
-                        // Affichage de la hitbox de la voiture
-                        // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
-                        // SDL_RenderDrawRect(game->renderer, &save_exit_rects[i_line].save[k].rect);
-                        // render_rect_sprites_debug(game->renderer, game, 0);
+                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);;
 
                     }
                 }
@@ -497,7 +454,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     // Affichage de la hitbox de la voiture
                     // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
                     // SDL_RenderDrawRect(game->renderer, &dest_rect);
-                    // render_rect_sprites_debug(game->renderer, game, 0);
+                    //render_rect_sprites_debug(game->renderer, game, 0);
 
                     // Gestions des collisions
                     if (condition_check) {
@@ -537,18 +494,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         } else {
                             // Rendu de la voiture
                             SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);
-                            
-                            // Affichage de la hitbox de la voiture
-                            // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
-                            // SDL_RenderDrawRect(game->renderer, &save_exit_rects[i_line].save[k].rect);
-                            // render_rect_sprites_debug(game->renderer, game, 0);
-
-                            // Gestions des collisions
-                            if (condition_check) {
-                                if (check_collision_with_player(game, &save_exit_rects[i_line].save[k].rect) == true) {
-                                    game->dead = true;  // le joueur est mort
-                                }
-                            }
                         }
                     }
                 }
@@ -595,11 +540,12 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
     SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 0); // Couleur transparente
     SDL_RenderClear(game->renderer);
 
+    adapt_main_sprite_collision(game);
+
     // Dessiner les sprites sur la texture temporaire
     // Ordre d'affichage : commencer par les éléments du haut puis finir avec ceux du bas et faire de gauche à droite sur une ligne
     // Rappel : le seuil (threshold) est le nombre de cases sur chaque côtés où le joueur ne peut pas aller
     for (int i = 0; i < MATRIX_HEIGHT; i++) {
-        adapt_main_sprite_collision_first(game);  // ré-adapter le rectangle de collision du sprite principal
         if (IS_STATIC(game_state[i])) {  // Sprite statique sur la ligne
             for (int j = 0; j < MATRIX_WIDTH; j++) {
             // Sprite statique sur la case
@@ -620,7 +566,15 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             render_main_sprite(game);  // afficher le sprite principal (après obstacles dynamiques pour qu'il soit au dessus des bûches)
         }
     }
+    // Afficher le sprite debug
+    render_rect_sprites_debug(game->renderer, game, 0);  // TEMPORAIRE
+    check_collision_window(game);  // vérifie si le sprite principal est en dehors de la fenêtre   
 
+    // Afficher le sprite de l'oeuf si mort
+    if (game->dead) {
+        SDL_RenderCopy(game->renderer, game->sprite_egg_image, NULL, &game->sprite_egg_rect);
+    }
+    
     // Revenir au rendu principal
     SDL_SetRenderTarget(game->renderer, NULL);
 
@@ -645,10 +599,10 @@ void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game, int co
     SDL_Rect marker_rect;
 
     // Centrer le rectangle sur le sprite et l'afficher
-    marker_rect.x = game->sprite_rect.x;
-    marker_rect.y = game->sprite_rect.y;
-    marker_rect.w = game->sprite_rect.w;
-    marker_rect.h = game->sprite_rect.h;
+    marker_rect.x = game->sprite_collision_rect.x;
+    marker_rect.y = game->sprite_collision_rect.y;
+    marker_rect.w = game->sprite_collision_rect.w;
+    marker_rect.h = game->sprite_collision_rect.h;
 
     // Définir la couleur rouge
     if (color == 1) {

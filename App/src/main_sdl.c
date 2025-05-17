@@ -26,15 +26,7 @@
     game->outer_rect.y = 0;
     game->outer_rect.w = SCREEN_WIDTH;
     game->outer_rect.h = SCREEN_HEIGHT;
-  
-    // initialisation du rectangle de la fenêtre de jeu (rectangle intérieur)
-    int coef1 = (SCREEN_HEIGHT - RECTANGLE_HEIGHT) / 2;
-    int coef2 = (SCREEN_WIDTH - RECTANGLE_WIDTH - coef1 * 2) / 2;
-    game->boudary_window_game_rect.x = coef1 + coef2;
-    game->boudary_window_game_rect.y = coef1;
-    game->boudary_window_game_rect.w = SCREEN_WIDTH - 2 * (coef1 + coef2);
-    game->boudary_window_game_rect.h = SCREEN_HEIGHT - 2 * coef1;
-  
+    
     // position initiale
     // la position du sprite /!\ X et Y inversés comparé à la version terminal
     x = MATRIX_HEIGHT_ACCESS - 4;
