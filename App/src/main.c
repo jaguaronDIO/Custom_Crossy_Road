@@ -525,7 +525,6 @@ int main(int argc, char *argv[]) {
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
-            background_speed = 1;  // vitesse de gestion des sprites
           }
 
           int old_best_score = load_best_score();  // on charge le meilleur score
@@ -574,7 +573,6 @@ int main(int argc, char *argv[]) {
               if (cotcotcot == 1) {
                 play_sound(game.cotcot_sound);
                 cotcotcot = 2;
-                background_speed = 2;
               }
             }
             else if (best_score > 100 && !doom) {
@@ -582,7 +580,6 @@ int main(int argc, char *argv[]) {
               if (cotcotcot == 0) {
                 play_sound(game.cotcot_sound);
                 cotcotcot = 1;
-                background_speed = 3;
               }
             }
             

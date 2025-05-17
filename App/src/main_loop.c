@@ -69,7 +69,6 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             move_left_auth = false;
             game->sprite_direction = 3;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
-            game->offset_trunk = 0;  // on remet le décalage à 0
             int test = check_move_sdl(game, x, y - 1, game_state);
             if (test == 10) {  // si le mouvement est possible
                 initialize_move(game, 0, -1);  // on initialise le mouvement
@@ -90,7 +89,6 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             move_right_auth = false;
             game->sprite_direction = 2;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
-            game->offset_trunk = 0;  // on remet le décalage à 0
             int test = check_move_sdl(game, x, y + 1,  game_state);
             if (test == 10) {  // si le mouvement est possible
                 initialize_move(game, 0, 1);  // on initialise le mouvement
@@ -309,26 +307,26 @@ float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
 
 void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]){
     if (!IS_RIVER(game_state[x])) {
-        game->on_trunk = false;
+        if (game->on_trunk) {
+            // Le joueur vient de quitter la rivière, on réinitialise l'offset
+            game->offset_trunk = 0;
+            game->on_trunk = false;
+        }
     }
     
     if (game->on_trunk) {
         if (IS_RIVER(game_state[x]) && CURRENT_SPEED(RIVER_SPEED(game_state[x])) == SPEED(RIVER_SPEED(game_state[x]))) {
-            if (RIVER_DIRECTION(game_state[x]) == 'g' ) { // Si la direction est gauche
-                if (game->is_moving && game->move_dx == 0) { // Si le joueur est en mouvement
-                    game->target_y --;
-                }
+            if (RIVER_DIRECTION(game_state[x]) == 'g') { // Si la direction est gauche
                 y--;
+                game->target_y --;
             } else if (RIVER_DIRECTION(game_state[x]) == 'd') { // Si la direction est droite
-                if (game->is_moving && game->move_dx == 0) { // Si le joueur est en mouvement
-                    game->target_y ++;
-                }
                 y++;
+                game->target_y ++;
             }
         }
     }
     else {
-        if (IS_RIVER(game_state[x]) && !game->on_trunk && !(game->is_moving && game->move_dy == 0)) {
+        if (IS_RIVER(game_state[x]) && !game->on_trunk && !(game->is_moving && game->move_dx == 0)) {
             printf("Player not on trunk!!!\n");
         }
     }
