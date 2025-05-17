@@ -347,6 +347,7 @@ int main(int argc, char *argv[]) {
       // personnage
       .spriteset_image = NULL,
       .sprite_rect = {0, 0, 0, 0},
+      .sprite_collision_rect = {0, 0, 0, 0},
       .sprite_egg_image = NULL,
       .sprite_egg_rect = {0, 0, 0, 0},
 
@@ -514,12 +515,12 @@ int main(int argc, char *argv[]) {
         if (reset) {
           initialization(&game);  // réinitialisation des variables
           death = false;
+          difficulty = 0;  // réinitialisation de la difficulté
           generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
           tiles = conversion(game_state);
           current_score = 0;  // réinitialisation du score
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
-          difficulty = 0;  // réinitialisation de la difficulté
           background_speed = 4;  // réinitialisation de la vitesse de défilement
           cotcotcot = 0;
           if (doom) {
@@ -686,8 +687,8 @@ int main(int argc, char *argv[]) {
             game.counter_offset_y += game.velocity;
             if (ROTATION_GROUND != 0.0) {  // décalage horizontal que si il y a une rotation
                 while(game.counter_offset_y >= MAGIC_COOLDOWN) {
-                    game.x_offset -= 1;  // décalage horizontal
-                    game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
+                  game.x_offset -= 1;  // décalage horizontal
+                  game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
                 }
             }
         
@@ -695,10 +696,10 @@ int main(int argc, char *argv[]) {
                 game.y_offset = 0;
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
-                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);  // diminue x de 1 également
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
-                switch_clocks(clock_line, clock_sprite, background_speed);  // on met à jour les horloges
-                switch_lines(train_exit_pos_line, save_exit_rects);  // on met à jour les positions de sortie des trains et voitures
+                switch_clocks(clock_line, clock_sprite, background_speed);  // on adapte les matrices pour que chaque ligne corresponde à la ligne réellement suivie
+                switch_lines(train_exit_pos_line, save_exit_rects);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
             }
           // ___________________________________________________

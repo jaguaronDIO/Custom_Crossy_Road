@@ -43,6 +43,10 @@
     // taille des rectangles
     game->sprite_egg_rect.w = SPRITE_WIDTH;
     game->sprite_egg_rect.h = SPRITE_HEIGHT;
+    game->sprite_rect.w = SPRITE_WIDTH;
+    game->sprite_rect.h = SPRITE_HEIGHT;
+    game->sprite_collision_rect.w = SPRITE_WIDTH - 2*REDUCE_COLLISION;
+    game->sprite_collision_rect.h = SPRITE_HEIGHT - REDUCE_COLLISION;
 }
 
 
