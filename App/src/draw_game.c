@@ -90,8 +90,8 @@ void render_main_sprite(struct Game *game) {
     int col = y + THRESHOLD;  // colonne du sprite principal
     int line = x;  // ligne du sprite principal
     int x_sprite_normal = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
-    if (game->trunk_offset != 0) {
-        x_sprite_normal = game->trunk_offset;
+    if (game->on_trunk) {
+        x_sprite_normal += game->offset_trunk;  // décalage du sprite par rapport au tronc
     }
     int y_sprite_normal = (line * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
 
@@ -227,34 +227,46 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         src_rect.w = TRUNK_LENGTH;
         dest_rect.w = TILE_WIDTH + 5;
         dest_rect.h = TILE_MOD_HEIGHT;
-
         int iter;
-        
-        
         for (int i = RIVER_TRUNK_NUMBER(game_line) - 1; i >= 0 ; i--){
             if (RIVER_DIRECTION(game_line) == 'd'){
                 iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
-                    
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
                     dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
                 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
-                    iter ++;
+                    // Test des collisions si le sprite est sur la ligne
+                    if (x == i_line) {
+                        if (check_collision_with_player(game, &dest_rect) == true) {
+                            game->on_trunk = true;  // le joueur est sur un tronc
+                            game->offset_trunk = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);  // on garde la position du tronc
+                        }
+                    }
+
+                    iter ++;  // on incrémente l'indice pour le prochain morceau de bûche
                 }
             }
-            else{
+            else {
                 iter = RIVER_ITH_TRUNK_POSITION(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
-                    
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
                     dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
-                    
+
+
+                    // Test des collisions si le sprite est sur la ligne
+                    if (x == i_line) {
+                        if (check_collision_with_player(game, &dest_rect) == true) {
+                            game->on_trunk = true;  // le joueur est sur un tronc
+                            game->offset_trunk = -speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);  // on garde la position du tronc
+                        }
+                    }
+
                     iter --;
                 }
             }
@@ -374,14 +386,13 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         // simule avancée du game_state
                         if (SPEED(ROAD_SPEED(game_line)) == CURRENT_SPEED(ROAD_SPEED(game_line)) && clock_line[i_line] % background_speed == 0) {
                             save_exit_rects[i_line].save[k].x_save ++;
-                            printf("x_save : %d sur la ligne %d\n", save_exit_rects[i_line].save[k].x_save, i_line);
                         }
 
                         // Faire avancer la voiture en fonction de sa vitesse
                         save_exit_rects[i_line].save[k].rect.x = (save_exit_rects[i_line].save[k].x_save + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
 
-                        // Vérifier si la voiture est complètement hors de l'écran
-                        if (save_exit_rects[i_line].save[k].rect.x > RECTANGLE_BOTTOM_RIGHT_X + TILE_MOD_WIDTH) {
+                        // Vérifier si la voiture est complètement hors de l'écran ou entre dans la zone jouable
+                        if (save_exit_rects[i_line].save[k].rect.x > RECTANGLE_BOTTOM_RIGHT_X + TILE_MOD_WIDTH || save_exit_rects[i_line].save[k].x_save == 0) {
                             // Supprimer complètement la voiture de la structure
                             for (int m = k; m < save_exit_rects[i_line].count - 1; m++) {
                                 save_exit_rects[i_line].save[m] = save_exit_rects[i_line].save[m + 1]; // Décaler les voitures suivantes

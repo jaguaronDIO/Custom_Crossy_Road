@@ -18,7 +18,8 @@
     game->move_progress = 0;  // progression actuelle de l'animation
     game->target_x = 0;  // position cible
     game->target_y = 0;  // position cible
-    game->trunk_offset = 0;  // décalage du tronc
+    game->on_trunk = false;
+    game->offset_trunk = 0;  // décalage du joueur par rapport au tronc
     
     // initialisation du rectangle extérieur (bord de l'écran)
     game->outer_rect.x = 0;

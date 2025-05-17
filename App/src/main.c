@@ -525,7 +525,6 @@ int main(int argc, char *argv[]) {
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
-            background_speed = 1;  // vitesse de gestion des sprites
           }
 
           int old_best_score = load_best_score();  // on charge le meilleur score
@@ -574,7 +573,6 @@ int main(int argc, char *argv[]) {
               if (cotcotcot == 1) {
                 play_sound(game.cotcot_sound);
                 cotcotcot = 2;
-                background_speed = 2;
               }
             }
             else if (best_score > 100 && !doom) {
@@ -582,7 +580,6 @@ int main(int argc, char *argv[]) {
               if (cotcotcot == 0) {
                 play_sound(game.cotcot_sound);
                 cotcotcot = 1;
-                background_speed = 3;
               }
             }
             
@@ -625,9 +622,10 @@ int main(int argc, char *argv[]) {
                 best_score = current_score;
             }
 
+            // sprites dynamiques et horloge
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
-            if (clock_sprite % 4 == 0){ 
-              //player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);   // a adapter pour le mode SDL
+            if (clock_sprite % background_speed == 0){ 
+              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
             }
 
@@ -644,7 +642,11 @@ int main(int argc, char *argv[]) {
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
             
             //TEMPORAIRE--------------------------------
-            //render_rect_sprites_debug(game.renderer, &game, 1);  // affiche les rectangles de collision du sprite principal (temporaire)
+            // if (game.on_trunk) {
+            //   render_rect_sprites_debug(game.renderer, &game, 1);  // affiche les rectangles de collision du sprite principal (temporaire)
+            // }else {
+            //   render_rect_sprites_debug(game.renderer, &game, 0);  // affiche les rectangles de collision du sprite principal (temporaire)
+            // }
             //-----------------------------------------
 
             // affichage de l'interface
