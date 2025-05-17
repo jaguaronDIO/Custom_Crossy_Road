@@ -313,6 +313,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) {
                 // Calcul de la position horizontale de la voiture
                 int base_position = ROAD_FIRST_CAR_POSITION(game_line) - j * ROAD_GAP(game_line) - j * ROAD_CAR_SIZE(game_line); // x du game_state
+                base_position -= ROAD_CAR_SIZE(game_line)-1;  // pour correspondre au game_state
 
                 if (base_position < 0) {
                     base_position += MATRIX_WIDTH_ACCESS ;  // Pour gérer la rotation des voitures (passage de droite à gauche)
@@ -403,7 +404,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     // simule avancée du game_state
                     if ((clock_line[i_line]) % (4 * (SPEED(ROAD_SPEED(game_line)) + 1)) == 0) {
                         save_exit_rects[i_line].save[k].x_save ++;
-                        printf("x_save : %d\n", save_exit_rects[i_line].save[k].x_save);
                     }
 
                     // Faire avancer la voiture en fonction de sa vitesse
