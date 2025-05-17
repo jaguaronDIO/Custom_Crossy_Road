@@ -1,6 +1,7 @@
 #include "menu.h"
 #include "array.h"
 #include "main_sdl.h"
+#include "main_aux.h"
 
 int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
 int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
@@ -475,6 +476,8 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
             } else if (*coins >= skin_prices[skin_selection]) {
                 *coins -= skin_prices[skin_selection];
                 possessed_skin[skin_selection] = 1;
+                save_data("log.txt", coins, possessed_skin);
+
                 char* msg = "Skin débloqué avec succès !";
                 mvprintw(rows - 4, (cols - strlen(msg)) / 2, "%s", msg);
                 refresh();
@@ -486,6 +489,7 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
                 napms(1000);
             }
         } else if (ch == 'x') {
+            save_data("log.txt", coins, possessed_skin);
             break;  
         }
     }

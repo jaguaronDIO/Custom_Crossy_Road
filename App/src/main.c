@@ -15,6 +15,16 @@ bool init = true;  // pour le premier affichage
 bool paused = false;  // pour le texte de pause
 bool death = false;  // pour le texte de mort
 
+
+
+int possessed_skin[AMOUNT_OF_SKIN];     //sera actualisé avec log.txt a lancement en terminal
+int coin_collected;                     // pareil
+
+
+
+
+
+
 int main(int argc, char *argv[]) {
   
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
@@ -77,13 +87,9 @@ START:                                // Choix entre terminal ou SDL
 
 
     int player_skin = 0;
-    int possessed_skin[AMOUNT_OF_SKIN] = {0};   
-    possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
-    int coin_collected =0;                                  
 
 
-
-
+    load_or_init_data("log.txt");        // actualise les valeurs des skins_possédés et des pièces                            
 
 
     clear();
@@ -255,7 +261,10 @@ START:                                // Choix entre terminal ou SDL
         }
 
         if (game_over) {
+
+            save_data("log.txt", &coin_collected, possessed_skin);
             char action = print_death_screen(best_score, current_score, start_game);
+            
 
             if (action == 'x') {
                 leave_game();
@@ -292,6 +301,7 @@ START:                                // Choix entre terminal ou SDL
         }
 
         else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
+          save_data("log.txt", &coin_collected, possessed_skin);
           print_death_screen(best_score, current_score, start_game);
           if (exit_game) {
               break;
@@ -335,6 +345,7 @@ START:                                // Choix entre terminal ou SDL
       }
       // ----------------
       if (paused) {
+        save_data("log.txt", &coin_collected, possessed_skin);
         char choix_pause = print_pause_menu();
         if (choix_pause == 'x') {
           leave_game();
