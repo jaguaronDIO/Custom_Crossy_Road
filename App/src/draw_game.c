@@ -566,13 +566,12 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             render_main_sprite(game);  // afficher le sprite principal (après obstacles dynamiques pour qu'il soit au dessus des bûches)
         }
     }
-    // Afficher le sprite debug
-    render_rect_sprites_debug(game->renderer, game, 0);  // TEMPORAIRE
+
     check_collision_window(game);  // vérifie si le sprite principal est en dehors de la fenêtre   
 
     // Afficher le sprite de l'oeuf si mort
     if (game->dead) {
-        SDL_RenderCopy(game->renderer, game->sprite_egg_image, NULL, &game->sprite_egg_rect);
+        SDL_RenderCopyEx(game->renderer, game->sprite_egg_image, NULL, &game->sprite_egg_rect, ROTATION_GROUND, NULL, SDL_FLIP_NONE);
     }
     
     // Revenir au rendu principal

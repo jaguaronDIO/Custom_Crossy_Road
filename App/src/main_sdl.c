@@ -33,8 +33,8 @@
     y = MATRIX_WIDTH_ACCESS / 2;
 
     // taille des rectangles
-    game->sprite_egg_rect.w = SPRITE_WIDTH;
-    game->sprite_egg_rect.h = SPRITE_HEIGHT;
+    game->sprite_egg_rect.w = SPRITE_WIDTH + 5;
+    game->sprite_egg_rect.h = SPRITE_HEIGHT + 5;
     game->sprite_rect.w = SPRITE_WIDTH;
     game->sprite_rect.h = SPRITE_HEIGHT;
     game->sprite_collision_rect.w = SPRITE_WIDTH - 2*REDUCE_COLLISION;

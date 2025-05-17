@@ -174,8 +174,8 @@ void adapt_main_sprite_collision(struct Game *game) {
     game->sprite_collision_rect.h = game->sprite_rect.h - 2 * REDUCE_COLLISION;
 
     // On met à jour le rectangle de collision de l'oeuf (sprite principal mort)
-    game->sprite_egg_rect.x = game->sprite_collision_rect.x;
-    game->sprite_egg_rect.y = game->sprite_collision_rect.y;
+    game->sprite_egg_rect.x = game->sprite_collision_rect.x - 2 * REDUCE_COLLISION;
+    game->sprite_egg_rect.y = game->sprite_collision_rect.y - REDUCE_COLLISION;
 }
 
 // Conversion du game_state en matrice de nombres
