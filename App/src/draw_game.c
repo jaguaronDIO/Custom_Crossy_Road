@@ -178,7 +178,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
                 // Pré-affichage du train à droite
                 float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
-                //dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X + (int)((1.0 - ratio) * dest_rect.w) - train_offset;
                 dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X + dest_rect.w - (int)(ratio * dest_rect.w) - train_offset;
 
                 dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
@@ -264,13 +263,14 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
     else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a au moins un véhicule
         int rotation = 0; // rotation des sprites pour matche la position de la map
         int type = ROAD_CAR_SIZE(game_line); // type de véhicule
+        // Paramétrage des rectangles
         dest_rect.w = TILE_MOD_WIDTH*type;
         dest_rect.h = TILE_MOD_HEIGHT;
-        dest_rect.y = i_line * TILE_MOD_HEIGHT ; // on centre le sprite verticalement à la ligne
+        dest_rect.y = i_line * TILE_MOD_HEIGHT; // on centre le sprite verticalement à la ligne
         SDL_Rect dest_rect2;
         dest_rect2.w = TILE_MOD_WIDTH*type;
         dest_rect2.h = TILE_MOD_HEIGHT;
-        dest_rect2.y = i_line * TILE_MOD_HEIGHT ; // on centre le sprite verticalement à la ligne
+        dest_rect2.y = i_line * TILE_MOD_HEIGHT;
 
         bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la route et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
         condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la route et se déplace vers le bas avec la moitié du déplacement déjà fait
@@ -304,7 +304,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 int base_position = ROAD_FIRST_CAR_POSITION(game_line) - j * ROAD_GAP(game_line) - j * ROAD_CAR_SIZE(game_line); // x du game_state
 
                 if (base_position < 0) {
-                    base_position += MATRIX_WIDTH_ACCESS ;  // Pour gérer la rotation des voitures
+                    base_position += MATRIX_WIDTH_ACCESS ;  // Pour gérer la rotation des voitures (passage de droite à gauche)
                 }
 
                 // Calcul de la position finale
@@ -327,17 +327,17 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         int ind = save_exit_rects[i_line].count;
                         save_exit_rects[i_line].save[ind].rect = dest_rect;
                         save_exit_rects[i_line].save[ind].active = 1;
-                        save_exit_rects[i_line].save[ind].id = j; // Attribuer l'identifiant à la voiture
+                        save_exit_rects[i_line].save[ind].id = j;
                         save_exit_rects[i_line].count++;
-                        save_exit_rects[i_line].save[ind].speed = MATRIX_WIDTH_ACCESS - 1;
+                        save_exit_rects[i_line].save[ind].x_save = MATRIX_WIDTH_ACCESS - 1;
                         //voiture entrante
                         dest_rect2.x = dest_rect.x - (MATRIX_WIDTH_ACCESS + THRESHOLD) * TILE_MOD_WIDTH;
                         ind = save_exit_rects[i_line].count;
                         save_exit_rects[i_line].save[ind].rect = dest_rect2;
                         save_exit_rects[i_line].save[ind].active = 1;
-                        save_exit_rects[i_line].save[ind].id = j; // Attribuer l'identifiant à la voiture
+                        save_exit_rects[i_line].save[ind].id = j;
                         save_exit_rects[i_line].count++;
-                        save_exit_rects[i_line].save[ind].speed = - THRESHOLD;
+                        save_exit_rects[i_line].save[ind].x_save = - THRESHOLD;
                     }
                 } else {
                     // Rendu des voitures
@@ -354,7 +354,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                             game->dead = true;  // le joueur est mort
                         } else {
                             // Vérifier si le joueur est dans la case suivante selon le déplacement du sprite dynamique
-                            int next_x = dest_rect.x + (ROAD_DIRECTION(game_line) == 'd' ? TILE_MOD_WIDTH : -TILE_MOD_WIDTH);
+                            int next_x = dest_rect.x + TILE_MOD_WIDTH;
                             int next_y = dest_rect.y;
 
                             SDL_Rect next_rect = {next_x, next_y, dest_rect.w, dest_rect.h};
@@ -375,15 +375,11 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
                         // simule avancée du game_state
                         if (SPEED(ROAD_SPEED(game_line)) == CURRENT_SPEED(ROAD_SPEED(game_line)) && clock%background_speed == 0) {
-                            printf("x : %d\n", save_exit_rects[i_line].save[k].speed);
-                            save_exit_rects[i_line].save[k].speed ++; 
+                            save_exit_rects[i_line].save[k].x_save ++; 
                         }
-                        else {
-                            printf("tes grands morts\n");
-                            }
 
                         // Faire avancer la voiture en fonction de sa vitesse
-                        save_exit_rects[i_line].save[k].rect.x = (save_exit_rects[i_line].save[k].speed + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
+                        save_exit_rects[i_line].save[k].rect.x = (save_exit_rects[i_line].save[k].x_save + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
 
                         // Vérifier si la voiture est complètement hors de l'écran
                         if (save_exit_rects[i_line].save[k].rect.x > RECTANGLE_BOTTOM_RIGHT_X + TILE_MOD_WIDTH) {
@@ -460,7 +456,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].save[ind].active = 1;
                         save_exit_rects[i_line].save[ind].id = j; // Attribuer l'identifiant à la voiture
                         save_exit_rects[i_line].count++;
-                        save_exit_rects[i_line].save[ind].speed = SPEED(ROAD_SPEED(game_line)) / (FPS_WAIT);
+                        save_exit_rects[i_line].save[ind].x_save = SPEED(ROAD_SPEED(game_line)) / (FPS_WAIT);
                     }
                 } else {
                     // Rendu de la voiture
@@ -496,7 +492,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 for (int k = 0; k < save_exit_rects[i_line].count; k++) {
                     if (save_exit_rects[i_line].save[k].active) {
                         // Faire avancer la voiture en fonction de sa vitesse
-                        save_exit_rects[i_line].save[k].rect.x -= save_exit_rects[i_line].save[k].speed + 1;
+                        save_exit_rects[i_line].save[k].rect.x -= save_exit_rects[i_line].save[k].x_save + 1;
 
                         // Vérifier si la voiture est complètement hors de l'écran
                         if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X - 4*TILE_MOD_WIDTH) {  // *4 pour les longs véhicules

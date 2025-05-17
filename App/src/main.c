@@ -402,7 +402,8 @@ int main(int argc, char *argv[]) {
 
     int clock_animation = 0;  // pour l'animation du sprite principal
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
-    int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};
+    int background_speed = 4;  // pour le défilement de l'arrière plan
+    int clock_line[GS_HEIGHT] = {clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed};
     int train_exit_pos_line[GS_HEIGHT] = {0};  // pour la position de sortie des trains
     SaveRectList save_exit_rects[GS_HEIGHT];  // pour la position de sortie des voitures
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
@@ -413,7 +414,6 @@ int main(int argc, char *argv[]) {
     bool reset = true;  // pour savoir si on doit reset
     int cotcotcot = 0;  // pour le son de cotcotcot
     int smooth_velocity = 0;  // pour l'ajustement de la vitesse
-    int background_speed = 4;  // pour le défilement de l'arrière plan
 
     while (true) {
       // ___________________________________________________
@@ -520,10 +520,12 @@ int main(int argc, char *argv[]) {
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
           difficulty = 0;  // réinitialisation de la difficulté
+          background_speed = 4;  // réinitialisation de la vitesse de défilement
           cotcotcot = 0;
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
+            background_speed = 1;  // vitesse de gestion des sprites
           }
 
           int old_best_score = load_best_score();  // on charge le meilleur score
@@ -544,6 +546,7 @@ int main(int argc, char *argv[]) {
             for (int j = 0; j < MATRIX_WIDTH; j++) {
                 save_exit_rects[i].save[j].active = 0;
                 save_exit_rects[i].save[j].id = 0;
+                save_exit_rects[i].save[j].x_save = 0;
             }
           }
 
@@ -571,6 +574,7 @@ int main(int argc, char *argv[]) {
               if (cotcotcot == 1) {
                 play_sound(game.cotcot_sound);
                 cotcotcot = 2;
+                background_speed = 2;
               }
             }
             else if (best_score > 100 && !doom) {
@@ -578,6 +582,7 @@ int main(int argc, char *argv[]) {
               if (cotcotcot == 0) {
                 play_sound(game.cotcot_sound);
                 cotcotcot = 1;
+                background_speed = 3;
               }
             }
             
@@ -690,7 +695,7 @@ int main(int argc, char *argv[]) {
                 // Recrée le sol avec une nouvelle matrice
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
-                switch_clocks(clock_line, clock_sprite);
+                switch_clocks(clock_line, clock_sprite, background_speed);  // on met à jour les horloges
                 switch_lines(train_exit_pos_line, save_exit_rects);  // on met à jour les positions de sortie des trains et voitures
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
             }

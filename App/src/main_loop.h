@@ -14,7 +14,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
 void check_collision_window(struct Game *game);
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]);
 int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
-void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite);
+void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite, int background_speed);
 void switch_lines(int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT]);
 void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite);
 bool check_collision_with_player(struct Game *game, SDL_Rect *rect);

@@ -262,17 +262,18 @@ void check_collision_window(struct Game *game) {
     // Si le sprite est en dehors du rectangle de la fenêtre de jeu
     if (
         sprite.y + sprite.h < bounds.y ||          // au-dessus
-        sprite.y > bounds.y + bounds.h || y < 0 || y >= MATRIX_WIDTH_ACCESS) {          // en dessous
+        sprite.y > bounds.y + bounds.h ||           // en dessous
+         y < 0 || y >= MATRIX_WIDTH_ACCESS) {       // en dehors de la matrice
 
         game->dead = true;  // le joueur est mort
     }
 }
 
-void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite){
+void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite, int background_speed) {
     for (int i=GS_HEIGHT-2; i >= 0; i--){
         clock_line[i+1] = clock_line[i];
     }
-    clock_line[0] = 0 + clock_sprite%4;
+    clock_line[0] = 0 + clock_sprite%background_speed;
 }
 
 void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
@@ -302,7 +303,7 @@ void switch_lines(int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rec
     for (int j = 0; j < MATRIX_WIDTH; j++) {
         save_exit_rects[0].save[j].active = 0;
         save_exit_rects[0].save[j].id = -1; // ID invalide pour indiquer qu'il n'y a pas de voiture
-        save_exit_rects[0].save[j].speed = 0; // Réinitialiser la vitesse
+        save_exit_rects[0].save[j].x_save = 0; // Réinitialiser position
     }
 }
 

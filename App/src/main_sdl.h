@@ -159,7 +159,7 @@ typedef struct {
     SDL_Rect rect;
     int active; // 1 si l'élément est encore visible, 0 sinon
     int id; // identifiant de l'élément
-    int speed; // vitesse de l'élément sur la route/rivière
+    int x_save; // position de l'élément (case)
 } SaveRect;
 
 typedef struct {
