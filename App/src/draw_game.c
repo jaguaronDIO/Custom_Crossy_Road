@@ -131,7 +131,7 @@ void render_main_sprite(struct Game *game) {
     SDL_RenderCopyEx(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect, -ROTATION_GROUND, NULL, SDL_FLIP_NONE);
 }
 
-void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed, int clock) {
+void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed) {
     SDL_Rect src_rect = {0, 0, 0, SPRITE_MV_HEIGHT};  // Rectangle source
     SDL_Rect dest_rect = {0, 0, 0, 0}; // Rectangle destination
     
@@ -374,7 +374,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     if (save_exit_rects[i_line].save[k].active) {
 
                         // simule avancée du game_state
-                        if (SPEED(ROAD_SPEED(game_line)) == CURRENT_SPEED(ROAD_SPEED(game_line)) && clock%background_speed == 0) {
+                        if (SPEED(ROAD_SPEED(game_line)) == CURRENT_SPEED(ROAD_SPEED(game_line)) && clock_line[i_line] % background_speed == 0) {
                             save_exit_rects[i_line].save[k].x_save ++; 
                         }
 
@@ -542,7 +542,7 @@ void render_light(struct Game *game, int i_line, int timer) {
 }
 
 
-void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed, int clock) {
+void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed) {
     // Création d'une texture temporaire transparente
     SDL_Texture *sprite_texture = SDL_CreateTexture(
         game->renderer, 
@@ -576,7 +576,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             }
             }
         } else if (IS_DYNAMIC(game_state[i])) {  // Sprite dynamique sur la ligne
-            render_dynamics_sprite_and_collisions(game, game_state[i], i, clock_line, train_exit_pos_line, save_exit_rects, clock, background_speed);  // afficher le sprite dynamique et gérer les collisions
+            render_dynamics_sprite_and_collisions(game, game_state[i], i, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // afficher le sprite dynamique et gérer les collisions
             // affichage du feu
             if (IS_TRAIN(game_state[i])) {
                 int timer = TRAIN_TIMER(game_state[i]);

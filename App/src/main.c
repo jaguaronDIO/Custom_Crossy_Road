@@ -638,7 +638,7 @@ int main(int argc, char *argv[]) {
             
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed, clock);  // affiche les sprites et regarde les collisions avec ceux-ci
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci
             
             adapt_main_sprite_collision_second(&game);
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
