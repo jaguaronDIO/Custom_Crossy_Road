@@ -21,7 +21,7 @@ void initialize_move(struct Game *game, int dy, int dx) {
 
 // Fonction gestionnaire des déplacements
 void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
-    
+
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth && !game->is_moving) {
             move_up_auth = false;
@@ -33,10 +33,6 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 game->target_x = x - 1;
                 game->target_y = y;
                 current_score ++; // on incrémente le score si le joueur avance
-                // vérifier si c'est une ligne de rivière
-                if (!IS_RIVER(game_state[x - 1])) {
-                    game->trunk_offset = 0; // Réinitialiser le décalage horizontal
-                }
             }
             else if (test == 1) {  // si le mouvement est mortel
                 x --;
@@ -58,9 +54,6 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 game->target_x = x + 1;
                 game->target_y = y;
                 current_score --; // on décrémente le score si le joueur recule
-                if (!IS_RIVER(game_state[x + 1])) {
-                    game->trunk_offset = 0; // Réinitialiser le décalage horizontal
-                }
             }
             else if (test == 1) {  // si le mouvement est mortel
                 x ++;
@@ -76,6 +69,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             move_left_auth = false;
             game->sprite_direction = 3;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
+            game->offset_trunk = 0;  // on remet le décalage à 0
             int test = check_move_sdl(game, x, y - 1, game_state);
             if (test == 10) {  // si le mouvement est possible
                 initialize_move(game, 0, -1);  // on initialise le mouvement
@@ -96,6 +90,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             move_right_auth = false;
             game->sprite_direction = 2;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
             game->ind_sprite_animation = 1;  // lancement de l'animation
+            game->offset_trunk = 0;  // on remet le décalage à 0
             int test = check_move_sdl(game, x, y + 1,  game_state);
             if (test == 10) {  // si le mouvement est possible
                 initialize_move(game, 0, 1);  // on initialise le mouvement
@@ -111,15 +106,6 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     else {
         move_right_auth = true;
     }
-
-    // Vérifiez si le joueur dépasse les limites d'une case
-    if (game->trunk_offset >= TILE_MOD_WIDTH/2) {
-        game->trunk_offset -= TILE_MOD_WIDTH;
-        y++; // Déplacer le joueur vers la case suivante
-    } else if (game->trunk_offset <= -TILE_MOD_WIDTH/2) {
-        game->trunk_offset += TILE_MOD_WIDTH;
-        y--; // Déplacer le joueur vers la case précédente
-    }
 }
 
 int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
@@ -127,6 +113,7 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
     // renvoie 1 si le coup est mortel (tombé dans l'eau statique)
     // les collisions avec les sprites dynamiques seront gérées ailleurs
     // regarde sur les côtés
+
     if (new_y < 0 || new_y >= MATRIX_WIDTH_ACCESS) {  // si on sort de la matrice
         return 0;
     }
@@ -155,6 +142,7 @@ void adapt_main_sprite_collision_first(struct Game *game) {
     // Ajustement de la position du sprite principal
     int col = y + THRESHOLD;  // colonne du sprite principal
     game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+
     game->sprite_rect.y = (x * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
 
     if (game->is_moving) {
@@ -172,6 +160,7 @@ void adapt_main_sprite_collision_second(struct Game *game) {
     // Ajustement de la position du sprite principal
     int col = y + THRESHOLD;  // colonne du sprite principal
     game->sprite_rect.x = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+
     game->sprite_rect.y = (x * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
 
     if (game->is_moving) {
@@ -316,4 +305,31 @@ bool check_collision_with_player(struct Game *game, SDL_Rect *rect) {
 float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
     int speed = SPEED(global_speed);
     return ((float)TILE_MOD_WIDTH / (4 * ((float)speed + 1))) * ((clock_line[i_line]) % (4 * (speed + 1)));
+}
+
+void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]){
+    if (!IS_RIVER(game_state[x])) {
+        game->on_trunk = false;
+    }
+    
+    if (game->on_trunk) {
+        if (IS_RIVER(game_state[x]) && CURRENT_SPEED(RIVER_SPEED(game_state[x])) == SPEED(RIVER_SPEED(game_state[x]))) {
+            if (RIVER_DIRECTION(game_state[x]) == 'g' ) { // Si la direction est gauche
+                if (game->is_moving && game->move_dx == 0) { // Si le joueur est en mouvement
+                    game->target_y --;
+                }
+                y--;
+            } else if (RIVER_DIRECTION(game_state[x]) == 'd') { // Si la direction est droite
+                if (game->is_moving && game->move_dx == 0) { // Si le joueur est en mouvement
+                    game->target_y ++;
+                }
+                y++;
+            }
+        }
+    }
+    else {
+        if (IS_RIVER(game_state[x]) && !game->on_trunk && !(game->is_moving && game->move_dy == 0)) {
+            printf("Player not on trunk!!!\n");
+        }
+    }
 }

@@ -60,8 +60,8 @@ extern bool death;              // pour le texte de mort
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
-// conseillé (taille pour 100) : 1450 et 620
-#define RECTANGLE_WIDTH 1200 // Mettre SCREEN_WIDTH pour désactiver ####
+// conseillé (taille pour 100) : 1250 et 620
+#define RECTANGLE_WIDTH 1250 // Mettre SCREEN_WIDTH pour désactiver ####
 #define RECTANGLE_HEIGHT 620  // Mettre SCREEN_HEIGHT pour désactiver ####
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
@@ -191,7 +191,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int move_steps; // nombre d'étapes de l'animation
     int move_progress; // progression actuelle de l'animation
     int target_x, target_y; // position cible
-    int trunk_offset; // décalage du joueur par rapport au tronc
+    bool on_trunk; // joueur sur un tronc
+    int offset_trunk; // décalage du joueur par rapport au tronc
 
 
     // SDL
