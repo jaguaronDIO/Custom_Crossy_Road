@@ -43,7 +43,6 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
             hitbox_rect.y += dest_rect.y;
             hitbox_rect.w = dest_rect.w*0.9;
             if (check_collision_joueur(game, &hitbox_rect)) {
-                printf("collision train\n");
                 game->sprite_rect.x = 0;
                 game->sprite_rect.y = 0;
             }
@@ -51,7 +50,6 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
             SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
         }
         else if (IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
-            printf("\nrender_sprite_mv is river\n");
             for (int j = 0; j < RIVER_TRUNK_NUMBER(game_line); ++j) { // pour chaque tronc
                 for (int k = RIVER_ITH_TRUNK_SIZE(game_line, j); k > 0; k--) { // pour chaque case du tronc
                     SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
@@ -76,17 +74,14 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     hitbox_rect.w = TILE_MOD_WIDTH*0.5;
                     if ((check_collision_joueur(game, &hitbox_rect) == true) && (is_player_on_trunk == false)) {
                         SDL_SetRenderDrawColor(game->renderer, 0, 255, 0, 255);
-                        printf("\nx: %d, y: %d, buche :%d, pos_joueur:%d\n", dest_rect.x, dest_rect.y, RIVER_ITH_TRUNK_POSITION(game_line, j) - (k-1), y);
                         game->sprite_rect.x = dest_rect.x;
                         is_player_on_trunk = true;
                     }
-                    printf("%d", is_player_on_trunk);
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                     SDL_RenderDrawRect(game->renderer, &hitbox_rect);
                 }
             }
             if (!is_player_on_trunk && x == i_line) {
-                printf("%d/n", y);
                 game->sprite_rect.x = 0;
                 game->sprite_rect.y = 0;
             }
@@ -133,7 +128,6 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     }
                     hitbox_rect.x = dest_rect.x ;
                     if (check_collision_joueur(game, &hitbox_rect) == true) {
-                        printf("collision voiture\n");
                         game->sprite_rect.x = 0;
                         game->sprite_rect.y = 0;
                     }
@@ -176,7 +170,6 @@ void render_sprite_mv(struct Game *game, char game_line[GS_WIDTH], int i_line, i
                     }
                     hitbox_rect.x = dest_rect.x ;
                     if (check_collision_joueur(game, &hitbox_rect) == true) {
-                        printf("collision voiture/n");
                         game->sprite_rect.x = 0;
                         game->sprite_rect.y = 0;
                     }

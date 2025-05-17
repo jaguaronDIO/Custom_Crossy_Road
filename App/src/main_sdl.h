@@ -4,6 +4,8 @@
 // Inclusion des librairies externes
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL_rect.h>
+#include <SDL2/SDL_render.h>
 #include <SDL2/SDL_ttf.h>
 #include <SDL2/SDL_mixer.h>
 #include <SDL2/SDL_surface.h>
@@ -131,8 +133,17 @@ extern bool death;              // pour le texte de mort
 #define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
 
 // ---------------------------------------------------
+#define BUTTON_MENU_HEIGHT 150
+#define BUTTON_MENU_WIDTH 250
+#define DECALAGE_CADRE 30
+#define CADRE_WIDTH 300
+#define CADRE_HEIGHT 300
+#define DECALAGE 20
+#define NB_DECALAGE 3
+#define BUTTON_MENU_X (SCREEN_WIDTH / 2 - BUTTON_MENU_WIDTH / 2) - (NB_DECALAGE * (NB_DECALAGE + BUTTON_MENU_WIDTH))/2
+#define BUTTON_MENU_Y SCREEN_HEIGHT / 2 - BUTTON_MENU_HEIGHT
 
-// rotation du sol
+// rotation du sol12&
 #define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
 
 
@@ -210,6 +221,25 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *paused_icon; // icône du bouton pause    
     SDL_Rect doom_button_rect;
     SDL_Texture *doom_button_icon; // icône du bouton doom
+    SDL_Rect skin_menu_button_rect;  // rectangle pour le bouton de skin
+    SDL_Texture *skin_menu_icon; // icône du bouton skin
+    SDL_Rect nouvelle_partie_rect;
+    SDL_Texture *nouvelle_partie_icon;
+    SDL_Texture *menu_backround;
+    SDL_Texture *hardcore;
+    SDL_Rect hardcore_rect;
+    SDL_Texture *tableau1;
+    SDL_Rect tableau1_rect;
+    SDL_Texture *tableau2;
+    SDL_Rect tableau2_rect;
+    SDL_Texture *tableau3;
+    SDL_Rect tableau3_rect;
+    SDL_Texture *music_on;
+    SDL_Texture *music_off;
+    SDL_Rect music_rect;
+    SDL_Texture *skin_menu_backround;
+    SDL_Texture *home_icon;
+    SDL_Rect home_icon_rect;
 
     const Uint8* keystate;
 };

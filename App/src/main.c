@@ -1,5 +1,7 @@
 #include "dependencies.h"
 #include "menu.h"
+#include <SDL2/SDL_render.h>
+#include <stdbool.h>
 
 // Déclaration et initialisation des variables globales
 int x = 0, y = 0;   // Position du joueur
@@ -398,13 +400,146 @@ int main(int argc, char *argv[]) {
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
     int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
-    initialize_interface(&game);  // initialisation de l'interface
-
+    
+    initialization(&game);  // réinitialisation des variables
     bool space = false;  // pour savoir si on a appuyé sur espace
     bool doom = false;  // pour savoir si on a appuyé sur le bouton doom
     bool reset = true;  // pour savoir si on doit reset
+    bool skin_menu = false;  // pour savoir si on doit afficher le menu des skins
+    bool main_menu = true;
 
     while (true) {
+      if (main_menu){
+        initialize_menu(&game);
+        SDL_RenderClear(game.renderer);  // on efface l'écran
+        Mix_HaltMusic();  // on arrête la musique de fond
+        SDL_RenderCopy(game.renderer, game.black, NULL, &game.outer_rect);  // on affiche le menu
+        SDL_RenderCopy(game.renderer, game.menu_backround, NULL, &game.outer_rect);
+        SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // on affiche le titre
+        SDL_RenderCopy(game.renderer, game.nouvelle_partie_icon, NULL, &game.nouvelle_partie_rect);  // on affiche le bouton nouvelle partie
+        SDL_Delay(50);
+        SDL_Event event;
+        while(SDL_PollEvent(&event)) {  
+            switch (event.type)
+            {
+                case SDL_QUIT:  // action de fermer la fenêtre
+                    game_cleanup(&game, EXIT_SUCCESS);
+                
+                case SDL_KEYDOWN:  // action de presser une touche
+                    switch (event.key.keysym.scancode)
+                    {
+                        case SDL_SCANCODE_ESCAPE:
+                            game_cleanup(&game, EXIT_SUCCESS);
+                            break;
+                        default:
+                            break;
+                    }
+                    break;
+                    case SDL_MOUSEBUTTONDOWN:
+                      if (event.button.button == SDL_BUTTON_LEFT) {
+                        int mx = event.button.x;
+                        int my = event.button.y;
+                        // Vérifier si le clic est dans la zone du bouton
+                        if (mx >= game.nouvelle_partie_rect.x && mx <= game.nouvelle_partie_rect.x + game.nouvelle_partie_rect.w &&
+                            my >= game.nouvelle_partie_rect.y && my <= game.nouvelle_partie_rect.y + game.nouvelle_partie_rect.h) {
+                            // Couper la musique
+                            main_menu = false;
+                            game_running = true;
+                        }
+                        if (mx >= game.music_rect.x && mx <= game.music_rect.x + game.music_rect.w &&
+                          my >= game.music_rect.y && my <= game.music_rect.y + game.music_rect.h) {
+                          // Couper la musique
+                          mute = (mute+1)%2;
+                        }
+                        if (mx >= game.hardcore_rect.x && mx <= game.hardcore_rect.x + game.hardcore_rect.w &&
+                          my >= game.hardcore_rect.y && my <= game.hardcore_rect.y + game.hardcore_rect.h) {
+                          // Couper la musique
+                          doom = true;
+                        }
+                        if (mx >= game.skin_menu_button_rect.x && mx <= game.skin_menu_button_rect.x + game.skin_menu_button_rect.w &&
+                          my >= game.skin_menu_button_rect.y && my <= game.skin_menu_button_rect.y + game.skin_menu_button_rect.h) {
+                          // Couper la musique
+                          skin_menu = true;
+                          main_menu = false;
+                        }
+                break;
+                default:
+                break;
+            } 
+          }
+        }
+        if (mute) {  // si le son est coupé
+          SDL_RenderCopy(game.renderer, game.music_off, NULL, &game.music_rect);  // on affiche le bouton mute
+        }
+        else {
+          SDL_RenderCopy(game.renderer, game.music_on, NULL, &game.music_rect);  // on affiche le bouton mute
+        }
+        SDL_RenderCopy(game.renderer, game.hardcore, NULL, &game.hardcore_rect);  // on affiche le bouton mute
+        SDL_RenderCopy(game.renderer, game.skin_menu_icon, NULL, &game.skin_menu_button_rect);
+        SDL_RenderPresent(game.renderer);  // on affiche le rendu
+      }
+      else if(skin_menu){
+        initialize_skin_menu(&game);
+        SDL_RenderClear(game.renderer);  // on efface l'écran
+        SDL_RenderCopy(game.renderer, game.black, NULL, &game.outer_rect);  // on affiche le menu
+        SDL_RenderCopy(game.renderer, game.skin_menu_backround, NULL, &game.outer_rect);
+        SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // on affiche le titre
+        SDL_RenderCopy(game.renderer, game.tableau1, NULL, &game.tableau1_rect);  // on affiche le bouton nouvelle partie
+        SDL_RenderCopy(game.renderer, game.tableau2, NULL, &game.tableau2_rect);  // on affiche le bouton nouvelle partie
+        SDL_RenderCopy(game.renderer, game.tableau3, NULL, &game.tableau3_rect);  // on affiche le bouton nouvelle partie
+        SDL_Delay(50);
+        SDL_Event event;
+        while(SDL_PollEvent(&event)) {  
+            switch (event.type)
+            {
+                case SDL_QUIT:  // action de fermer la fenêtre
+                    game_cleanup(&game, EXIT_SUCCESS);
+                
+                case SDL_KEYDOWN:  // action de presser une touche
+                    switch (event.key.keysym.scancode)
+                    {
+                        case SDL_SCANCODE_ESCAPE:
+                            game_cleanup(&game, EXIT_SUCCESS);
+                            break;
+                        default:
+                            break;
+                    }
+                    break;
+                    case SDL_MOUSEBUTTONDOWN:
+                      if (event.button.button == SDL_BUTTON_LEFT) {
+                        int mx = event.button.x;
+                        int my = event.button.y;
+                        // Vérifier si le clic est dans la zone du bouton
+                        if (mx >= game.tableau1_rect.x && mx <= game.tableau1_rect.x + game.tableau1_rect.w &&
+                            my >= game.tableau1_rect.y && my <= game.tableau1_rect.y + game.tableau1_rect.h) {
+                            
+                        }
+                        if (mx >= game.tableau2_rect.x && mx <= game.tableau2_rect.x + game.tableau2_rect.w &&
+                          my >= game.tableau2_rect.y && my <= game.tableau2_rect.y + game.tableau2_rect.h) {
+                        }
+                        if (mx >= game.tableau3_rect.x && mx <= game.tableau3_rect.x + game.tableau3_rect.w &&
+                          my >= game.tableau3_rect.y && my <= game.tableau3_rect.y + game.tableau3_rect.h) {
+                      }
+                      if (mx >= game.home_icon_rect.x && mx <= game.home_icon_rect.x + game.home_icon_rect.w &&
+                        my >= game.home_icon_rect.y && my <= game.home_icon_rect.y + game.home_icon_rect.h) {
+                        // Couper la musique
+                        skin_menu = false;
+                        main_menu = true;
+                      }
+                break;
+                default:
+                break;
+            }
+          }
+        }
+        SDL_RenderCopy(game.renderer, game.home_icon, NULL, &game.home_icon_rect);
+
+      SDL_RenderPresent(game.renderer);  // on affiche le rendu
+      }
+
+      else {
+        initialize_interface(&game);  // initialisation de l'interface
+
       // ___________________________________________________
       // __________1) Gestion des évènements________________
       // ___________________________________________________
@@ -462,11 +597,19 @@ int main(int argc, char *argv[]) {
                               reset = true;
                               doom = true;
                             }
+                          }
+
+                          if (mx >= game.home_icon_rect.x && mx <= game.home_icon_rect.x + game.home_icon_rect.w &&
+                              my >= game.home_icon_rect.y && my <= game.home_icon_rect.y + game.home_icon_rect.h) {
+                              // Appeler la fonction pour afficher le menu des skins
+                              main_menu = true;
+                              game_running = false; 
+                              reset = true;
+                            }
                         }
-                      }
                 break;
                 default:
-                    break;
+                break;
             }
         }
         // ___________________________________________________
@@ -539,6 +682,7 @@ int main(int argc, char *argv[]) {
         // __________2) Modifications des variables du jeu_____
         // ____________________________________________________
         // Vérifie si le jeu est en cours
+
         if (game_running) {  
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
          
@@ -670,6 +814,13 @@ int main(int argc, char *argv[]) {
         }
       }
     }
+  }
 
   return 0;
 }
+
+//sudo apt-get install libsdl2-dev
+// sudo apt-get install libsdl2-image-dev
+// sudo apt-get install libsdl2-ttf-dev
+// sudo apt-get install libsdl2-mixer-dev
+                          
