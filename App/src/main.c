@@ -16,9 +16,10 @@ bool paused = false;  // pour le texte de pause
 bool death = false;  // pour le texte de mort
 
 
+int possessed_skin[AMOUNT_OF_SKIN];     //seront actualisés avec log.txt au lancement en terminal
+int coin_collected;                     //(best score aussi)
 
-int possessed_skin[AMOUNT_OF_SKIN];     //sera actualisé avec log.txt a lancement en terminal
-int coin_collected;                     // pareil
+
 
 
 
@@ -76,8 +77,8 @@ START:                                // Choix entre terminal ou SDL
   if (!mode_sdl) {
 
     int player_mode = 0;                // 0 = Humain, 1 = IA
-    char ai_ch;                        // Variable pour les caractères entrés dans le terminal
-    char ch;                             // Variable pour les caractères entrés dans le terminal
+    char ai_ch;                         // Variable pour les caractères entrés dans le terminal
+    char ch;                            // Variable pour les caractères entrés dans le terminal
     int i = 0;                          // Compteur pour l'auto scrolling
     int clock = 0;                      // Variable pour calculer quand refresh
     int background_speed = 4;           // nombres de clocks avant d'updater l'arrière plan
@@ -87,6 +88,9 @@ START:                                // Choix entre terminal ou SDL
 
 
     int player_skin = 0;
+
+
+
 
 
     load_or_init_data("log.txt");        // actualise les valeurs des skins_possédés et des pièces                            
@@ -105,7 +109,7 @@ START:                                // Choix entre terminal ou SDL
       gettimeofday(&current_time, NULL);
 
     while (!start_game) {
-        int menu_value = print_start_menu(&coin_collected, possessed_skin);
+        int menu_value = print_start_menu(&coin_collected, possessed_skin,&best_score);
 
         if (menu_value/1000==1){goto START;}
         
@@ -262,7 +266,7 @@ START:                                // Choix entre terminal ou SDL
 
         if (game_over) {
 
-            save_data("log.txt", &coin_collected, possessed_skin);
+            save_data("log.txt", &coin_collected, possessed_skin,&best_score);
             char action = print_death_screen(best_score, current_score, start_game);
             
 
@@ -301,7 +305,7 @@ START:                                // Choix entre terminal ou SDL
         }
 
         else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
-          save_data("log.txt", &coin_collected, possessed_skin);
+          save_data("log.txt", &coin_collected, possessed_skin,&best_score);
           print_death_screen(best_score, current_score, start_game);
           if (exit_game) {
               break;
@@ -345,7 +349,7 @@ START:                                // Choix entre terminal ou SDL
       }
       // ----------------
       if (paused) {
-        save_data("log.txt", &coin_collected, possessed_skin);
+        save_data("log.txt", &coin_collected, possessed_skin,&best_score);
         char choix_pause = print_pause_menu();
         if (choix_pause == 'x') {
           leave_game();

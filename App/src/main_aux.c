@@ -1,4 +1,5 @@
 #include "main_aux.h"
+#include "main_sdl.h"
 
 
 
@@ -113,15 +114,17 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MAT
       return 10;
 }
 
-void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
+void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score) {
     FILE* file = fopen(filename, "w");
     if (file == NULL) return;
     for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
         fprintf(file, "%d\n", possessed_skin[i]);
     }
     fprintf(file, "%d\n", *coins);
+    fprintf(file, "%d\n", *best_score);
     fclose(file);
 }
+
 
 void load_or_init_data(const char* filename) {
     FILE* file = fopen(filename, "r");
@@ -132,19 +135,21 @@ void load_or_init_data(const char* filename) {
         }
         possessed_skin[0] = 1;  // Skin de base débloqué
         coin_collected = 0;
-
+        best_score = 0;
 
         file = fopen(filename, "w");
         for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
             fprintf(file, "%d\n", possessed_skin[i]);
         }
         fprintf(file, "%d\n", coin_collected);
+        fprintf(file, "%d\n", best_score);
         fclose(file);
     } else {
         for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
             fscanf(file, "%d", &possessed_skin[i]);
         }
         fscanf(file, "%d", &coin_collected);
+        fscanf(file, "%d", &best_score);
         fclose(file);
     }
 }

@@ -83,7 +83,7 @@ char print_death_screen(int best_score, int current_score, int start_game) {
     }
 }
 
-int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
+int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_score) {
     int ch;
     int mode_selection = 0;  // 0 = Humain, 1 = IA
     int skin_selection = 0;  // 0 = Skin 1, 1 = Skin 2, 2 = Skin 3
@@ -142,22 +142,27 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
             mvprintw(start_y + i, x, "%s", LOGO[i]);
         }
 
-
+                      
         char* line1 = "Utilisez ← → pour changer l'option, ↑ ↓ pour basculer entre mode et skin";
         char* line2 = "🎮 Appuyez sur ESPACE pour valider 🎮";
         char* line3 = "🏪 Appuyez sur 'B' pour la boutique 🏪";
         char* line4 = "★ Appuyez sur 'R' pour revenir au choix du support ★";
         char* line5 = "❌ Appuyez sur 'x' pour quitter ❌";
+        char* line6 = "Meilleur score  :  ";
 
         mvprintw(start_y + logo_height + 4, (cols - strlen(line1)) / 2, "%s", line1);
         mvprintw(start_y + logo_height + 5, (cols - strlen(line2)) / 2, "%s", line2);
         mvprintw(start_y + logo_height + 6, (cols - strlen(line3)) / 2, "%s", line3);
         mvprintw(start_y + logo_height + 7, (cols - strlen(line4)) / 2, "%s", line4);
         mvprintw(start_y + logo_height + 8, (cols - strlen(line5)) / 2, "%s", line5);
+        mvprintw(start_y + logo_height + 9, (cols - strlen(line6)) / 2, "%s%d", line6, *best_score);
+
 
         char coin_line[100];
-        snprintf(coin_line, sizeof(coin_line), "💰 Pièces possédées : %d", *coins);
+        snprintf(coin_line, sizeof(coin_line), "💰 Pièces possédées : %d", *coins);        
         mvprintw(start_y + logo_height + 10, (cols - strlen(coin_line)) / 2, "%s", coin_line);
+
+
 
 
         // Affichage mode
@@ -232,7 +237,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
         } else if (ch == 'r') {
             return 1000;                // retour au menu de sélection
         } else if (ch == 'b') {
-            print_shop_menu(coins, possessed_skin);
+            print_shop_menu(coins, possessed_skin,best_score);
         }
     }
 }                                                                              
@@ -407,7 +412,7 @@ int print_mode_menu(void) {
     return mode_sdl;
 }
 
-int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
+int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score) {
     int skin_selection = 0;
     int ch;
 
@@ -476,7 +481,7 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
             } else if (*coins >= skin_prices[skin_selection]) {
                 *coins -= skin_prices[skin_selection];
                 possessed_skin[skin_selection] = 1;
-                save_data("log.txt", coins, possessed_skin);
+                save_data("log.txt", coins, possessed_skin,best_score);
 
                 char* msg = "Skin débloqué avec succès !";
                 mvprintw(rows - 4, (cols - strlen(msg)) / 2, "%s", msg);
@@ -489,7 +494,7 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN]) {
                 napms(1000);
             }
         } else if (ch == 'x') {
-            save_data("log.txt", coins, possessed_skin);
+            save_data("log.txt", coins, possessed_skin,best_score);
             break;  
         }
     }

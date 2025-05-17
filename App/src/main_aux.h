@@ -22,7 +22,7 @@ void try_generate_coin_line(int row_index, char* line, char coin_map[MATRIX_HEIG
 void clear_coin_map(char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
 int load_best_score(void);
 void save_best_score(int best_score);
-void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN]);
+void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score);
 void load_or_init_data(const char* filename);
 
 
