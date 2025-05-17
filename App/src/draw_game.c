@@ -275,6 +275,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
     else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a au moins un véhicule
         int rotation = 0; // rotation des sprites pour matche la position de la map
         int type = ROAD_CAR_SIZE(game_line); // type de véhicule
+        int ind;
         // Paramétrage des rectangles
         dest_rect.w = TILE_MOD_WIDTH*type;
         dest_rect.h = TILE_MOD_HEIGHT;
@@ -320,6 +321,30 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 // Calcul de la position finale
                 dest_rect.x = (base_position + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
 
+                if (base_position == MATRIX_WIDTH_ACCESS - THRESHOLD - 1) {
+                    // Vérifier si la voiture est déjà dans save_exit_rects
+                    bool already_in_list = false;
+                    for (int k = 0; k < save_exit_rects[i_line].count; k++) {
+                        if (save_exit_rects[i_line].save[k].id == j+ROAD_CAR_NUMBER(game_line)) {
+                            already_in_list = true;
+                            break;
+                        }
+                    }
+
+                    // Ajouter la voiture à save_exit_rects si elle n'y est pas déjà
+                    if (!already_in_list && save_exit_rects[i_line].count < MATRIX_WIDTH) {
+                    //voiture entrante
+                        dest_rect2.x = 0;
+                        ind = save_exit_rects[i_line].count;
+                        save_exit_rects[i_line].save[ind].rect = dest_rect2;
+                        save_exit_rects[i_line].save[ind].active = 1;
+                        save_exit_rects[i_line].save[ind].id = j+ROAD_CAR_NUMBER(game_line);
+                        save_exit_rects[i_line].count++;
+                        save_exit_rects[i_line].save[ind].x_save = -THRESHOLD-2;
+                    }
+                    
+                }
+
                 // Vérifier si la voiture atteint la dernière case
                 if (base_position == MATRIX_WIDTH_ACCESS - 1) {
                     // Vérifier si la voiture est déjà dans save_exit_rects
@@ -334,20 +359,12 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     // Ajouter la voiture à save_exit_rects si elle n'y est pas déjà
                     if (!already_in_list && save_exit_rects[i_line].count < MATRIX_WIDTH) {
                         // voiture sortante
-                        int ind = save_exit_rects[i_line].count;
+                        ind = save_exit_rects[i_line].count;
                         save_exit_rects[i_line].save[ind].rect = dest_rect;
                         save_exit_rects[i_line].save[ind].active = 1;
                         save_exit_rects[i_line].save[ind].id = j;
                         save_exit_rects[i_line].count++;
                         save_exit_rects[i_line].save[ind].x_save = MATRIX_WIDTH_ACCESS - 2;
-                        //voiture entrante
-                        dest_rect2.x = dest_rect.x - (MATRIX_WIDTH_ACCESS + THRESHOLD) * TILE_MOD_WIDTH;
-                        ind = save_exit_rects[i_line].count;
-                        save_exit_rects[i_line].save[ind].rect = dest_rect2;
-                        save_exit_rects[i_line].save[ind].active = 1;
-                        save_exit_rects[i_line].save[ind].id = j;
-                        save_exit_rects[i_line].count++;
-                        save_exit_rects[i_line].save[ind].x_save = -THRESHOLD+1;
                     }
                 } else {
                     // Rendu des voitures normales
