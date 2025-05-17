@@ -157,6 +157,7 @@ START:                                // Choix entre terminal ou SDL
               paused = 1; // Mettre le jeu en pause
               break;
             case 'x': // quitter le jeu
+              save_data("log.txt", &coin_collected, possessed_skin,&best_score);
               leave_game();
               return 0;
           }
@@ -186,6 +187,7 @@ START:                                // Choix entre terminal ou SDL
               x++;
               break;
             case 'x':
+              save_data("log.txt", &coin_collected, possessed_skin,&best_score);
               leave_game();
               return 0;
           }
