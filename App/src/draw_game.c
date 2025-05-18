@@ -85,6 +85,10 @@ void render_static_sprite(struct Game *game, int line, int col, char game_state[
 }
 
 void render_main_sprite(struct Game *game) {
+    SDL_Rect dest_rect = game->sprite_rect;
+    if (game->on_trunk) {
+        dest_rect.x = game->offset_trunk;  // on ajoute le décalage du tronc
+    }
     // Calcul du rectangle source en fonction de la direction du sprite
     SDL_Rect source_rect;
     source_rect.x = game->ind_sprite_animation * SPRITESET_WIDTH;  // l'index de l'animation donne la colonne
@@ -92,7 +96,7 @@ void render_main_sprite(struct Game *game) {
     source_rect.w = SPRITESET_WIDTH;  // largeur de la tuile source du sprite
     source_rect.h = SPRITESET_HEIGHT;  // hauteur de la tuile source du sprite
     // Afficher tout en contrebalancant la rotation du tout pour que le sprite soit orienté comme défini dans le spriteset
-    SDL_RenderCopyEx(game->renderer, game->spriteset_image, &source_rect, &game->sprite_rect, -ROTATION_GROUND, NULL, SDL_FLIP_NONE);
+    SDL_RenderCopyEx(game->renderer, game->spriteset_image, &source_rect, &dest_rect, -ROTATION_GROUND, NULL, SDL_FLIP_NONE);
 }
 
 void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_WIDTH], int i_line, int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed) {
@@ -185,7 +189,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
             }
         }
     }
-    else if (IS_RIVER(game_line) && RIVER_TRUNK_NUMBER(game_line) != 0) {  // si c'est une ligne de rivière
+    else if (IS_RIVER(game_line)) {  // si c'est une ligne de rivière
         src_rect.x = TRUNK_POS;
         src_rect.w = TRUNK_LENGTH;
         dest_rect.w = TILE_WIDTH + 5;
@@ -202,10 +206,10 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
                     // Test des collisions si le sprite est sur la ligne
-                    if (x == i_line) {
+                    if (x == i_line && !(game->on_trunk)) {
                         if (check_collision_with_player(game, &dest_rect) == true) {
                             game->on_trunk = true;  // le joueur est sur un tronc
-                            game->offset_trunk = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);  // on garde la position du tronc
+                            game->offset_trunk = dest_rect.x + TILE_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
                         }
                     }
 
@@ -223,10 +227,10 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
 
                     // Test des collisions si le sprite est sur la ligne
-                    if (x == i_line) {
+                    if (x == i_line && !game->on_trunk) {
                         if (check_collision_with_player(game, &dest_rect) == true) {
                             game->on_trunk = true;  // le joueur est sur un tronc
-                            game->offset_trunk = -speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);  // on garde la position du tronc
+                            game->offset_trunk = dest_rect.x + TILE_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
                         }
                     }
 
@@ -541,7 +545,6 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
     SDL_RenderClear(game->renderer);
 
     adapt_main_sprite_collision(game);
-
     // Dessiner les sprites sur la texture temporaire
     // Ordre d'affichage : commencer par les éléments du haut puis finir avec ceux du bas et faire de gauche à droite sur une ligne
     // Rappel : le seuil (threshold) est le nombre de cases sur chaque côtés où le joueur ne peut pas aller
@@ -563,11 +566,20 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
         }
 
         if (x == i) {  // si le joueur est sur la ligne
+            adapt_main_sprite_display(game);
             render_main_sprite(game);  // afficher le sprite principal (après obstacles dynamiques pour qu'il soit au dessus des bûches)
         }
     }
 
-    check_collision_window(game);  // vérifie si le sprite principal est en dehors de la fenêtre   
+
+    // Autres collisions
+    // Vérifier les collisions avec les troncs
+    if (IS_RIVER(game_state[x]) && !game->on_trunk && !(game->is_moving && game->move_dy != 0)) {
+        //game->dead = true;  // le joueur est mort
+        //play_sound_once(game->plouf_sound);
+        render_rect_sprites_debug(game->renderer, game, 1);  // afficher le rectangle du sprite
+    }
+
 
     // Afficher le sprite de l'oeuf si mort
     if (game->dead) {
@@ -590,8 +602,6 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
     // Libérer la texture temporaire
     SDL_DestroyTexture(sprite_texture);
 }
-
-
 
 // Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprite en raison de la rotation)
 void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game, int color) {  // TEMPORAIRE

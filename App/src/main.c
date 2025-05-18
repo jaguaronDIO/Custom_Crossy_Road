@@ -625,9 +625,12 @@ int main(int argc, char *argv[]) {
             // sprites dynamiques et horloge
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             if (clock_sprite % background_speed == 0){ 
-              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+
             }
+            game.on_trunk = false;  // réinitialisation de la variable on_trunk
+            game.offset_trunk = 0;  // réinitialisation de la variable offset_trunk
 
             // ___________________________________________________
             // __________3) Gestion de l'affichage + collisions___
@@ -635,10 +638,11 @@ int main(int argc, char *argv[]) {
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
             
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
-
-            adapt_main_sprite_display(&game);
             
             render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci           
+            
+            adapt_main_sprite_collision_after_display(&game);  // adapte le rectangle de collision du sprite principal
+            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
 
             // affichage de l'interface
             render_interface(&game, current_score_max, best_score, doom);
@@ -652,7 +656,6 @@ int main(int argc, char *argv[]) {
             // ________________________________________________________
             // Sons
             train_sounds(&game, game_state);  // vérifie si le train doit faire du bruit
-
 
             if (game.dead) {  // vérifie l'état du personnage (mort ou pas)
                 death = true;

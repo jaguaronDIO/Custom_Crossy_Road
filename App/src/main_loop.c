@@ -2,6 +2,7 @@
 #include "main_loop.h"
 #include "sounds.h"
 #include "generate.h"
+#include "draw_game.h"
 
 // Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression
 bool move_up_auth;
@@ -178,6 +179,18 @@ void adapt_main_sprite_collision(struct Game *game) {
     game->sprite_egg_rect.y = game->sprite_collision_rect.y - REDUCE_COLLISION;
 }
 
+void adapt_main_sprite_collision_after_display(struct Game *game) {
+    // Offsets de rotation (calculés par rapport au centre de la texture temporaire)
+    int offset_rot_x = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * cos(ROTATION_GROUND * 3.1416 / 180.0f) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * sin(ROTATION_GROUND * 3.1416 / 180.0f)) - (game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2));
+    int offset_rot_y = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * sin(ROTATION_GROUND * 3.1416 / 180.0f) + (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * cos(ROTATION_GROUND * 3.1416 / 180.0f)) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2));
+
+    // Application des offsets + recentrage (comme la fenetre du jeu est centrée)
+    game->sprite_collision_rect.x += game->x_offset + offset_rot_x + ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_MOD_WIDTH) / 2);
+    game->sprite_collision_rect.y += game->y_offset + offset_rot_y + ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_MOD_HEIGHT) / 2) - (TILE_MOD_HEIGHT / 2);
+
+
+}
+
 // Conversion du game_state en matrice de nombres
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
     static int ground_matrix[MATRIX_HEIGHT][MATRIX_WIDTH];
@@ -235,16 +248,17 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
 }
 
 void check_collision_window(struct Game *game) {
-    // dessin du rectangle de collision
-    // SDL_SetRenderDrawColor(game->renderer, 0, 0, 255, 255);
-    // SDL_RenderDrawRect(game->renderer, &game->outer_rect);
-    
-    // Si le sprite est en dehors du rectangle de la fenêtre de jeu
-    if (game->sprite_collision_rect.y < game->outer_rect.y
-        || game->sprite_collision_rect.y > game->outer_rect.y + game->outer_rect.h
-         || y < 0 || y >= MATRIX_WIDTH_ACCESS) {       // en dehors de la matrice
+    SDL_Rect actual_boundary = {
+        RECTANGLE_TOP_LEFT_X,
+        RECTANGLE_TOP_LEFT_Y + RECTANGLE_HEIGHT + SPRITE_HEIGHT,
+        RECTANGLE_WIDTH,
+        TILE_MOD_HEIGHT
+    };
 
-        game->dead = true;  // le joueur est mort
+    // Vérification des collisions avec la limite réelle et non le rectangle affiché
+    if (check_collision_with_player(game, &actual_boundary)
+            || y < 0 || y >= MATRIX_WIDTH_ACCESS) {
+        game->dead = true;
     }
 }
 
@@ -297,6 +311,12 @@ float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
     return ((float)TILE_MOD_WIDTH / (4 * ((float)speed + 1))) * ((clock_line[i_line]) % (4 * (speed + 1)));
 }
 
-void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]){
-    
+void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]){    
+    if (IS_RIVER(game_state[x]) && CURRENT_SPEED(RIVER_SPEED(game_state[x])) == SPEED(RIVER_SPEED(game_state[x]))) {
+        if (RIVER_DIRECTION(game_state[x]) == 'g' ) {
+            y--;
+        } else if (RIVER_DIRECTION(game_state[x]) == 'd') {
+            y++;
+        }
+    }
 }
