@@ -153,7 +153,7 @@ extern bool death;              // pour le texte de mort
 #define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
 #define WARNING_TRAIN 10  // Temps du timer où il faut commencer à afficher le feu rouge
 
-#define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
+#define REDUCE_COLLISION 15 // pour réduire la taille de la collision du sprite principal
 
 typedef struct {
     SDL_Rect rect;
@@ -227,10 +227,10 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *death_text_image;
 
     SDL_Rect outer_rect;  // rectangle pour le contour de l'écran
-    SDL_Rect boudary_window_game_rect;  // rectangle pour le contour de la fenêtre de jeu
 
     SDL_Texture *spriteset_image;
     SDL_Rect sprite_rect;
+    SDL_Rect sprite_collision_rect;
     SDL_Texture *sprite_egg_image;
     SDL_Rect sprite_egg_rect;
 

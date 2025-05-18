@@ -347,6 +347,7 @@ int main(int argc, char *argv[]) {
       // personnage
       .spriteset_image = NULL,
       .sprite_rect = {0, 0, 0, 0},
+      .sprite_collision_rect = {0, 0, 0, 0},
       .sprite_egg_image = NULL,
       .sprite_egg_rect = {0, 0, 0, 0},
 
@@ -387,7 +388,6 @@ int main(int argc, char *argv[]) {
       // autres
       .keystate = SDL_GetKeyboardState(NULL),
       .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre entière
-      .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
     };
     // Quitter ncurses
     endwin();
@@ -514,12 +514,12 @@ int main(int argc, char *argv[]) {
         if (reset) {
           initialization(&game);  // réinitialisation des variables
           death = false;
+          difficulty = 0;  // réinitialisation de la difficulté
           generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
           tiles = conversion(game_state);
           current_score = 0;  // réinitialisation du score
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
-          difficulty = 0;  // réinitialisation de la difficulté
           background_speed = 4;  // réinitialisation de la vitesse de défilement
           cotcotcot = 0;
           if (doom) {
@@ -625,29 +625,24 @@ int main(int argc, char *argv[]) {
             // sprites dynamiques et horloge
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             if (clock_sprite % background_speed == 0){ 
-              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+
             }
+            game.on_trunk = false;  // réinitialisation de la variable on_trunk
+            game.offset_trunk = 0;  // réinitialisation de la variable offset_trunk
 
             // ___________________________________________________
             // __________3) Gestion de l'affichage + collisions___
             // ___________________________________________________
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
-            
+            adapt_main_sprite_display(&game);
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci           
             
-            adapt_main_sprite_collision_second(&game);
+            adapt_main_sprite_collision_after_display(&game);  // adapte le rectangle de collision du sprite principal
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
-            
-            //TEMPORAIRE--------------------------------
-            // if (game.on_trunk) {
-            //   render_rect_sprites_debug(game.renderer, &game, 1);  // affiche les rectangles de collision du sprite principal (temporaire)
-            // }else {
-            //   render_rect_sprites_debug(game.renderer, &game, 0);  // affiche les rectangles de collision du sprite principal (temporaire)
-            // }
-            //-----------------------------------------
 
             // affichage de l'interface
             render_interface(&game, current_score_max, best_score, doom);
@@ -661,7 +656,6 @@ int main(int argc, char *argv[]) {
             // ________________________________________________________
             // Sons
             train_sounds(&game, game_state);  // vérifie si le train doit faire du bruit
-
 
             if (game.dead) {  // vérifie l'état du personnage (mort ou pas)
                 death = true;
@@ -686,8 +680,8 @@ int main(int argc, char *argv[]) {
             game.counter_offset_y += game.velocity;
             if (ROTATION_GROUND != 0.0) {  // décalage horizontal que si il y a une rotation
                 while(game.counter_offset_y >= MAGIC_COOLDOWN) {
-                    game.x_offset -= 1;  // décalage horizontal
-                    game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
+                  game.x_offset -= 1;  // décalage horizontal
+                  game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
                 }
             }
         
@@ -695,12 +689,12 @@ int main(int argc, char *argv[]) {
                 game.y_offset = 0;
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
-                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);  // diminue x de 1 également
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
-                switch_clocks(clock_line, clock_sprite, background_speed);  // on met à jour les horloges
-                switch_lines(train_exit_pos_line, save_exit_rects);  // on met à jour les positions de sortie des trains et voitures
+                switch_clocks(clock_line, clock_sprite, background_speed);  // on adapte les matrices pour que chaque ligne corresponde à la ligne réellement suivie
+                switch_lines(train_exit_pos_line, save_exit_rects);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
-            }
+              }
           // ___________________________________________________
         // __________5) Gestion des états du jeu_______________
         // ___________________________________________________
@@ -714,9 +708,7 @@ int main(int argc, char *argv[]) {
 
         // Affichage du texte de mort
         if (death) {
-            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
-            // on affiche l'oeuf
-            SDL_RenderCopy(game.renderer, game.sprite_egg_image, NULL, &game.sprite_egg_rect);
+            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);           
             game_running = false;
             int old_best_score = load_best_score();  // on charge le meilleur score
             if (old_best_score < best_score) {
