@@ -7,8 +7,8 @@
 #ifndef MAIN_LOOP_H
 #define MAIN_LOOP_H
 
-void adapt_main_sprite_collision_first(struct Game *game);
-void adapt_main_sprite_collision_second(struct Game *game);
+void adapt_main_sprite_collision(struct Game *game);
+void adapt_main_sprite_display(struct Game *game);
 void initialize_move(struct Game *game, int dy, int dx);
 void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
 void check_collision_window(struct Game *game);
@@ -20,4 +20,5 @@ void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite);
 bool check_collision_with_player(struct Game *game, SDL_Rect *rect);
 float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]);
 void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
+void adapt_main_sprite_collision_after_display(struct Game *game);
 #endif

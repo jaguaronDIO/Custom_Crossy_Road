@@ -60,8 +60,8 @@ extern bool death;              // pour le texte de mort
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
-// conseillé (taille pour 100) : 1250 et 620
-#define RECTANGLE_WIDTH 1250 // Mettre SCREEN_WIDTH pour désactiver ####
+// conseillé (taille pour 100) : 1450 et 620
+#define RECTANGLE_WIDTH 1450 // Mettre SCREEN_WIDTH pour désactiver ####
 #define RECTANGLE_HEIGHT 620  // Mettre SCREEN_HEIGHT pour désactiver ####
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
@@ -153,7 +153,7 @@ extern bool death;              // pour le texte de mort
 #define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
 #define WARNING_TRAIN 10  // Temps du timer où il faut commencer à afficher le feu rouge
 
-#define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
+#define REDUCE_COLLISION 15 // pour réduire la taille de la collision du sprite principal
 
 typedef struct {
     SDL_Rect rect;
@@ -227,10 +227,10 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *death_text_image;
 
     SDL_Rect outer_rect;  // rectangle pour le contour de l'écran
-    SDL_Rect boudary_window_game_rect;  // rectangle pour le contour de la fenêtre de jeu
 
     SDL_Texture *spriteset_image;
     SDL_Rect sprite_rect;
+    SDL_Rect sprite_collision_rect;
     SDL_Texture *sprite_egg_image;
     SDL_Rect sprite_egg_rect;
 
