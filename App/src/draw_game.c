@@ -210,7 +210,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     if (x == i_line && !(game->on_trunk)) {
                         if (check_collision_with_player(game, &dest_rect) == true) {
                             game->on_trunk = true;  // le joueur est sur un tronc
-                            game->offset_trunk = dest_rect.x + TILE_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
+                            game->offset_trunk = dest_rect.x + TILE_MOD_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
                         }
                     }
 
@@ -231,7 +231,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     if (x == i_line && !game->on_trunk) {
                         if (check_collision_with_player(game, &dest_rect) == true) {
                             game->on_trunk = true;  // le joueur est sur un tronc
-                            game->offset_trunk = dest_rect.x + TILE_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
+                            game->offset_trunk = dest_rect.x + TILE_MOD_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
                         }
                     }
 
