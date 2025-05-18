@@ -232,7 +232,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         int iter;
         for (int i = RIVER_TRUNK_NUMBER(game_line) - 1; i >= 0 ; i--){
             if (RIVER_DIRECTION(game_line) == 'd'){
-                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
+                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i) + 1;  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
