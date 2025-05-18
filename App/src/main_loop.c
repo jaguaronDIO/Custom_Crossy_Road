@@ -161,8 +161,13 @@ void adapt_main_sprite_display(struct Game *game) {
         }
     } else {
         // Position normale
-        game->sprite_rect.x = x_sprite_normal;
-        game->sprite_rect.y = y_sprite_normal;
+        if (game->on_trunk) {
+            game->sprite_rect.x = game->offset_trunk;
+            game->sprite_rect.y = y_sprite_normal;
+        } else {
+            game->sprite_rect.x = x_sprite_normal;
+            game->sprite_rect.y = y_sprite_normal;
+        }
     }
 }
 

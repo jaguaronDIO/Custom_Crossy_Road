@@ -591,6 +591,9 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
     SDL_RenderClear(game->renderer);
 
     adapt_main_sprite_collision(game);
+    game->on_trunk = false;  // réinitialisation de la variable on_trunk
+    game->offset_trunk = 0;  // réinitialisation de la variable offset_trunk
+
     // Dessiner les sprites sur la texture temporaire
     // Ordre d'affichage : commencer par les éléments du haut puis finir avec ceux du bas et faire de gauche à droite sur une ligne
     // Rappel : le seuil (threshold) est le nombre de cases sur chaque côtés où le joueur ne peut pas aller

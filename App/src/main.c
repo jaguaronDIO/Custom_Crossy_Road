@@ -629,9 +629,7 @@ int main(int argc, char *argv[]) {
               player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
 
             }
-            game.on_trunk = false;  // réinitialisation de la variable on_trunk
-            game.offset_trunk = 0;  // réinitialisation de la variable offset_trunk
-
+            
             // ___________________________________________________
             // __________3) Gestion de l'affichage + collisions___
             // ___________________________________________________
