@@ -636,7 +636,7 @@ int main(int argc, char *argv[]) {
             // __________3) Gestion de l'affichage + collisions___
             // ___________________________________________________
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
-            
+            adapt_main_sprite_display(&game);
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
             render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci           
@@ -694,7 +694,7 @@ int main(int argc, char *argv[]) {
                 switch_clocks(clock_line, clock_sprite, background_speed);  // on adapte les matrices pour que chaque ligne corresponde à la ligne réellement suivie
                 switch_lines(train_exit_pos_line, save_exit_rects);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
-            }
+              }
           // ___________________________________________________
         // __________5) Gestion des états du jeu_______________
         // ___________________________________________________
