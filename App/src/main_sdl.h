@@ -138,10 +138,12 @@ extern bool death;              // pour le texte de mort
 #define DECALAGE_CADRE 30
 #define CADRE_WIDTH 300
 #define CADRE_HEIGHT 300
-#define DECALAGE 20
+#define DECALAGE 125
 #define NB_DECALAGE 3
-#define BUTTON_MENU_X (SCREEN_WIDTH / 2 - BUTTON_MENU_WIDTH / 2) - (NB_DECALAGE * (NB_DECALAGE + BUTTON_MENU_WIDTH))/2
-#define BUTTON_MENU_Y SCREEN_HEIGHT / 2 - BUTTON_MENU_HEIGHT
+#define OFFSET_ROAD_MENU 50
+#define BUTTON_MENU_X (SCREEN_WIDTH / 2 - BUTTON_MENU_WIDTH / 2) - (NB_DECALAGE * (DECALAGE + BUTTON_MENU_WIDTH))/2
+#define BUTTON_MENU_Y_TOP SCREEN_HEIGHT / 2 - BUTTON_MENU_HEIGHT + OFFSET_ROAD_MENU
+#define BUTTON_MENU_Y_BOTTOM (SCREEN_HEIGHT / 2) + OFFSET_ROAD_MENU
 
 // rotation du sol12&
 #define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
@@ -238,8 +240,15 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *music_off;
     SDL_Rect music_rect;
     SDL_Texture *skin_menu_backround;
-    SDL_Texture *home_icon;
-    SDL_Rect home_icon_rect;
+    SDL_Texture *home_interface_icon;
+    SDL_Rect home_interface_icon_rect;
+    SDL_Texture *home_menu_icon;
+    SDL_Rect home_menu_icon_rect;
+    SDL_Texture *fais_moi_mal;
+    SDL_Rect fais_moi_mal_rect;
+    SDL_Rect skin1_rect;
+    SDL_Rect skin2_rect;
+    SDL_Rect skin3_rect;
 
     const Uint8* keystate;
 };

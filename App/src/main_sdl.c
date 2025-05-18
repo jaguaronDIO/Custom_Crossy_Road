@@ -66,8 +66,10 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->tableau1);
     SDL_DestroyTexture(game->tableau2);
     SDL_DestroyTexture(game->tableau3);
+    SDL_DestroyTexture(game->fais_moi_mal);
     SDL_DestroyTexture(game->skin_menu_backround);
-    SDL_DestroyTexture(game->home_icon);
+    SDL_DestroyTexture(game->home_menu_icon);
+    SDL_DestroyTexture(game->home_interface_icon);
     SDL_DestroyTexture(game->music_on);
     SDL_DestroyTexture(game->music_off);
     SDL_DestroyTexture(game->menu_backround);
@@ -256,6 +258,12 @@ bool load_media(struct Game *game) {
         return true;
     }
 
+    game->fais_moi_mal = IMG_LoadTexture(game->renderer, "bin/images/interface/mal.png");
+    if (!game->fais_moi_mal) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône fais moi mal : %s\n", IMG_GetError());
+        return true;
+    }
+
     game->tableau1 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_1.png");
     if (!game->tableau1) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau1 : %s\n", IMG_GetError());
@@ -292,8 +300,14 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->home_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/home.png");
-    if (!game->home_icon) {
+    game->home_interface_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/home3.png");
+    if (!game->home_interface_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône home : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->home_menu_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/home2.png");
+    if (!game->home_menu_icon) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône home : %s\n", IMG_GetError());
         return true;
     }
