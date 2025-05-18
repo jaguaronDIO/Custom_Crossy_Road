@@ -1,7 +1,6 @@
 #include "main_sdl.h"
-
- 
-  void initialization(struct Game *game) {
+  
+void initialization(struct Game *game) {
     // initialisation des variables pour le mode SDL
     game->y_offset = 0;
     game->x_offset = 0;
@@ -39,6 +38,21 @@
     game->sprite_rect.h = SPRITE_HEIGHT;
     game->sprite_collision_rect.w = SPRITE_WIDTH - 2*REDUCE_COLLISION;
     game->sprite_collision_rect.h = SPRITE_HEIGHT - REDUCE_COLLISION;
+}
+
+void change_skin(struct Game *game, int skin) {  // changer le skin du sprite principal
+    SDL_DestroyTexture(game->spriteset_image);
+    if (skin == 1) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH));
+    } else if (skin == 2) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_2));
+    } else if (skin == 3) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_3));
+    }
+    if (!game->spriteset_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return;
+    }
 }
 
 

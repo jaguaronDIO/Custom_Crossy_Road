@@ -94,7 +94,9 @@ extern bool death;              // pour le texte de mort
 #define SPRITESET_HEIGHT 96
 #define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
 #define COOLDOWN_ANIMATION 2  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
-#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset
+#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset principal
+#define SPRITESET_PATH_2 "bin/images/sprite_iso/spriteset_2.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_3 "bin/images/sprite_iso/spriteset_3.png"  // chemin vers un autre spriteset
 #define SPRITE_SLIDE_VEL 10 // en combien d'étapes le sprite glisse d'une case à l'autre
 
 // Taille pour les autres sprites
@@ -258,6 +260,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
 
 void initialization(struct Game *game);
+void change_skin(struct Game *game, int skin);
 void game_cleanup(struct Game *game, int exit_status);
 bool sdl_initialize(struct Game *game);
 bool load_media(struct Game *game);
