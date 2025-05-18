@@ -1,6 +1,7 @@
 #include "draw_game.h"
 #include "generate.h"
 #include "main_loop.h"
+#include "main_sdl.h"
 #include "sounds.h"
 #include <stdio.h>
 
@@ -247,6 +248,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.w = TILE_MOD_WIDTH*type;
         dest_rect.h = TILE_MOD_HEIGHT;
         dest_rect.y = i_line * TILE_MOD_HEIGHT; // on centre le sprite verticalement à la ligne
+        SDL_Rect dest_rect2;  // pour la voiture qui entre dans l'écran, copie du rectangle aux bonnes dimensions
 
         bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la route et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
         condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la route et se déplace vers le bas avec la moitié du déplacement déjà fait
@@ -272,8 +274,8 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 src_rect.w = BUS_LENGTH;
                 rotation = -ROTATION_GROUND + BUS_RIGHT_ROTATION;
             } 
-            SDL_Rect dest_rect2;
-            dest_rect2 = dest_rect;  // pour la voiture qui sort de l'écran, copie du rectangle aux bonnes dimensions
+
+            dest_rect2 = dest_rect;
             
             // Placement du sprite
             // Pour chaque voiture/camion/bus
@@ -418,6 +420,8 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 rotation = -ROTATION_GROUND + TRAM_LEFT_ROTATION;
             }
 
+            dest_rect2 = dest_rect;
+
             // Placement du sprite
             // Pour chaque voiture/camion/bus
             for (int j = 0; j < ROAD_CAR_NUMBER(game_line); ++j) {
@@ -430,6 +434,36 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
                 // Calcul de la position finale
                 dest_rect.x = (base_position + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
+                
+
+                if (base_position <= THRESHOLD) {
+                    // Vérifier si la voiture est déjà dans save_exit_rects
+                    bool already_in_list = false;
+                    for (int k = 0; k < save_exit_rects[i_line].count; k++) {
+                        if (save_exit_rects[i_line].save[k].id == j+ROAD_CAR_NUMBER(game_line)) {
+                            already_in_list = true;
+                            break;
+                        }
+                    }
+
+                    // Ajouter la voiture à save_exit_rects si elle n'y est pas déjà
+                    if (!already_in_list && save_exit_rects[i_line].count < MATRIX_WIDTH) {
+                    //voiture entrante
+                        int add = base_position - THRESHOLD; // pour gérer la première apparition
+                        if (add != 0 || (clock_line[i_line]) % (4 * (SPEED(ROAD_SPEED(game_line)) + 1)) != 0) {
+                            add --; 
+                        }
+                        dest_rect2.x = 0;
+                        ind = save_exit_rects[i_line].count;
+                        save_exit_rects[i_line].save[ind].rect = dest_rect2;
+                        save_exit_rects[i_line].save[ind].active = 1;
+                        save_exit_rects[i_line].save[ind].id = j+ROAD_CAR_NUMBER(game_line);
+                        save_exit_rects[i_line].count++;
+                        save_exit_rects[i_line].save[ind].x_save = add + MATRIX_WIDTH_ACCESS + THRESHOLD + 1;
+                    }
+                    
+                }
+
 
                 // Vérifier si la voiture atteint la première case
                 if (base_position == 0) {
@@ -444,12 +478,13 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
                     // Ajouter la voiture à save_exit_rects si elle n'y est pas déjà
                     if (!already_in_list && save_exit_rects[i_line].count < MATRIX_WIDTH) {
+                        // voiture sortante
                         int ind = save_exit_rects[i_line].count;
                         save_exit_rects[i_line].save[ind].rect = dest_rect;
                         save_exit_rects[i_line].save[ind].active = 1;
                         save_exit_rects[i_line].save[ind].id = j; // Attribuer l'identifiant à la voiture
                         save_exit_rects[i_line].count++;
-                        save_exit_rects[i_line].save[ind].x_save = SPEED(ROAD_SPEED(game_line)) / (FPS_WAIT);
+                        save_exit_rects[i_line].save[ind].x_save = 1;
                     }
                 } else {
                     // Rendu de la voiture
@@ -480,25 +515,36 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         }
                     }
                 }
+            }
+            // Supprimer et gérer les voitures qui sortent de l'écran
+            for (int k = 0; k < save_exit_rects[i_line].count; k++) {
+                if (save_exit_rects[i_line].save[k].active) {
 
-                // Supprimer et gérer les voitures qui sortent de l'écran
-                for (int k = 0; k < save_exit_rects[i_line].count; k++) {
-                    if (save_exit_rects[i_line].save[k].active) {
-                        // Faire avancer la voiture en fonction de sa vitesse
-                        save_exit_rects[i_line].save[k].rect.x -= save_exit_rects[i_line].save[k].x_save + 1;
+                    // simule avancée du game_state
+                    if ((clock_line[i_line]) % (4 * (SPEED(ROAD_SPEED(game_line)) + 1)) == 0) {
+                        save_exit_rects[i_line].save[k].x_save --;
+                    }
 
-                        // Vérifier si la voiture est complètement hors de l'écran
-                        if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X - 4*TILE_MOD_WIDTH) {  // *4 pour les longs véhicules
-                            // Supprimer complètement la voiture de la structure
-                            for (int m = k; m < save_exit_rects[i_line].count - 1; m++) {
-                                save_exit_rects[i_line].save[m] = save_exit_rects[i_line].save[m + 1]; // Décaler les voitures suivantes
-                            }
-                            save_exit_rects[i_line].count--; // Réduire le compteur
-                            k--; // Réajuster l'indice après suppression
-                        } else {
-                            // Rendu de la voiture
-                            SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);
+                    // Faire avancer la voiture en fonction de sa vitesse
+                    save_exit_rects[i_line].save[k].rect.x = (save_exit_rects[i_line].save[k].x_save + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line);
+
+                    // Vérifier si la voiture est complètement hors de l'écran ou entre dans la zone jouable
+                    if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X + - 5*TILE_MOD_WIDTH || save_exit_rects[i_line].save[k].x_save == 9) {
+                        // Supprimer complètement la voiture de la structure
+                        for (int m = k; m < save_exit_rects[i_line].count - 1; m++) {
+                            save_exit_rects[i_line].save[m] = save_exit_rects[i_line].save[m + 1]; // Décaler les voitures suivantes
                         }
+                        save_exit_rects[i_line].count--; // Réduire le compteur
+                        k--; // Réajuster l'indice après suppression
+                    } else {
+                        // Rendu de la voiture
+                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);
+                        
+                        // Affichage de la hitbox de la voiture
+                        // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
+                        // SDL_RenderDrawRect(game->renderer, &save_exit_rects[i_line].save[k].rect);
+                        // render_rect_sprites_debug(game->renderer, game, 0);
+
                     }
                 }
             }
