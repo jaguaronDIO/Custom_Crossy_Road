@@ -196,9 +196,11 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.w = TILE_WIDTH + 5;
         dest_rect.h = TILE_MOD_HEIGHT;
         int iter;
+        bool touch = false;  // pour savoir si le joueur est sur un tronc
+        
         for (int i = RIVER_TRUNK_NUMBER(game_line) - 1; i >= 0 ; i--){
             if (RIVER_DIRECTION(game_line) == 'd'){
-                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i) + 1;  // indice dans la ligne où il y a un morceau de bûche
+                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
@@ -208,7 +210,8 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
                     // Test des collisions si le sprite est sur la ligne
                     if (x == i_line && !(game->on_trunk)) {
-                        if (check_collision_with_player(game, &dest_rect) == true) {
+                        if (check_collision_with_player(game, &dest_rect) == true && !touch ) {
+                            touch = true;  // on a touché un tronc
                             game->on_trunk = true;  // le joueur est sur un tronc
                             game->offset_trunk = dest_rect.x + TILE_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
                         }
@@ -229,7 +232,8 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
                     // Test des collisions si le sprite est sur la ligne
                     if (x == i_line && !game->on_trunk) {
-                        if (check_collision_with_player(game, &dest_rect) == true) {
+                        if (check_collision_with_player(game, &dest_rect) == true && !touch ) {
+                            touch = true;  // on a touché un tronc
                             game->on_trunk = true;  // le joueur est sur un tronc
                             game->offset_trunk = dest_rect.x + TILE_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
                         }
