@@ -39,21 +39,41 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             if (test == 10) {  // si le mouvement est possible
                 if (IS_RIVER(game_state[x-1])) {
                     if (p_matrix[x-1][y] == '~') {
-                        if (p_matrix[x-1][y-1] == 'b' && RIVER_DIRECTION(game_state[x-1]) == 'd') {
-                            initialize_move(game, -1, -1);  // on initialise le mouvement
-                            game->target_x = x - 1;
-                            game->target_y = y-1;
-                            current_score ++; // on incrémente le score si le joueur avance
-                        }
-                        else if (p_matrix[x-1][y+1] == 'b' && RIVER_DIRECTION(game_state[x-1]) == 'g') {
-                            initialize_move(game, -1, 1);  // on initialise le mouvement
-                            game->target_x = x - 1;
-                            game->target_y = y+1;
-                            current_score ++; // on incrémente le score si le joueur avance
+                        if (RIVER_DIRECTION(game_state[x-1]) == 'd') {
+                            if (p_matrix[x-1][y-1] == 'b') {
+                                initialize_move(game, -1, -1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y-1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x-1][y+1] == 'b') {
+                                initialize_move(game, -1, 1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y+1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else {
+                                x --;
+                                game->dead = true;
+                            }
                         }
                         else {
-                            x --;
-                            game->dead = true;
+                            if (p_matrix[x-1][y+1] == 'b') {
+                                initialize_move(game, -1, 1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y+1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x-1][y-1] == 'b') {
+                                initialize_move(game, -1, -1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y-1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else {
+                                x --;
+                                game->dead = true;
+                            }
                         }
                     }
                     else {
@@ -88,22 +108,43 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             if (test == 10) {  // si le mouvement est possible
                 if (IS_RIVER(game_state[x+1])) {
                     if (p_matrix[x+1][y] == '~') {
-                        if (p_matrix[x+1][y-1] == 'b' && RIVER_DIRECTION(game_state[x-1]) == 'd') {
-                            initialize_move(game, 1, -1);  // on initialise le mouvement
-                            game->target_x = x + 1;
-                            game->target_y = y-1;
-                            current_score --; // on incrémente le score si le joueur avance
-                        }
-                        else if (p_matrix[x+1][y+1] == 'b' && RIVER_DIRECTION(game_state[x-1]) == 'g') {
-                            initialize_move(game, 1, 1);  // on initialise le mouvement
-                            game->target_x = x + 1;
-                            game->target_y = y+1;
-                            current_score --; // on incrémente le score si le joueur avance
+                        if (RIVER_DIRECTION(game_state[x+1]) == 'd') {
+                            if (p_matrix[x+1][y-1] == 'b') {
+                                initialize_move(game, 1, -1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y-1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x+1][y+1] == 'b') {
+                                initialize_move(game, 1, 1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y+1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else {
+                                x --;
+                                game->dead = true;
+                            }
                         }
                         else {
-                            x --;
-                            game->dead = true;
+                            if (p_matrix[x+1][y+1] == 'b') {
+                                initialize_move(game, 1, 1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y+1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x+1][y-1] == 'b') {
+                                initialize_move(game, 1, -1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y-1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else {
+                                x --;
+                                game->dead = true;
+                            }
                         }
+                    
                     }
                     else {
                         initialize_move(game, 1, 0);  // on initialise le mouvement
