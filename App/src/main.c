@@ -626,7 +626,7 @@ int main(int argc, char *argv[]) {
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             if (clock_sprite % background_speed == 0){ 
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
-              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, clock_line);
 
             }
             

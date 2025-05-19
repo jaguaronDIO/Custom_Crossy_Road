@@ -208,13 +208,10 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
-                    // Test des collisions si le sprite est sur la ligne
-                    if (x == i_line && !(game->on_trunk)) {
-                        if (check_collision_with_player(game, &dest_rect) == true && !touch ) {
-                            touch = true;  // on a touché un tronc
-                            game->on_trunk = true;  // le joueur est sur un tronc
-                            game->offset_trunk = dest_rect.x + TILE_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
-                        }
+                    if (x == i_line) {
+                        game->on_trunk = true;  // le joueur est sur un tronc
+                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH   + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line) + TILE_WIDTH/2 - SPRITE_WIDTH/2; 
+
                     }
 
                     iter ++;  // on incrémente l'indice pour le prochain morceau de bûche
@@ -229,14 +226,9 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
-
-                    // Test des collisions si le sprite est sur la ligne
-                    if (x == i_line && !game->on_trunk) {
-                        if (check_collision_with_player(game, &dest_rect) == true && !touch ) {
-                            touch = true;  // on a touché un tronc
-                            game->on_trunk = true;  // le joueur est sur un tronc
-                            game->offset_trunk = dest_rect.x + TILE_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
-                        }
+                    if (x == i_line) {
+                        game->on_trunk = true;  // le joueur est sur un tronc
+                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line) + TILE_WIDTH/2 - SPRITE_WIDTH/2; 
                     }
 
                     iter --;

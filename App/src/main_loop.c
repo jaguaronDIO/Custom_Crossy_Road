@@ -3,6 +3,7 @@
 #include "sounds.h"
 #include "generate.h"
 #include "draw_game.h"
+#include <SDL2/SDL_render.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include "create_print.h"
@@ -369,6 +370,7 @@ void switch_lines(int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rec
 
 bool check_collision_with_player(struct Game *game, SDL_Rect *rect) {
     // Vérifie si le sprite principal entre en collision avec un autre rectangle
+    SDL_RenderDrawRect(game->renderer, &game->sprite_collision_rect);
     return SDL_HasIntersection(&game->sprite_collision_rect, rect);
     }
 
@@ -378,8 +380,8 @@ float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
     return ((float)TILE_MOD_WIDTH / (4 * ((float)speed + 1))) * ((clock_line[i_line]) % (4 * (speed + 1)));
 }
 
-void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]){    
-    if (IS_RIVER(game_state[x]) && CURRENT_SPEED(RIVER_SPEED(game_state[x])) == SPEED(RIVER_SPEED(game_state[x]))) {
+void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT]) {    
+    if (IS_RIVER(game_state[x]) && ((clock_line[x]) % (4 * (SPEED(ROAD_SPEED(game_state[x])) + 1)) == 0)) {
         if (RIVER_DIRECTION(game_state[x]) == 'g' ) {
             y--;
         } else if (RIVER_DIRECTION(game_state[x]) == 'd') {
