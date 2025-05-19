@@ -53,6 +53,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 current_score ++; // on incrémente le score si le joueur avance
                             }
                             else {
+                                game->target_x--;
                                 x --;
                                 game->dead = true;
                             }
@@ -71,6 +72,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 current_score ++; // on incrémente le score si le joueur avance
                             }
                             else {
+                                game->target_x--;
                                 x --;
                                 game->dead = true;
                             }
@@ -91,6 +93,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 }
             }
             else if (test == 1) {  // si le mouvement est mortel
+                game->target_y--;
                 x --;
                 game->dead = true;
             }
@@ -122,7 +125,8 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 current_score --; // on incrémente le score si le joueur avance
                             }
                             else {
-                                x --;
+                                game->target_x++;
+                                x ++;
                                 game->dead = true;
                             }
                         }
@@ -140,7 +144,8 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 current_score --; // on incrémente le score si le joueur avance
                             }
                             else {
-                                x --;
+                                game->target_x++;
+                                x ++;
                                 game->dead = true;
                             }
                         }
@@ -161,6 +166,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 }
             }
             else if (test == 1) {  // si le mouvement est mortel
+                game->target_x++;
                 x ++;
                 game->dead = true;
             }
@@ -181,6 +187,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 game->target_y = y - 1;
             }
             else if (test == 1) {  // si le mouvement est mortel
+                game->target_y--;
                 y --; // déplacer pour savoir où il est mort
                 game->dead = true;
             }
@@ -201,6 +208,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 game->target_y = y + 1;
             }
             else if (test == 1) {  // si le mouvement est mortel
+                game->target_y++;
                 y++;
                 game->dead = true;
             }
