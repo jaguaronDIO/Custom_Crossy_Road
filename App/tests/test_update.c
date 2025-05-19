@@ -1,8 +1,7 @@
-#include "../src/update.h"
-#include <assert.h>
-#include <stdio.h>
-#include "../src/array.h"
 #include "test_update.h"
+
+
+
 
 void test_update_road(void) {
   // à droite

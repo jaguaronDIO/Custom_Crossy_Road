@@ -1,9 +1,5 @@
-#include "../src/create_print.h"
-#include "../src/array.h"
-#include <assert.h>
-#include <stdio.h>
 #include "test_create_print.h"
-#include "../src/menu.h"
+
 
 void test_create_print_static(void) {
     char static_line[11] = {'s', '|', '#', '~', 'u', 'o', '#', '#', '#', '#', '#'}; // ligne statique avec tous les éléments possibles
@@ -82,13 +78,26 @@ void test_place_train(void) {
     assert(is_equal(print_line_full, expected_full, 10));
 }
 
-void test_create_print_train(void) {
-    char train[11] = {'d', 't', 'd', 1, 3, 3};
+void test_create_print_train(void) {             // avec un timer assez grand sinon on a la ligne d'appel de proximité
+    char train[11] = {'d', 't', 'd', 21, 3, 3};
     char print_line[10];
     create_print_train(train, print_line);
     char expected[10] = {'t', 't', 't', 't', '=', '=', '=', '=', '=', '='};
+
     assert(is_equal(print_line, expected, 10));
 }
+
+
+void test_create_warning_print_train(void){
+    char train[11] = {'d', 't', 'd', 1, 3, 3};
+    char print_line[10];
+    create_print_train(train, print_line);
+    char expected[10] = {'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a'};
+
+    assert(is_equal(print_line, expected, 10));
+}
+
+
 
 void test_create_print(void) {
     printf("\nLancement de test_create_print...\n");
@@ -121,6 +130,9 @@ void test_create_print(void) {
     test_create_print_train();
     printf("OK\n");
 
+    printf("Test de create_warning_print_train : ");
+    test_create_warning_print_train();
+    printf("OK\n");
 
     printf("...Fin de test_create_print\n\n");
 }

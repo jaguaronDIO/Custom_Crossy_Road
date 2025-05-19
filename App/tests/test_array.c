@@ -1,5 +1,3 @@
-#include <stdio.h>
-#include "../src/array.h"
 #include "test_array.h"
 
 void test_print_array(void) {
