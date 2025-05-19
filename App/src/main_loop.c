@@ -423,7 +423,7 @@ void switch_lines(int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rec
 
 bool check_collision_with_player(struct Game *game, SDL_Rect *rect) {
     // Vérifie si le sprite principal entre en collision avec un autre rectangle
-    SDL_RenderDrawRect(game->renderer, &game->sprite_collision_rect);
+    //SDL_RenderDrawRect(game->renderer, &game->sprite_collision_rect);
     return SDL_HasIntersection(&game->sprite_collision_rect, rect);
     }
 

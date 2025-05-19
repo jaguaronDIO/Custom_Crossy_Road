@@ -196,8 +196,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.w = TILE_WIDTH + 5;
         dest_rect.h = TILE_MOD_HEIGHT;
         int iter;
-        bool touch = false;  // pour savoir si le joueur est sur un tronc
-        
         for (int i = RIVER_TRUNK_NUMBER(game_line) - 1; i >= 0 ; i--){
             if (RIVER_DIRECTION(game_line) == 'd'){
                 iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i) + 1;  // indice dans la ligne où il y a un morceau de bûche
@@ -613,15 +611,6 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
         if (x == i) {  // si le joueur est sur la ligne
             render_main_sprite(game);  // afficher le sprite principal (après obstacles dynamiques pour qu'il soit au dessus des bûches)
         }
-    }
-
-
-    // Autres collisions
-    // Vérifier les collisions avec les troncs
-    if (IS_RIVER(game_state[x]) && !game->on_trunk && !(game->is_moving && game->move_dy != 0)) {
-        //game->dead = true;  // le joueur est mort
-        //play_sound_once(game->plouf_sound);
-        render_rect_sprites_debug(game->renderer, game, 1);  // afficher le rectangle du sprite
     }
 
 
