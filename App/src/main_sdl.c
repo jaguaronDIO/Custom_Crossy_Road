@@ -9,6 +9,7 @@ void initialization(struct Game *game) {
     game->velocity_default = 1;  // vitesse de déplacement de la carte par défaut
     game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     game->ind_sprite_animation = 0;  // pour l'animation du sprite principal (index de l'image)
+    game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (index de l'image)
     game->dead = false;  // état du sprite principal (mort ou vivant)
     game->is_moving = false;  // état du sprite principal (en mouvement ou pas)
     game->move_dx = 0;  // déplacement en x (pixels)
@@ -44,10 +45,13 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
     SDL_DestroyTexture(game->spriteset_image);
     if (skin == 1) {
         game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (nb images animation)
     } else if (skin == 2) {
         game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_2));
+        game->current_ind_max_animation = IND_MAX_ANIMATION_2;  // pour l'animation du sprite principal (nb images animation)
     } else if (skin == 3) {
         game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_3));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;
     }
     if (!game->spriteset_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());

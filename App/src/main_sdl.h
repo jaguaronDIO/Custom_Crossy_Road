@@ -93,6 +93,7 @@ extern bool death;              // pour le texte de mort
 #define SPRITESET_WIDTH 96
 #define SPRITESET_HEIGHT 96
 #define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
+#define IND_MAX_ANIMATION_2 4  // nombre d'images de l'animation pour skin 2
 #define COOLDOWN_ANIMATION 2  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
 #define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset principal
 #define SPRITESET_PATH_2 "bin/images/sprite_iso/spriteset_2.png"  // chemin vers un autre spriteset
@@ -185,6 +186,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int velocity_default;  // vitesse de déplacement de la carte par défaut
     int sprite_direction;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     int ind_sprite_animation;  // pour l'animation du sprite principal (index de l'image)
+    int current_ind_max_animation;  // pour l'animation du sprite principal (index de l'image)
     bool dead;
     // Animation de déplacement
     bool is_moving;
