@@ -2,55 +2,113 @@
 
 
 
-
 void test_update_road(void) {
-  // à droite
-  char road_right[11] = {'d', 'r', 1, 2, 2, 'd', 2, 0};
-  for (int i = 1; i<11; i++) {
+  // vers la droite 
+  char road_right[11] = {'d', 'r', 0x11, 2, 2, 'd', 2, 0};
+
+  int expected_pos_right = 0;
+  char speed_encoded_right = 0x11; 
+
+  for (int i = 1; i < 11; i++) {
     update_road(road_right);
-    char valid_road[11] = {'d', 'r', 1, 2, 2, 'd', 2, i%10};
+    char valid_road[11] = {'d', 'r', 0, 2, 2, 'd', 2, 0};
+
+    if ((i % 2) == 1) {                   // Tick impair : CURRENT == SPEED → avance
+      speed_encoded_right = 0x10;
+      expected_pos_right = (expected_pos_right + 1) % 10;
+    } else {                              // Tick pair : CURRENT_SPEED++
+      speed_encoded_right = 0x11;
+    }
+
+    valid_road[2] = speed_encoded_right;
+    valid_road[7] = expected_pos_right;
+
     assert(is_equal(road_right, valid_road, 8));
   }
-  // à gauche
-  char road_left[11] = {'d', 'r', 1, 2, 2, 'g', 2, 0};
-  for (int i = 9; i >= 0; i--) {
+
+  // vers la gauche 
+  char road_left[11] = {'d', 'r', 0x11, 2, 2, 'g', 2, 0};
+
+  int expected_pos_left = 0;
+  char speed_encoded_left = 0x11;
+
+  for (int i = 1; i < 11; i++) {
     update_road(road_left);
-    char valid_road[11] = {'d', 'r', 1, 2, 2, 'g', 2, i};
+
+    char valid_road[11] = {'d', 'r', 0, 2, 2, 'g', 2, 0};
+
+    if ((i % 2) == 1) {
+      speed_encoded_left = 0x10;
+      expected_pos_left = expected_pos_left - 1;
+      if (expected_pos_left < 0) expected_pos_left += 10;
+    } else {
+      speed_encoded_left = 0x11;
+    }
+
+    valid_road[2] = speed_encoded_left;
+    valid_road[7] = expected_pos_left;
+
     assert(is_equal(road_left, valid_road, 8));
   }
-
 }
 
 void test_update_river(void) {
-  // à droite
-  char river_right[11] = {'d', 'e', 1, 'd', 3, 0, 2, 3,2, 6, 2 };
+  srand(0);  
+
+  // Vers la droite
+  char river_right[11] = {'d', 'e', 0x11, 'd', 2, 0, 2, 3, 2, 6, 2};
+  int tick = 0;
+
   for (int i = 0; i < 10; i++) {
     update_river(river_right);
-    char valid_river[11] = {'d', 'e', 1, 'd'};
-    assert(is_equal(river_right, valid_river, 4));
-    assert(river_right[4] == 2 || river_right[4] == 3);
-    assert(river_right[5] < 10 && river_right[5] >= 0);
-    assert(river_right[6] < 5 && river_right[6] >= 1);
-    assert(river_right[7] < 13 && river_right[7] >= 0);
-    assert(river_right[8] < 5 && river_right[8] >= 1);
-    assert(river_right[9] < 13 && river_right[9] >= 0);
+
+    if (tick % 2 == 0) {
+      assert(CURRENT_SPEED(RIVER_SPEED(river_right)) == 0);
+    } else {
+      assert(CURRENT_SPEED(RIVER_SPEED(river_right)) == 1);
+    }
+
+    assert(RIVER_TRUNK_NUMBER(river_right) == 2 || RIVER_TRUNK_NUMBER(river_right) == 3);
+
+    for (int t = 0; t < RIVER_TRUNK_NUMBER(river_right); t++) {
+      int pos = RIVER_ITH_TRUNK_POSITION(river_right, t);
+      int size = RIVER_ITH_TRUNK_SIZE(river_right, t);
+      assert(pos >= 0 && pos < 13);
+      assert(size >= 1 && size <= 4);
+    }
+    tick++;
   }
 
-  // à gauche
-  char river_left[11] = {'d', 'e', 1, 'g', 3, 0, 2, 3,2, 6, 2 };
+  // Vers la gauche
+  char river_left[11] = {'d', 'e', 0x11, 'g', 2, 0, 2, 3, 2, 6, 2};
+  tick = 0;
+
   for (int i = 0; i < 10; i++) {
     update_river(river_left);
-    char valid_river[11] = {'d', 'e', 1, 'g'};
-    assert(is_equal(river_left, valid_river, 4));
-    assert(river_left[4] == 2 || river_left[4] == 3);
-    assert(river_left[5] < 10 && river_left[5] >= 0);
-    assert(river_left[6] < 5 && river_left[6] >= 1);
-    assert(river_left[7] < 13 && river_left[7] >= 0);
-    assert(river_left[8] < 5 && river_left[8] >= 1);
-    assert(river_left[9] < 13 && river_left[9] >= 0);
-  }
 
+    if (tick % 2 == 0) {
+      assert(CURRENT_SPEED(RIVER_SPEED(river_left)) == 0);
+    } else {
+      assert(CURRENT_SPEED(RIVER_SPEED(river_left)) == 1);
+    }
+
+    assert(RIVER_TRUNK_NUMBER(river_left) == 2 || RIVER_TRUNK_NUMBER(river_left) == 3);
+
+    for (int t = 0; t < RIVER_TRUNK_NUMBER(river_left); t++) {
+      int pos = RIVER_ITH_TRUNK_POSITION(river_left, t);
+      int size = RIVER_ITH_TRUNK_SIZE(river_left, t);
+      assert(pos >= 0 && pos < 13);
+      assert(size >= 1 && size <= 4);
+    }
+    tick++;
+  }
 }
+
+
+
+
+
+
 
 void test_update_train(void) {
   // à droite
