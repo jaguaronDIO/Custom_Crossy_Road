@@ -564,7 +564,7 @@ int main(int argc, char *argv[]) {
         // __________2) Modifications des variables du jeu_____
         // ____________________________________________________
         // Vérifie si le jeu est en cours
-        if (game_running) {  
+        if (game_running) {
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
@@ -668,7 +668,7 @@ int main(int argc, char *argv[]) {
             if (clock_animation >= COOLDOWN_ANIMATION) {  // si le temps d'animation est écoulé
               clock_animation = 0;
               game.ind_sprite_animation++;
-              if (game.ind_sprite_animation >= IND_MAX_ANIMATION) {
+              if (game.ind_sprite_animation >= game.current_ind_max_animation) {  // si l'animation est finie
                   game.ind_sprite_animation = 0;  // on remet l'animation à 0 (fin)
               }
             }
