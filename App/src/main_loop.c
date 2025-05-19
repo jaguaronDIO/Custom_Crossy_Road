@@ -113,6 +113,10 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
     // les collisions avec les sprites dynamiques seront gérées ailleurs
     // regarde sur les côtés
 
+    if (new_y < 0 || new_y >= MATRIX_WIDTH_ACCESS) {
+        return 0;  // hors de la matrice sur les côtés
+    }
+
     new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
     // Si c'est un arbre (|), un rocher (o), ou de l'eau (~) on ne peut pas se déplacer
     if (game_state[new_x][0] == 'd') {  // si c'est une ligne dynamique, on ne vérifie pas et on dit oui
