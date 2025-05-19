@@ -196,22 +196,22 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.w = TILE_WIDTH + 5;
         dest_rect.h = TILE_MOD_HEIGHT;
         int iter;
+        bool touch = false;  // pour savoir si le joueur est sur un tronc
+        
         for (int i = RIVER_TRUNK_NUMBER(game_line) - 1; i >= 0 ; i--){
             if (RIVER_DIRECTION(game_line) == 'd'){
-                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
+                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i) + 1;  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
-                    dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
+                    dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line) - 3*(TILE_WIDTH/2 - SPRITE_WIDTH/2);
                 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
-                    // Test des collisions si le sprite est sur la ligne
-                    if (x == i_line && !(game->on_trunk)) {
-                        if (check_collision_with_player(game, &dest_rect) == true) {
-                            game->on_trunk = true;  // le joueur est sur un tronc
-                            game->offset_trunk = dest_rect.x + TILE_MOD_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
-                        }
+                    if (x == i_line) {
+                        game->on_trunk = true;  // le joueur est sur un tronc
+                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH   + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line) - 2*(TILE_WIDTH/2 - SPRITE_WIDTH/2); 
+
                     }
 
                     iter ++;  // on incrémente l'indice pour le prochain morceau de bûche
@@ -222,17 +222,13 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
-                    dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line);
+                    dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line) + (TILE_WIDTH/2 - SPRITE_WIDTH/2);
 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
-
-                    // Test des collisions si le sprite est sur la ligne
-                    if (x == i_line && !game->on_trunk) {
-                        if (check_collision_with_player(game, &dest_rect) == true) {
-                            game->on_trunk = true;  // le joueur est sur un tronc
-                            game->offset_trunk = dest_rect.x + TILE_MOD_WIDTH/2 - SPRITE_WIDTH/2;  // on garde la position du tronc
-                        }
+                    if (x == i_line) {
+                        game->on_trunk = true;  // le joueur est sur un tronc
+                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line) + 2*(TILE_WIDTH/2 - SPRITE_WIDTH/2); 
                     }
 
                     iter --;

@@ -19,6 +19,6 @@ void switch_lines(int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rec
 void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite);
 bool check_collision_with_player(struct Game *game, SDL_Rect *rect);
 float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]);
-void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
+void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT]);
 void adapt_main_sprite_collision_after_display(struct Game *game);
 #endif
