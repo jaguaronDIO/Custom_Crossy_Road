@@ -2,6 +2,11 @@
 #include "main_loop.h"
 #include "sounds.h"
 #include "generate.h"
+#include "draw_game.h"
+#include <SDL2/SDL_render.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include "create_print.h"
 
 // Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression
 bool move_up_auth;
@@ -21,7 +26,10 @@ void initialize_move(struct Game *game, int dy, int dx) {
 
 // Fonction gestionnaire des déplacements
 void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
-    
+
+    char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+    create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);  // création de la matrice à afficher
+
     if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
         if (move_up_auth && !game->is_moving) {
             move_up_auth = false;
@@ -29,12 +37,63 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x - 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
-                initialize_move(game, -1, 0);  // on initialise le mouvement
-                game->target_x = x - 1;
-                game->target_y = y;
-                current_score ++; // on incrémente le score si le joueur avance
+                if (IS_RIVER(game_state[x-1])) {
+                    if (p_matrix[x-1][y] == '~') {
+                        if (RIVER_DIRECTION(game_state[x-1]) == 'd') {
+                            if (p_matrix[x-1][y-1] == 'b') {
+                                initialize_move(game, -1, -1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y-1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x-1][y+1] == 'b') {
+                                initialize_move(game, -1, 1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y+1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else {
+                                game->target_x--;
+                                x --;
+                                game->dead = true;
+                            }
+                        }
+                        else {
+                            if (p_matrix[x-1][y+1] == 'b') {
+                                initialize_move(game, -1, 1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y+1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x-1][y-1] == 'b') {
+                                initialize_move(game, -1, -1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y-1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else {
+                                game->target_x--;
+                                x --;
+                                game->dead = true;
+                            }
+                        }
+                    }
+                    else {
+                        initialize_move(game, -1, 0);  // on initialise le mouvement
+                        game->target_x = x - 1;
+                        game->target_y = y;
+                        current_score ++; // on incrémente le score si le joueur avance
+                    }
+                }
+                else {
+                    initialize_move(game, -1, 0);  // on initialise le mouvement
+                    game->target_x = x - 1;
+                    game->target_y = y;
+                    current_score ++; // on incrémente le score si le joueur avance
+                }
             }
             else if (test == 1) {  // si le mouvement est mortel
+                game->target_y--;
                 x --;
                 game->dead = true;
             }
@@ -50,12 +109,64 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             game->ind_sprite_animation = 1;  // lancement de l'animation
             int test = check_move_sdl(game, x + 1, y, game_state);
             if (test == 10) {  // si le mouvement est possible
-                initialize_move(game, 1, 0);  // on initialise le mouvement
-                game->target_x = x + 1;
-                game->target_y = y;
-                current_score --; // on décrémente le score si le joueur recule
+                if (IS_RIVER(game_state[x+1])) {
+                    if (p_matrix[x+1][y] == '~') {
+                        if (RIVER_DIRECTION(game_state[x+1]) == 'd') {
+                            if (p_matrix[x+1][y-1] == 'b') {
+                                initialize_move(game, 1, -1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y-1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x+1][y+1] == 'b') {
+                                initialize_move(game, 1, 1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y+1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else {
+                                game->target_x++;
+                                x ++;
+                                game->dead = true;
+                            }
+                        }
+                        else {
+                            if (p_matrix[x+1][y+1] == 'b') {
+                                initialize_move(game, 1, 1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y+1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x+1][y-1] == 'b') {
+                                initialize_move(game, 1, -1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y-1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else {
+                                game->target_x++;
+                                x ++;
+                                game->dead = true;
+                            }
+                        }
+                    
+                    }
+                    else {
+                        initialize_move(game, 1, 0);  // on initialise le mouvement
+                        game->target_x = x + 1;
+                        game->target_y = y;
+                        current_score --; // on décrémente le score si le joueur recule
+                    }
+                }
+                else{
+                    initialize_move(game, 1, 0);  // on initialise le mouvement
+                    game->target_x = x + 1;
+                    game->target_y = y;
+                    current_score --; // on décrémente le score si le joueur recule
+                }
             }
             else if (test == 1) {  // si le mouvement est mortel
+                game->target_x++;
                 x ++;
                 game->dead = true;
             }
@@ -76,6 +187,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 game->target_y = y - 1;
             }
             else if (test == 1) {  // si le mouvement est mortel
+                game->target_y--;
                 y --; // déplacer pour savoir où il est mort
                 game->dead = true;
             }
@@ -96,6 +208,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                 game->target_y = y + 1;
             }
             else if (test == 1) {  // si le mouvement est mortel
+                game->target_y++;
                 y++;
                 game->dead = true;
             }
@@ -111,8 +224,9 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
     // renvoie 1 si le coup est mortel (tombé dans l'eau statique)
     // les collisions avec les sprites dynamiques seront gérées ailleurs
     // regarde sur les côtés
-    if (new_y < 0 || new_y >= MATRIX_WIDTH_ACCESS) {  // si on sort de la matrice
-        return 0;
+
+    if (new_y < 0 || new_y >= MATRIX_WIDTH_ACCESS) {
+        return 0;  // hors de la matrice sur les côtés
     }
 
     new_y ++; // le game state donne des infos utiles à partir de la 2ème colonne
@@ -132,28 +246,71 @@ int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MAT
         return 1;
     }
     return 10;
-  }
-
-// Sert à modifier le rectangle du sprite principal pour qu'il soit superposé sur l'affichage principal de ce dit sprite
-void sprites_update_collide(struct Game *game) {
-    // Offsets de rotation (calculés par rapport au centre de la texture temporaire)
-    int offset_rot_x = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * cos(ROTATION * 3.1416 / 180.0f) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * sin(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2));
-    int offset_rot_y = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * sin(ROTATION * 3.1416 / 180.0f) + (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * cos(ROTATION * 3.1416 / 180.0f)) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2));
-
-    // Application des offsets + recentrage (comme la fenetre du jeu est centrée)
-    game->sprite_rect.x += game->x_offset + offset_rot_x + ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_MOD_WIDTH) / 2);
-    game->sprite_rect.y += game->y_offset + offset_rot_y + ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_MOD_HEIGHT) / 2) - (TILE_MOD_HEIGHT / 2);
-
-    // On met à jour le rectangle de collision de l'oeuf (sprite principal mort)
-    game->sprite_egg_rect.x = game->sprite_rect.x;
-    game->sprite_egg_rect.y = game->sprite_rect.y;
-
-    // réduction des collisions afin d'éviter la frustation
-    game->sprite_rect.w = SPRITE_WIDTH - 2 * REDUCE_COLLISION;
-    game->sprite_rect.h = SPRITE_HEIGHT - REDUCE_COLLISION;
 }
 
+// Adapter la position du rectangle principal en fonction des coordonnées et des déplacements
+void adapt_main_sprite_display(struct Game *game) {
+    // Ajustement de la position du sprite principal
+    int col = y + THRESHOLD;  // colonne du sprite principal
+    int x_sprite_normal = (col * TILE_MOD_WIDTH) - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
 
+    int y_sprite_normal = (x * TILE_MOD_HEIGHT) - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+
+    if (game->is_moving) {
+        game->move_progress++;
+        // déplacement progressif
+        float ratio = (float)game->move_progress / game->move_steps;
+        if (game->move_progress >= game->move_steps) {
+            // Fin de l'animation
+            x = game->target_x;
+            y = game->target_y;
+            game->is_moving = false;
+            game->move_progress = 0;
+            game->move_dx = 0;
+            game->move_dy = 0;
+            // Réinitialiser la position du sprite par la toute nouvelle
+            game->sprite_rect.x = (y + THRESHOLD) * TILE_MOD_WIDTH - ((SPRITE_WIDTH - TILE_MOD_WIDTH) / 2);
+            game->sprite_rect.y = x * TILE_MOD_HEIGHT - ((SPRITE_HEIGHT - TILE_MOD_HEIGHT) / 2);
+        } else {  // continuer l'animation
+            game->sprite_rect.x = x_sprite_normal + (game->move_dx * ratio);
+            game->sprite_rect.y = y_sprite_normal + (game->move_dy * ratio);
+        }
+    } else {
+        // Position normale
+        if (game->on_trunk) {
+            game->sprite_rect.x = game->offset_trunk;
+            game->sprite_rect.y = y_sprite_normal;
+        } else {
+            game->sprite_rect.x = x_sprite_normal;
+            game->sprite_rect.y = y_sprite_normal;
+        }
+    }
+}
+
+// Sert à modifier le rectangle de collision du sprite principal pour qu'il soit superposé sur l'affichage principal de ce dit sprite
+void adapt_main_sprite_collision(struct Game *game) {
+    // Centrer le rectangle de collision sur le sprite principal
+    game->sprite_collision_rect.x = game->sprite_rect.x + REDUCE_COLLISION;
+    game->sprite_collision_rect.y = game->sprite_rect.y + REDUCE_COLLISION;
+    game->sprite_collision_rect.w = game->sprite_rect.w - 2 * REDUCE_COLLISION;
+    game->sprite_collision_rect.h = game->sprite_rect.h - 2 * REDUCE_COLLISION;
+
+    // On met à jour le rectangle de collision de l'oeuf (sprite principal mort)
+    game->sprite_egg_rect.x = game->sprite_collision_rect.x - 2 * REDUCE_COLLISION;
+    game->sprite_egg_rect.y = game->sprite_collision_rect.y - REDUCE_COLLISION;
+}
+
+void adapt_main_sprite_collision_after_display(struct Game *game) {
+    // Offsets de rotation (calculés par rapport au centre de la texture temporaire)
+    int offset_rot_x = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * cos(ROTATION_GROUND * 3.1416 / 180.0f) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * sin(ROTATION_GROUND * 3.1416 / 180.0f)) - (game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2));
+    int offset_rot_y = (int)(((game->sprite_rect.x - MATRIX_WIDTH * TILE_MOD_WIDTH / 2) * sin(ROTATION_GROUND * 3.1416 / 180.0f) + (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2) * cos(ROTATION_GROUND * 3.1416 / 180.0f)) - (game->sprite_rect.y - MATRIX_HEIGHT * TILE_MOD_HEIGHT / 2));
+
+    // Application des offsets + recentrage (comme la fenetre du jeu est centrée)
+    game->sprite_collision_rect.x += game->x_offset + offset_rot_x + ((SCREEN_WIDTH - MATRIX_WIDTH * TILE_MOD_WIDTH) / 2);
+    game->sprite_collision_rect.y += game->y_offset + offset_rot_y + ((SCREEN_HEIGHT - MATRIX_HEIGHT * TILE_MOD_HEIGHT) / 2) - (TILE_MOD_HEIGHT / 2);
+
+
+}
 
 // Conversion du game_state en matrice de nombres
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
@@ -212,48 +369,25 @@ int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]) {
 }
 
 void check_collision_window(struct Game *game) {
-    SDL_Rect sprite = game->sprite_rect;
-    SDL_Rect bounds = game->boudary_window_game_rect;
+    SDL_Rect actual_boundary = {
+        RECTANGLE_TOP_LEFT_X,
+        RECTANGLE_TOP_LEFT_Y + RECTANGLE_HEIGHT + SPRITE_HEIGHT,
+        RECTANGLE_WIDTH,
+        TILE_MOD_HEIGHT
+    };
 
-    // Si le sprite est en dehors du rectangle de la fenêtre de jeu
-    if (
-        sprite.y + sprite.h < bounds.y ||          // au-dessus
-        sprite.y > bounds.y + bounds.h) {          // en dessous
-
-        // son de mort
-        play_sound(game->dead_sound);
-        game->dead = true;  // le joueur est mort
+    // Vérification des collisions avec la limite réelle et non le rectangle affiché
+    if (check_collision_with_player(game, &actual_boundary)
+            || y < 0 || y >= MATRIX_WIDTH_ACCESS) {
+        game->dead = true;
     }
 }
 
-
-// Sert à voir le rectangle des sprites (qui ne sont pas forcément sur le sprite en raison de la rotation)
-void render_rect_sprites_debug(SDL_Renderer *renderer, struct Game *game) {  // TEMPORAIRE
-    SDL_Rect marker_rect;
-
-    // Centrer le rectangle sur le sprite et l'afficher
-    marker_rect.x = game->sprite_rect.x;
-    marker_rect.y = game->sprite_rect.y;
-    marker_rect.w = game->sprite_rect.w;
-    marker_rect.h = game->sprite_rect.h;
-
-    // Définir la couleur rouge
-    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-
-    // Dessiner le rectangle
-    SDL_RenderDrawRect(renderer, &marker_rect);
-
-    // Faire le contour de la fenêtre de jeu
-    SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);  // Couleur verte
-    SDL_RenderDrawRect(renderer, &game->boudary_window_game_rect);  // Dessiner le rectangle de la fenêtre de jeu
-}
-
-
-void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite){
+void switch_clocks(int clock_line[GS_HEIGHT], int clock_sprite, int background_speed) {
     for (int i=GS_HEIGHT-2; i >= 0; i--){
         clock_line[i+1] = clock_line[i];
     }
-    clock_line[0] = 0 + clock_sprite%4;
+    clock_line[0] = 0 + clock_sprite%background_speed;
 }
 
 void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
@@ -263,13 +397,50 @@ void increase_clock(int clock_line[GS_HEIGHT], int *clock_sprite){
     }
 }
 
-bool check_collision_joueur(struct Game *game, SDL_Rect *rect) {
+void switch_lines(int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT]) {
+    // Décaler les lignes vers le bas
+    for (int i = GS_HEIGHT - 1; i > 0; i--) {
+        train_exit_pos_line[i] = train_exit_pos_line[i - 1];
+        save_exit_rects[i] = save_exit_rects[i - 1];
+
+        // Mettre à jour la position verticale des voitures dans la nouvelle ligne
+        for (int j = 0; j < save_exit_rects[i].count; j++) {
+            save_exit_rects[i].save[j].rect.y += TILE_MOD_HEIGHT;
+        }
+    }
+    train_exit_pos_line[0] = 0;
+
+    // Pour la partie voiture
+    save_exit_rects[0].count = 0;
+
+    // Réinitialiser les voitures de la première ligne
+    for (int j = 0; j < MATRIX_WIDTH; j++) {
+        save_exit_rects[0].save[j].active = 0;
+        save_exit_rects[0].save[j].id = -1;
+        save_exit_rects[0].save[j].x_save = 0;
+    }
+}
+
+bool check_collision_with_player(struct Game *game, SDL_Rect *rect) {
     // Vérifie si le sprite principal entre en collision avec un autre rectangle
-    return SDL_HasIntersection(&game->sprite_rect, rect);
+    //SDL_RenderDrawRect(game->renderer, &game->sprite_collision_rect);
+    return SDL_HasIntersection(&game->sprite_collision_rect, rect);
     }
 
 
 float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
     int speed = SPEED(global_speed);
     return ((float)TILE_MOD_WIDTH / (4 * ((float)speed + 1))) * ((clock_line[i_line]) % (4 * (speed + 1)));
+}
+
+void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT]) {    
+    if (IS_RIVER(game_state[game->target_x]) && ((clock_line[game->target_x]) % (4 * (SPEED(ROAD_SPEED(game_state[game->target_x])) + 1)) == 0)) {
+        if (RIVER_DIRECTION(game_state[game->target_x]) == 'g' ) {
+            game->target_y--;
+            y--;
+        } else if (RIVER_DIRECTION(game_state[game->target_x]) == 'd') {
+            game->target_y++;
+            y++;
+        }
+    }
 }

@@ -6,6 +6,12 @@ int x = 0, y = 0;   // Position du joueur
 int current_score = 0;  // Score actuel
 int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
+int mode_sdl = 0;  // Mode de jeu (0 pour terminal, 1 pour SDL)
+
+// pour terminal
+int game_over = 0; // Variable globale pour indiquer si le jeu doit se terminer
+int exit_game = 0; // Variable globale pour indiquer si le programme doit se terminer
+int start_game = 0; // Variable globale pour indiquer si le jeu a commencé
 
 // pour mode sdl
 bool mute = false;  // Variable pour savoir si le son est coupé ou non
@@ -24,7 +30,8 @@ int main(int argc, char *argv[]) {
 
   // Passer en écran alternatif
   enable_alternate_screen();
-
+  // Ajouter un délai de 500 millisecondes
+  usleep(500000);
 
   // Paramétrage de ncurses
   setlocale(LC_ALL, "en_US.UTF-8");
@@ -65,15 +72,12 @@ START:                                // Choix entre terminal ou SDL
   if (!mode_sdl) {
 
     int player_mode = 0;                // 0 = Humain, 1 = IA
-    char ai_ch;                        // Variable pour les caractères entrés dans le terminal
+    char ai_ch;                        // Variable pour les caractères choisis par l'IA
     char ch;                             // Variable pour les caractères entrés dans le terminal
     int i = 0;                          // Compteur pour l'auto scrolling
     int clock = 0;                      // Variable pour calculer quand refresh
     int background_speed = 4;           // nombres de clocks avant d'updater l'arrière plan
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
-    x = MATRIX_HEIGHT_ACCESS / 2;
-    y = MATRIX_WIDTH_ACCESS / 2;
-
 
     int player_skin = 0;
     int possessed_skin[AMOUNT_OF_SKIN] = {0};   
@@ -93,7 +97,6 @@ START:                                // Choix entre terminal ou SDL
     gettimeofday(&last_update, NULL);
     long time_diff = 0;
 
-
     while (!exit_game) {
       gettimeofday(&current_time, NULL);
 
@@ -106,9 +109,13 @@ START:                                // Choix entre terminal ou SDL
         player_mode = menu_value % 10;
         player_skin = menu_value / 10; 
 
-        if (player_mode == 0 || player_mode == 1) {   //initialisation
-          start_game = 1;
-          clear();
+          if (player_mode == 0 || player_mode == 1) {   //initialisation
+            start_game = 1;
+            clear();
+            
+            // Position initiale du joueur (centre)
+            x = MATRIX_HEIGHT_ACCESS / 2;
+            y = MATRIX_WIDTH_ACCESS / 2;
 
           x = MATRIX_HEIGHT_ACCESS / 2;
           y = MATRIX_WIDTH_ACCESS / 2;
@@ -123,19 +130,31 @@ START:                                // Choix entre terminal ou SDL
           background_speed = 4;
           
         }
-      }
 
+        // calcule le temps passé depuis la dernière update en microsecondes
+        time_diff = (current_time.tv_sec - last_update.tv_sec) *
+                            1000000 + // tv_sec est en secondes d'où le *1 000 000
+                        (current_time.tv_usec -
+                          last_update.tv_usec); // u_sec est en microsecondes donc là rien besoin de changer
 
-      // calcule le temps passé depuis la dernière update en microsecondes
-      time_diff = (current_time.tv_sec - last_update.tv_sec) *
-                          1000000 + // tv_sec est en secondes d'où le *1 000 000
-                      (current_time.tv_usec -
-                        last_update.tv_usec); // u_sec est en microsecondes donc
-                                              // là rien besoin de changer
-      if (time_diff > 16000) { // 16ms = 60fps
-        if (player_mode) {
-          if (clock % AI_SPEED == 0) {
-            ch = minimax(game_state, &x, &y, MAX_DEPTH, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
+        if (time_diff > 16000) { // 16ms = 60fps
+          if (player_mode) {
+            if (clock % AI_SPEED == 0) {
+              ch = minimax(game_state, &x, &y, MAX_DEPTH, clock, background_speed, current_score, best_score, p_matrix, i, difficulty);
+            }
+            else {
+              ch = 'o'; // caractère pas utilisé pour quoi que ce soit
+            }
+            ai_ch = getch();
+            switch (ai_ch) {
+              case ' ': 
+                paused = 1; // Mettre le jeu en pause
+                break;
+              case 'x': // quitter le jeu
+                endwin();
+                exit_fullscreen();
+                return 0;
+            }
           }
           else {
             ch = 'o'; // caractère pas utilisé pour quoi que ce soit
@@ -266,9 +285,136 @@ START:                                // Choix entre terminal ou SDL
                 exit_fullscreen();
                 leave_game();
                 break;
+              // Gauche
+              case 'q':
+                y--;
+                break;
+              // Droite
+              case 'd':
+                y++;
+                break;
+              //Haut
+              case 'z':
+                x--;
+                break;
+              //Bas
+              case 's':
+                x++;
+                break;
+              case 'x':
+                endwin();
+                exit_fullscreen();
+                return 0;
             }
-            if (action == 'r') {
-                start_game = 0;  
+          }
+          
+          // pour ne pas pouvoir traverser de voiture
+          if ((ch == 'd' || ch == 'q')&&(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1)){ // on va à droite ou à gauche et il y a une voiture/eau
+            game_over = 1;
+          } 
+          // met à jour l'arrière plan (tour de l'arrière plan)
+          if (clock % background_speed == 0) {
+            if (i == 60) {
+              i = 0;
+              move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            } else {
+              i++;
+            }
+            player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+            update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          }
+          if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
+            move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+          }
+          // collisions + calcul score
+          if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 0) { // n'est pas valide, on annule le déplacement
+            if (ch == 'q') {
+              y++;
+            } else if (ch == 'd') {
+              y--;
+            } else if (ch == 'z') {
+              x++;
+            } else if (ch == 's') {
+              x--;
+            }
+          }
+          else if (valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) == 1) { // n'est pas valide et est mortel
+            game_over = 1;
+          }
+          else { // valide
+            if (ch == 'z') {
+              current_score++;
+              if (current_score > best_score) {
+                best_score = current_score;
+              }
+            }
+            else if (ch == 's') {
+              current_score--;
+            }
+          }
+          if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
+            game_over = 1;
+          }
+
+          // gestion de la difficulté
+          if (best_score > 250) {
+            background_speed = 1;
+          }
+          else if (best_score > 200) {
+            difficulty = 2;
+          }
+          else if (best_score > 150) {
+            background_speed = 2;
+          }
+          else if (best_score > 100) {
+            difficulty = 1;
+          }
+          else if (best_score > 50) {
+            background_speed = 3;
+          }
+
+          if (game_over) {
+              char action = print_death_screen(best_score, current_score, start_game);
+
+              if (action == 'x') {
+                  exit_game = 1;
+                  break;
+              }
+              if (action == 'r') {
+                  start_game = 0;  
+                  game_over = 0;
+                  current_score = 0;
+                  clear();
+                  refresh();
+                  flushinp();
+                  continue;
+              }
+              if (action == ' ') {
+                  game_over = 0;
+                  current_score = 0;
+                  
+                  x = MATRIX_HEIGHT_ACCESS / 2;
+                  y = MATRIX_WIDTH_ACCESS / 2;
+
+                  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty);
+                  create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+                  p_matrix[x][y] = 'X';
+                  clock = 0;
+                  i = 0;
+                  background_speed = 4;
+                  clear();
+                  refresh();
+                  continue;
+              }
+          }
+
+          else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
+            print_death_screen(best_score, current_score, start_game);
+            if (exit_game) {
+                break;
+            } else {
                 game_over = 0;
                 current_score = 0;
                 clear_coin_map(coin_map);
@@ -291,10 +437,22 @@ START:                                // Choix entre terminal ou SDL
                 clock = 0;
                 i = 0;
                 background_speed = 4;
-                clear();
+
+                print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
                 refresh();
-                continue;
             }
+          }
+
+          else { // Affiche le jeu
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
+            p_matrix[x][y] = 'X';
+            print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score);
+            refresh();
+          }
+
+          // Gestion du temps
+          clock++;
+          last_update = current_time;
         }
 
         else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
@@ -372,9 +530,8 @@ START:                                // Choix entre terminal ou SDL
 
   
   // ----------------------------------------------------------------------------------------------------------
+  // ------------------------------------------------------MODE SDL--------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
-  // ----------------------------------------------------------------------------------------------------------
-  // MODE SDL
   else {
     struct Game game = {  // Initialisation de la structure (version SDL)
       .window = NULL,
@@ -397,6 +554,7 @@ START:                                // Choix entre terminal ou SDL
       // personnage
       .spriteset_image = NULL,
       .sprite_rect = {0, 0, 0, 0},
+      .sprite_collision_rect = {0, 0, 0, 0},
       .sprite_egg_image = NULL,
       .sprite_egg_rect = {0, 0, 0, 0},
 
@@ -417,6 +575,8 @@ START:                                // Choix entre terminal ou SDL
 
       // sons
       .bell_sound = NULL,
+      .bell_tram_sound = NULL,
+      .klaxon_sound = NULL,
       .train_sound = NULL,
       .plouf_sound = NULL,
       .dead_sound = NULL,
@@ -434,10 +594,10 @@ START:                                // Choix entre terminal ou SDL
 
       // autres
       .keystate = SDL_GetKeyboardState(NULL),
-      .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre
-      .boudary_window_game_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre de jeu
+      .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre entière
     };
-
+    // Quitter ncurses
+    endwin();
     exit_fullscreen();
     
     if (sdl_initialize(&game)) {
@@ -449,13 +609,18 @@ START:                                // Choix entre terminal ou SDL
 
     int clock_animation = 0;  // pour l'animation du sprite principal
     int clock_sprite = 0;  // pour deplacement des obstacles dynamiques
-    int clock_line[GS_HEIGHT] = {clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4, clock_sprite%4};  // pour deplacement des obstacles dynamiques
+    int background_speed = 4;  // pour le défilement de l'arrière plan
+    int clock_line[GS_HEIGHT] = {clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed, clock_sprite% background_speed};
+    int train_exit_pos_line[GS_HEIGHT] = {0};  // pour la position de sortie des trains
+    SaveRectList save_exit_rects[GS_HEIGHT];  // pour la position de sortie des voitures
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
     initialize_interface(&game);  // initialisation de l'interface
 
     bool space = false;  // pour savoir si on a appuyé sur espace
     bool doom = false;  // pour savoir si on a appuyé sur le bouton doom
     bool reset = true;  // pour savoir si on doit reset
+    int cotcotcot = 0;  // pour le son de cotcotcot
+    int smooth_velocity = 0;  // pour l'ajustement de la vitesse
 
     while (true) {
       // ___________________________________________________
@@ -561,11 +726,13 @@ START:                                // Choix entre terminal ou SDL
           current_score = 0;  // réinitialisation du score
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
-          difficulty = 0;  // réinitialisation de la difficulté
+          background_speed = 4;  // réinitialisation de la vitesse de défilement
+          cotcotcot = 0;
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
           }
+
           int old_best_score = load_best_score();  // on charge le meilleur score
           if (old_best_score < best_score) {
             save_best_score(best_score); // on enregistre le meilleur score
@@ -575,16 +742,27 @@ START:                                // Choix entre terminal ou SDL
 
           init = true;
           for(int i=0; i<GS_HEIGHT; i++){
-            clock_line[i] = clock_sprite%4;  // pour deplacement des obstacles dynamiques
+            clock_line[i] = clock_sprite%background_speed;  // réinitialisation de l'horloge
+            train_exit_pos_line[i] = 0;  // réinitialisation de la position de sortie des trains
           }
-          Mix_HaltMusic();  // on arrête la musique de fond
+          // réinitialisation de la position de sortie des voitures
+          for (int i = 0; i < GS_HEIGHT; i++) {
+            save_exit_rects[i].count = 0;
+            for (int j = 0; j < MATRIX_WIDTH; j++) {
+                save_exit_rects[i].save[j].active = 0;
+                save_exit_rects[i].save[j].id = 0;
+                save_exit_rects[i].save[j].x_save = 0;
+            }
+          }
+
+          Mix_HaltMusic();  // on arrête la musique du jeu et on lance la musique de menu
           if (doom) {
             play_music(game.doom_music);
           } else {
             play_music(game.menu_music);
           }
-          game_running = true;  // pour déclencher le premier affichage
-          init = true;
+          game_running = true;  // pour déclencher le premier affichage...
+          init = true;  // ... qui sera arrété après 1 frame
           reset = false;
         }
 
@@ -592,27 +770,54 @@ START:                                // Choix entre terminal ou SDL
         // __________2) Modifications des variables du jeu_____
         // ____________________________________________________
         // Vérifie si le jeu est en cours
-        if (game_running) {  
+        if (game_running) {
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
             if (best_score > 200) {
               difficulty = 2;
-              play_sound(game.cotcot_sound);
+              if (cotcotcot == 1) {
+                play_sound(game.cotcot_sound);
+                cotcotcot = 2;
+              }
             }
-            else if (best_score > 100) {
+            else if (best_score > 100 && !doom) {
               difficulty = 1;
-              play_sound(game.cotcot_sound);
+              if (cotcotcot == 0) {
+                play_sound(game.cotcot_sound);
+                cotcotcot = 1;
+              }
             }
-            // gestion de la vitesse de défilement si le joueur avance vite
+            
+            // gestion de la vitesse de défilement
             if (x < 3) {
-              game.velocity = 2*MATRIX_HEIGHT_ACCESS - x + (game.velocity_default - 1);
-            }
-            else if ( x < 7 ) {
-              game.velocity = 0.75*MATRIX_HEIGHT_ACCESS - x + (game.velocity_default - 1);
-            }
-            else {
-              game.velocity = game.velocity_default;
+                // Vitesse maximale pour éviter que le joueur ne sorte de la carte
+                float max_velocity = 1.2 * MATRIX_HEIGHT_ACCESS + (game.velocity_default - 1);
+                game.velocity = fmin(max_velocity, 1.5 * MATRIX_HEIGHT_ACCESS - x + (game.velocity_default - 1));
+                smooth_velocity = 0;
+            } else if (x < 5) {
+                int cible = 2 + game.velocity_default;
+                if (game.velocity > cible) {
+                    if (smooth_velocity >= SMOOTHING_VEL) {
+                        game.velocity -= 0.5;
+                        smooth_velocity = 0;
+                    } else {
+                        smooth_velocity++;
+                    }
+                } else {
+                    game.velocity = cible;
+                }
+            } else {
+                if (game.velocity > game.velocity_default) {
+                    if (smooth_velocity >= SMOOTHING_VEL) {
+                        game.velocity -= 0.5;
+                        smooth_velocity = 0;
+                    } else {
+                        smooth_velocity++;
+                    }
+                } else {
+                    game.velocity = game.velocity_default;
+                }
             }
 
             // gestion meilleur score et score max actuel
@@ -623,42 +828,43 @@ START:                                // Choix entre terminal ou SDL
                 best_score = current_score;
             }
 
+            // sprites dynamiques et horloge
+            increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
+            if (clock_sprite % background_speed == 0){ 
+              update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
+              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, clock_line);
+
+            }
+            
             // ___________________________________________________
             // __________3) Gestion de l'affichage + collisions___
             // ___________________________________________________
             SDL_RenderClear(game.renderer);  // efface ce qui a été appliqué----       
-                        
-            increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
-            if (clock_sprite % 4 == 0){ 
-              player_on_trunk(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
-              update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
-            }
-            render_all(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line);  // affiche les tuiles et les sprites
-
+            adapt_main_sprite_display(&game);
+            render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            SDL_SetRenderDrawColor(game.renderer, 95, 117, 131, 255);  // Couleur du contour de la fenêtre du jeu
-            DrawRectEmpty(game.renderer, game.outer_rect, RECTANGLE_HEIGHT, RECTANGLE_WIDTH);
-
-            sprites_update_collide(&game);  // met à jour la position des rectangles de collision des sprites
-            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre         
-
-            // TEMPORAIRE -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
-            //render_rect_sprites_debug(game.renderer, &game);
-            // ---------- -------------------------------------------------------/////!!!!!//§!!!!!!!!!!!!!!!!
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci           
             
+            adapt_main_sprite_collision_after_display(&game);  // adapte le rectangle de collision du sprite principal
+            check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
+
             // affichage de l'interface
             render_interface(&game, current_score_max, best_score, doom);
 
             SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
     
-            SDL_Delay(16);
+            SDL_Delay(FPS_WAIT);
 
-             // _______________________________________________________
-             // _4) Gestion du défilement de la carte et des animations_
-             // ________________________________________________________
+            // _______________________________________________________
+            // _4) Gestion du défilement de la carte et des animations_
+            // ________________________________________________________
+            // Sons
+            train_sounds(&game, game_state);  // vérifie si le train doit faire du bruit
 
-            if (game.dead) {  // vérifie si le sprite principal est en dehors de la fenêtre
+            if (game.dead) {  // vérifie l'état du personnage (mort ou pas)
                 death = true;
+                // son de mort
+                play_sound(game.dead_sound);
             }
 
             // Animation du sprite principal
@@ -668,7 +874,7 @@ START:                                // Choix entre terminal ou SDL
             if (clock_animation >= COOLDOWN_ANIMATION) {  // si le temps d'animation est écoulé
               clock_animation = 0;
               game.ind_sprite_animation++;
-              if (game.ind_sprite_animation >= IND_MAX_ANIMATION) {
+              if (game.ind_sprite_animation >= game.current_ind_max_animation) {  // si l'animation est finie
                   game.ind_sprite_animation = 0;  // on remet l'animation à 0 (fin)
               }
             }
@@ -676,10 +882,10 @@ START:                                // Choix entre terminal ou SDL
             // Incrémente le décalage vertical en fonction des pixels déjà parcourus vers le bas
             game.y_offset += game.velocity;
             game.counter_offset_y += game.velocity;
-            if (ROTATION != 0.0) {  // décalage horizontal que si il y a une rotation
+            if (ROTATION_GROUND != 0.0) {  // décalage horizontal que si il y a une rotation
                 while(game.counter_offset_y >= MAGIC_COOLDOWN) {
-                    game.x_offset -= 1;  // décalage horizontal
-                    game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
+                  game.x_offset -= 1;  // décalage horizontal
+                  game.counter_offset_y = game.counter_offset_y - MAGIC_COOLDOWN;
                 }
             }
         
@@ -689,9 +895,10 @@ START:                                // Choix entre terminal ou SDL
                 // Recrée le sol avec une nouvelle matrice
                 move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
-                switch_clocks(clock_line, clock_sprite);
+                switch_clocks(clock_line, clock_sprite, background_speed);  // on adapte les matrices pour que chaque ligne corresponde à la ligne réellement suivie
+                switch_lines(train_exit_pos_line, save_exit_rects);
                 tiles = conversion(game_state);  // mise à jour de la matrice de tuiles
-            }
+              }
           // ___________________________________________________
         // __________5) Gestion des états du jeu_______________
         // ___________________________________________________
@@ -705,10 +912,14 @@ START:                                // Choix entre terminal ou SDL
 
         // Affichage du texte de mort
         if (death) {
-            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);
-            // on affiche l'oeuf
-            SDL_RenderCopy(game.renderer, game.sprite_egg_image, NULL, &game.sprite_egg_rect);
+            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);           
             game_running = false;
+            int old_best_score = load_best_score();  // on charge le meilleur score
+            if (old_best_score < best_score) {
+              save_best_score(best_score); // on enregistre le meilleur score
+            } else {
+              best_score = old_best_score;  // on met à jour le meilleur score
+            }
         }
 
         if (init) {

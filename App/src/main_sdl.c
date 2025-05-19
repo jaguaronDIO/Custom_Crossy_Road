@@ -1,7 +1,6 @@
 #include "main_sdl.h"
-
- 
-  void initialization(struct Game *game) {
+  
+void initialization(struct Game *game) {
     // initialisation des variables pour le mode SDL
     game->y_offset = 0;
     game->x_offset = 0;
@@ -10,30 +9,54 @@
     game->velocity_default = 1;  // vitesse de déplacement de la carte par défaut
     game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     game->ind_sprite_animation = 0;  // pour l'animation du sprite principal (index de l'image)
+    game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (index de l'image)
     game->dead = false;  // état du sprite principal (mort ou vivant)
+    game->is_moving = false;  // état du sprite principal (en mouvement ou pas)
+    game->move_dx = 0;  // déplacement en x (pixels)
+    game->move_dy = 0;  // déplacement en y (pixels)
+    game->move_steps = 0;  // nombre d'étapes de l'animation
+    game->move_progress = 0;  // progression actuelle de l'animation
+    game->target_x = 0;  // position cible
+    game->target_y = 0;  // position cible
+    game->on_trunk = false;
+    game->offset_trunk = 0;  // décalage du joueur par rapport au tronc
     
     // initialisation du rectangle extérieur (bord de l'écran)
     game->outer_rect.x = 0;
     game->outer_rect.y = 0;
     game->outer_rect.w = SCREEN_WIDTH;
     game->outer_rect.h = SCREEN_HEIGHT;
-  
-    // initialisation du rectangle de la fenêtre de jeu (rectangle intérieur)
-    int coef1 = (SCREEN_HEIGHT - RECTANGLE_HEIGHT) / 2;
-    int coef2 = (SCREEN_WIDTH - RECTANGLE_WIDTH - coef1 * 2) / 2;
-    game->boudary_window_game_rect.x = coef1 + coef2;
-    game->boudary_window_game_rect.y = coef1;
-    game->boudary_window_game_rect.w = SCREEN_WIDTH - 2 * (coef1 + coef2);
-    game->boudary_window_game_rect.h = SCREEN_HEIGHT - 2 * coef1;
-  
+    
     // position initiale
     // la position du sprite /!\ X et Y inversés comparé à la version terminal
     x = MATRIX_HEIGHT_ACCESS - 4;
     y = MATRIX_WIDTH_ACCESS / 2;
 
     // taille des rectangles
-    game->sprite_egg_rect.w = SPRITE_WIDTH;
-    game->sprite_egg_rect.h = SPRITE_HEIGHT;
+    game->sprite_egg_rect.w = SPRITE_WIDTH + 5;
+    game->sprite_egg_rect.h = SPRITE_HEIGHT + 5;
+    game->sprite_rect.w = SPRITE_WIDTH;
+    game->sprite_rect.h = SPRITE_HEIGHT;
+    game->sprite_collision_rect.w = SPRITE_WIDTH - 2*REDUCE_COLLISION;
+    game->sprite_collision_rect.h = SPRITE_HEIGHT - REDUCE_COLLISION;
+}
+
+void change_skin(struct Game *game, int skin) {  // changer le skin du sprite principal
+    SDL_DestroyTexture(game->spriteset_image);
+    if (skin == 1) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (nb images animation)
+    } else if (skin == 2) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_2));
+        game->current_ind_max_animation = IND_MAX_ANIMATION_2;  // pour l'animation du sprite principal (nb images animation)
+    } else if (skin == 3) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_3));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;
+    }
+    if (!game->spriteset_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return;
+    }
 }
 
 
@@ -66,6 +89,8 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     Mix_FreeMusic(game->menu_music);
     Mix_FreeMusic(game->game_music);
     Mix_FreeChunk(game->bell_sound);
+    Mix_FreeChunk(game->bell_tram_sound);
+    Mix_FreeChunk(game->klaxon_sound);
     Mix_FreeChunk(game->train_sound);
 
     Mix_HaltMusic();
@@ -303,6 +328,18 @@ bool load_media(struct Game *game) {
     // sons ----------------------------------------------------------------
     game->bell_sound = Mix_LoadWAV("bin/sounds/bell_sound.ogg");
     if (!game->bell_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->bell_tram_sound = Mix_LoadWAV("bin/sounds/cloche_tram.ogg");
+    if (!game->bell_tram_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->klaxon_sound = Mix_LoadWAV("bin/sounds/klaxon.ogg");
+    if (!game->klaxon_sound) {
         fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
         return true;
     }

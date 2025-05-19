@@ -38,7 +38,8 @@
 #define TRAIN_TIMER(train) (train[3])
 #define TRAIN_HEAD_POSITION(train) (train[4])
 #define TRAIN_SPEED(train) (train[5])
-#define TRAIN_GENERATE_TIMER ((rand() % 20) + 100)
+#define TRAIN_GENERATE_TIMER ((rand() % 20) + 80)
+#define TRAIN_GENERATE_TIMER_SDL ((rand() % 20) + 50)
 
 void generate_forest(char *line);
 void generate_waterlily(char *line);

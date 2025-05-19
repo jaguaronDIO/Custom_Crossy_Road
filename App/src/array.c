@@ -137,56 +137,6 @@ void print_matrix(int xlength, int ylength, char matrix[xlength][ylength]) {
   }
 }
 
-void log_p_matrix(int xlength, int ylength, char matrix[xlength][ylength], FILE *file) {
-  // affiche une matrice de caractères
-  for (int i = 0; i < xlength; i++) {
-    for (int j = 0; j < ylength; j++) {
-      switch (matrix[i][j]) {
-        case 'X':
-          fprintf(file, "%ls", L"🐔");
-          break;
-        case 'o':
-          fprintf(file, "%ls", L"🗿");
-          break;
-        case '|':
-          fprintf(file, "%ls", L"🌳");
-          break;
-        case '#':
-          fprintf(file, "%ls", L"🌱");
-          break;
-        case '~':
-          fprintf(file, "%ls", L"🟦");
-          break;
-        case 'u':
-          fprintf(file, "%ls", L"🌸");
-          break;
-        case 'v':
-          fprintf(file, "%ls", L"🚘");
-          break;
-        case 't':
-          fprintf(file, "%ls", L"🚃");
-          break;
-        case 'b':
-          fprintf(file, "%ls", L"🟫");
-          break;
-        case '-':
-          fprintf(file, "%ls", L"⬛");
-          break;
-        case '=':
-          fprintf(file, "%ls", L"🔲");
-          break;
-        case 'a':
-          fprintf(file, "%ls", L"⛔");
-          break;
-        default:
-        fprintf(file, "  ");
-        }
-      
-    }
-    fprintf(file, "\n");
-  }
-  fprintf(file, "\n");
-}
 
 void print_array_digits(int length, char array[length]) {
   // affiche un tableau de nombres

@@ -19,6 +19,7 @@
 #define WINDOW_TITLE "Crossy Road"
 extern int SCREEN_WIDTH;  // il faut mettre extern car elle sera utilisée dans plusieurs fichiers
 extern int SCREEN_HEIGHT;  // elles seront initialisées dans la fonction initialize_screen_resolution
+#define FPS_WAIT 16
 
 // Pour la position du joueur
 extern int x;
@@ -54,6 +55,8 @@ extern bool death;              // pour le texte de mort
 // matrice de jeu accessible et gérée par la version terminal
 #define MATRIX_WIDTH_ACCESS 10
 #define MATRIX_HEIGHT_ACCESS 10
+// seuil pour savoir si on est dans la partie jouable ou non
+#define THRESHOLD (int)((MATRIX_WIDTH - MATRIX_WIDTH_ACCESS) / 2)  // seuil pour savoir si on est dans la partie jouable ou non
 
 
 // pour la suppression des contours du jeu (rectange encerclant le sol)
@@ -63,9 +66,11 @@ extern bool death;              // pour le texte de mort
 // pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
 #define MAGIC_COOLDOWN 5
 
-// Récupération du point haut gauche du rectangle de la fenêtre de jeu
+// Récupération des points du rectangle de la fenêtre de jeu
 #define RECTANGLE_TOP_LEFT_X (SCREEN_WIDTH / 2 - RECTANGLE_WIDTH / 2)
 #define RECTANGLE_TOP_LEFT_Y (SCREEN_HEIGHT / 2 - RECTANGLE_HEIGHT / 2)
+#define RECTANGLE_BOTTOM_RIGHT_X (SCREEN_WIDTH / 2 + RECTANGLE_WIDTH / 2)
+#define RECTANGLE_BOTTOM_RIGHT_Y (SCREEN_HEIGHT / 2 + RECTANGLE_HEIGHT / 2)
 
 // pour les interfaces
 #define SCROLL_TITLE 8  // vitesse de montée du titre
@@ -88,29 +93,28 @@ extern bool death;              // pour le texte de mort
 #define SPRITESET_WIDTH 96
 #define SPRITESET_HEIGHT 96
 #define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
-#define COOLDOWN_ANIMATION 4  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
-#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset
-#define SPRITE_SLIDE_VEL 15 // en combien d'étapes le sprite glisse d'une case à l'autre
+#define IND_MAX_ANIMATION_2 4  // nombre d'images de l'animation pour skin 2
+#define COOLDOWN_ANIMATION 2  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
+#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset principal
+#define SPRITESET_PATH_2 "bin/images/sprite_iso/spriteset_2.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_3 "bin/images/sprite_iso/spriteset_3.png"  // chemin vers un autre spriteset
+#define SPRITE_SLIDE_VEL 10 // en combien d'étapes le sprite glisse d'une case à l'autre
 
 // Taille pour les autres sprites
 #define TREE_WIDTH 80
 #define TREE_HEIGHT 150
 #define ROCK_WIDTH 80
 #define ROCK_HEIGHT 80
-#define NUNU_WIDTH 64
-#define NUNU_HEIGHT 64
+#define NUNU_WIDTH 90
+#define NUNU_HEIGHT 90
 #define LIGHT_WIDTH 40
 #define LIGHT_HEIGHT 100
 #define LIGHT_IMAGE_W 400
 #define LIGHT_IMAGE_H 1000
 
 
-// Valeurs pour hitbox
-#define HITBOX_WIDTH TILE_MOD_WIDTH*0.8
-#define HITBOX_HEIGHT TILE_MOD_HEIGHT*0.8
-
-
 // Valeurs pour les sprites en mouvement
+// Longueur des sprites sur le spriteset
 #define SPRITE_MV_HEIGHT 180
 #define TRAIN_LENGHT 341
 #define CAR_RIGHT_LENGTH 210
@@ -118,23 +122,60 @@ extern bool death;              // pour le texte de mort
 #define CAR_LEFT_LENGTH 245
 #define TRUNK_LENGTH 270
 #define TRUCK_RIGHT_LENGTH 190
-
-
+#define BUS_LENGTH 272
+#define TRAM_LENGTH 265
+// Position d'origine
 #define TRAIN_POS 0
 #define CAR_RIGHT_POS TRAIN_POS + TRAIN_LENGHT
 #define TRUCK_LEFT_POS CAR_RIGHT_POS + CAR_RIGHT_LENGTH
 #define CAR_LEFT_POS TRUCK_LEFT_POS + TRUCK_LEFT_LENGTH
 #define TRUNK_POS CAR_LEFT_POS + CAR_LEFT_LENGTH
 #define TRUCK_RIGHT_POS TRUNK_POS + TRUNK_LENGTH + 5 // on rajoute un léger offset pour garder la meme taille de tronc
+#define BUS_POS 1505
+#define TRAM_POS 1790
+// Rotation des éléments et ajustement position
+#define TRAIN_ROTATION 1
+#define TRAIN_GAP 60
 
+#define CAR_RIGHT_ROTATION -21
+#define CAR_LEFT_ROTATION -25
 
-#define REDUCE_COLLISION 10 // pour réduire la taille de la collision du sprite principal
+#define HEIGHT_MOD_TRUCK 150
+#define OFFSET_TRUCK_Y -45
+#define TRUCK_RIGHT_ROTATION -13
+#define TRUCK_LEFT_ROTATION -13
+
+#define OFFSET_BUS_Y -45
+#define OFFSET_TRAM_Y -45
+#define BUS_RIGHT_ROTATION -5
+#define TRAM_LEFT_ROTATION -5
+
+#define LOG_ROTATION -21
+
+// Autre paramètres
+#define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
+#define WARNING_TRAIN 10  // Temps du timer où il faut commencer à afficher le feu rouge
+
+#define REDUCE_COLLISION 15 // pour réduire la taille de la collision du sprite principal
+
+typedef struct {
+    SDL_Rect rect;
+    int active; // 1 si l'élément est encore visible, 0 sinon
+    int id; // identifiant de l'élément
+    int x_save; // position de l'élément (case)
+} SaveRect;
+
+typedef struct {
+    SaveRect save[MATRIX_WIDTH]; // à définir selon le max possible d'éléments sur une ligne
+    int count;
+} SaveRectList;
 
 // ---------------------------------------------------
 
 // rotation du sol
-#define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
-
+#define ROTATION_GROUND 12.0  // selon des expérimentations, il faut mettre 12.0
+#define COUNTER_ROTATION_SPRITE -6 // Pour que les sprites soient orientés de 12 - 6 = 6°.
+#define SMOOTHING_VEL 3  // clock a atteindre pour que la vitesse soit lissée
 
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
@@ -145,6 +186,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int velocity_default;  // vitesse de déplacement de la carte par défaut
     int sprite_direction;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     int ind_sprite_animation;  // pour l'animation du sprite principal (index de l'image)
+    int current_ind_max_animation;  // pour l'animation du sprite principal (index de l'image)
     bool dead;
     // Animation de déplacement
     bool is_moving;
@@ -153,6 +195,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int move_steps; // nombre d'étapes de l'animation
     int move_progress; // progression actuelle de l'animation
     int target_x, target_y; // position cible
+    bool on_trunk; // joueur sur un tronc
+    int offset_trunk; // décalage du joueur par rapport au tronc
 
 
     // SDL
@@ -187,14 +231,16 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *death_text_image;
 
     SDL_Rect outer_rect;  // rectangle pour le contour de l'écran
-    SDL_Rect boudary_window_game_rect;  // rectangle pour le contour de la fenêtre de jeu
 
     SDL_Texture *spriteset_image;
     SDL_Rect sprite_rect;
+    SDL_Rect sprite_collision_rect;
     SDL_Texture *sprite_egg_image;
     SDL_Rect sprite_egg_rect;
 
     Mix_Chunk *bell_sound;
+    Mix_Chunk *bell_tram_sound;
+    Mix_Chunk *klaxon_sound;
     Mix_Chunk *train_sound;
     Mix_Chunk *plouf_sound;
     Mix_Chunk *dead_sound;
@@ -216,6 +262,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
 
 void initialization(struct Game *game);
+void change_skin(struct Game *game, int skin);
 void game_cleanup(struct Game *game, int exit_status);
 bool sdl_initialize(struct Game *game);
 bool load_media(struct Game *game);
