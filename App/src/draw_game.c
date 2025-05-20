@@ -613,7 +613,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             if (IS_RIVER(game_state[i])) {
                 char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
                 create_print_game_state(GS_HEIGHT, GS_WIDTH, game_state, p_matrix);
-                if (p_matrix[x][y] == '~') {
+                if (p_matrix[x][y] == '~' && !game->is_moving) {
                     game->dead = true;
                     play_sound_once(game->plouf_sound);
                 }
