@@ -5,7 +5,6 @@
 #include "draw_game.h"
 #include <SDL2/SDL_render.h>
 #include <stdbool.h>
-#include <stdio.h>
 #include "create_print.h"
 
 // Variables pour les déplacements : pour éviter de bouger plusieurs fois en une seule pression

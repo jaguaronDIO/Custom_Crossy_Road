@@ -1,6 +1,7 @@
 #include "generate.h"
 #include "update.h"
 #include "main_aux.h"
+#include "dependencies.h"
 
 // fonctions pour mettre à jour le game_state
 

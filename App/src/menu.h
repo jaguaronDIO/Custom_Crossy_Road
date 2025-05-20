@@ -4,11 +4,6 @@
 #include <stdlib.h>
 #include "string.h"
 
-// Déclarations externes des variables globales
-extern int game_over;
-extern int exit_game;
-extern int start_game;
-
 
 #define AMOUNT_OF_SKIN 5
 
