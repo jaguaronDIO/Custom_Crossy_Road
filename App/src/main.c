@@ -50,18 +50,12 @@ START:                                // Choix entre terminal ou SDL
   int mode_sdl = print_mode_menu();   // 0 pour terminal, 1 pour sdl
 
 
-
-
-
-
-
-
   // ----------------------------------------------------------------------
   // Initialisation commune aux 2 modes :
   char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
   int difficulty = 0;
   char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
-  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
 
   // ----------------------------------------------------------------------
   
@@ -83,15 +77,9 @@ START:                                // Choix entre terminal ou SDL
     int player_skin = 0;
     int possessed_skin[AMOUNT_OF_SKIN] = {0};   
     possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
-    int coin_collected =0;                                  
-
-
-
-
-
+    int coin_collected = 0;
 
     clear();
-    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
     struct timeval last_update, current_time;
@@ -312,14 +300,14 @@ START:                                // Choix entre terminal ou SDL
               x = MATRIX_HEIGHT_ACCESS / 2;
               y = MATRIX_WIDTH_ACCESS / 2;
               clear_coin_map(coin_map);
-              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
               create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
               p_matrix[x][y] = 'X';
               clock = 0;
               i = 0;
               background_speed = 4; 
 
-              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
+              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin, coin_collected);
               refresh();
           }
         }
@@ -369,12 +357,7 @@ START:                                // Choix entre terminal ou SDL
     }
 
     leave_game(); 
-    
-
   }
-
-
-
   
   // ----------------------------------------------------------------------------------------------------------
   // ------------------------------------------------------MODE SDL--------------------------------------------
@@ -574,6 +557,7 @@ START:                                // Choix entre terminal ou SDL
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
           background_speed = 4;  // réinitialisation de la vitesse de défilement
+          change_skin(&game, 1);  // changement de skin
           cotcotcot = 0;
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
