@@ -387,7 +387,12 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     } else {
                         // Rendu de la voiture
                         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);;
-
+                        
+                        if (condition_check) {
+                            if (check_collision_with_player(game, &save_exit_rects[i_line].save[k].rect) == true) {
+                                game->dead = true;  // le joueur est mort
+                            }
+                        }
                     }
                 }
             }
@@ -534,10 +539,11 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         // Rendu de la voiture
                         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);
                         
-                        // Affichage de la hitbox de la voiture
-                        // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
-                        // SDL_RenderDrawRect(game->renderer, &save_exit_rects[i_line].save[k].rect);
-                        // render_rect_sprites_debug(game->renderer, game, 0);
+                        if (condition_check) {
+                            if (check_collision_with_player(game, &save_exit_rects[i_line].save[k].rect) == true) {
+                                game->dead = true;  // le joueur est mort
+                            }
+                        }
 
                     }
                 }
