@@ -386,6 +386,8 @@ START:                                // Choix entre terminal ou SDL
       .sprite_rect = {0, 0, 0, 0},
       .sprite_collision_rect = {0, 0, 0, 0},
       .sprite_egg_image = NULL,
+      .coin_image = NULL,
+      .coin_rect = {0, 0, 0, 0},
       .sprite_egg_rect = {0, 0, 0, 0},
 
       // textes
@@ -451,6 +453,8 @@ START:                                // Choix entre terminal ou SDL
     bool reset = true;  // pour savoir si on doit reset
     int cotcotcot = 0;  // pour le son de cotcotcot
     int smooth_velocity = 0;  // pour l'ajustement de la vitesse
+
+    int coin_collected = 0;  // pour le nombre de pièces collectées
 
     while (true) {
       // ___________________________________________________
@@ -551,18 +555,22 @@ START:                                // Choix entre terminal ou SDL
         if (reset) {
           initialization(&game);  // réinitialisation des variables
           death = false;
-          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+          clear_coin_map(coin_map);
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
           tiles = conversion(game_state);
           current_score = 0;  // réinitialisation du score
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
           background_speed = 4;  // réinitialisation de la vitesse de défilement
-          change_skin(&game, 1);  // changement de skin
+
+          coin_collected = 0;  // réinitialisation du nombre de pièces collectées
+          change_skin(&game, 1);  // changement de skin (a adapter, temporaire)
+
           cotcotcot = 0;
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
-            background_speed = 2;  // vitesse de défilement par défaut au maximum !
+            background_speed = 2;  // vitesse des sprites au maximum !
           }
 
           int old_best_score = load_best_score();  // on charge le meilleur score
@@ -660,6 +668,12 @@ START:                                // Choix entre terminal ou SDL
             }
             if (current_score > best_score) {
                 best_score = current_score;
+            }
+
+            // gestion des pièces collectées
+            if (coin_map[x][y]==1){
+              coin_collected++;
+              coin_map[x][y]=0;
             }
 
             // sprites dynamiques et horloge

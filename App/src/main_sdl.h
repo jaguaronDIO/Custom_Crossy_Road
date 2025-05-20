@@ -238,6 +238,9 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *sprite_egg_image;
     SDL_Rect sprite_egg_rect;
 
+    SDL_Texture *coin_image;
+    SDL_Rect coin_rect;
+
     Mix_Chunk *bell_sound;
     Mix_Chunk *bell_tram_sound;
     Mix_Chunk *klaxon_sound;
