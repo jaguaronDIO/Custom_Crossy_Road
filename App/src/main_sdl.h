@@ -111,6 +111,8 @@ extern bool death;              // pour le texte de mort
 #define LIGHT_HEIGHT 100
 #define LIGHT_IMAGE_W 400
 #define LIGHT_IMAGE_H 1000
+#define COIN_WIDTH 50
+#define COIN_HEIGHT 50
 
 
 // Valeurs pour les sprites en mouvement

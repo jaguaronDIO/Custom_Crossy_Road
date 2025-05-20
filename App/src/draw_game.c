@@ -51,7 +51,7 @@ void render_ground(struct Game *game, int *tiles, int y_offset, int x_offset) {
 }
 
 // Fonction pour afficher le sprite statique d'une case
-void render_static_sprite(struct Game *game, int line, int col, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+void render_static_sprite(struct Game *game, int line, int col, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     int ind_gs_j = col - THRESHOLD + 1;  // indice de la matrice game_state correspond à la case. + 1 car on enlève la première colonne pour le game_state qui dit uniquement si ligne statique ou dynamique.
 
     if (game_state[line][ind_gs_j] == 'o') {  // rocher
@@ -82,6 +82,17 @@ void render_static_sprite(struct Game *game, int line, int col, char game_state[
         tree_rect.x = (col * TILE_MOD_WIDTH) - ((TREE_WIDTH - TILE_MOD_WIDTH) / 2);
         tree_rect.y = (line * TILE_MOD_HEIGHT) - (TREE_HEIGHT - TILE_MOD_HEIGHT);
         SDL_RenderCopyEx(game->renderer, game->tree, NULL, &tree_rect, COUNTER_ROTATION_SPRITE, NULL, SDL_FLIP_NONE);
+    }
+
+    // Pour les pièces
+    if (coin_map[line][col - THRESHOLD]) {  // si il y a une pièce
+        SDL_Rect coin_rect = game->coin_rect;
+        coin_rect.w = COIN_WIDTH;
+        coin_rect.h = COIN_HEIGHT;
+        coin_rect.x = (col * TILE_MOD_WIDTH) - ((COIN_WIDTH - TILE_MOD_WIDTH) / 2);
+        coin_rect.y = (line * TILE_MOD_HEIGHT) - ((COIN_HEIGHT - TILE_MOD_HEIGHT) / 2);
+    
+        SDL_RenderCopy(game->renderer, game->coin_image, NULL, &coin_rect);
     }
 }
 
@@ -569,7 +580,7 @@ void render_light(struct Game *game, int i_line, int timer) {
 }
 
 
-void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed) {
+void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     // Création d'une texture temporaire transparente
     SDL_Texture *sprite_texture = SDL_CreateTexture(
         game->renderer, 
@@ -602,7 +613,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             for (int j = 0; j < MATRIX_WIDTH; j++) {
             // Sprite statique sur la case
             if (j >= THRESHOLD && j < MATRIX_WIDTH - THRESHOLD) {
-                render_static_sprite(game, i, j, game_state);
+                render_static_sprite(game, i, j, game_state, coin_map);
             }
             }
         } else if (IS_DYNAMIC(game_state[i])) {  // Sprite dynamique sur la ligne

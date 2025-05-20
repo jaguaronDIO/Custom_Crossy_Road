@@ -199,7 +199,7 @@ void generate_new_line(char* under_line, char* line, int difficulty){
 
 }
 
-void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength], int difficulty,char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
+void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength], int difficulty, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
     // génère le game_state de départ
     for (int i = xlength-1; i >= 0; i = i-1 ) {
         if (i >= 4) {

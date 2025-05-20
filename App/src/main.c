@@ -42,6 +42,8 @@ int main(int argc, char *argv[]) {
   nodelay(stdscr, TRUE); // getch ne bloque pas le programme
   use_default_colors();  // utilise les couleurs par défaut
   setenv("NCURSES_NO_UTF8_ACS", "1", 1);
+  // attente de 50ms
+  usleep(50000); // 0.5s
 
 
 
@@ -54,7 +56,7 @@ START:                                // Choix entre terminal ou SDL
   // Initialisation commune aux 2 modes :
   char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
   int difficulty = 0;
-  char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
+  int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
   generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
 
   // ----------------------------------------------------------------------
@@ -108,7 +110,7 @@ START:                                // Choix entre terminal ou SDL
 
           clear_coin_map(coin_map);
 
-          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
           clock = 0;
@@ -278,7 +280,7 @@ START:                                // Choix entre terminal ou SDL
                 x = MATRIX_HEIGHT_ACCESS / 2;
                 y = MATRIX_WIDTH_ACCESS / 2;
 
-                generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+                generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
                 create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
                 p_matrix[x][y] = 'X';
                 clock = 0;
@@ -564,7 +566,7 @@ START:                                // Choix entre terminal ou SDL
           background_speed = 4;  // réinitialisation de la vitesse de défilement
 
           coin_collected = 0;  // réinitialisation du nombre de pièces collectées
-          change_skin(&game, 1);  // changement de skin (a adapter, temporaire)
+          change_skin(&game, 3);  // changement de skin (a adapter, temporaire)
 
           cotcotcot = 0;
           if (doom) {
@@ -691,7 +693,7 @@ START:                                // Choix entre terminal ou SDL
             adapt_main_sprite_display(&game);
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci           
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed, coin_map);  // affiche les sprites et regarde les collisions avec ceux-ci           
             
             adapt_main_sprite_collision_after_display(&game);  // adapte le rectangle de collision du sprite principal
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
@@ -741,7 +743,7 @@ START:                                // Choix entre terminal ou SDL
                 game.y_offset = 0;
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
-                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
                 switch_clocks(clock_line, clock_sprite, background_speed);  // on adapte les matrices pour que chaque ligne corresponde à la ligne réellement suivie
                 switch_lines(train_exit_pos_line, save_exit_rects);

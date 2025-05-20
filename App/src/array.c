@@ -169,6 +169,13 @@ void copy_array(int length, char array1[length], char array2[length]) {
   }
 }
 
+void int_copy_array(int length, int array1[length], int array2[length]) {
+  // copie l'array1 dans l'array2
+  for (int i = 0; i < length; i++) {
+    array2[i] = array1[i];
+  }
+}
+
 void copy_matrix(int xlength, int ylength, char matrix1[xlength][ylength], char matrix2[xlength][ylength]) {
   // copie la matrice1 dans la matrice2
   for (int i = 0; i < xlength; i++) {
