@@ -578,6 +578,7 @@ START:                                // Choix entre terminal ou SDL
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
+            background_speed = 2;  // vitesse de défilement par défaut au maximum !
           }
 
           int old_best_score = load_best_score();  // on charge le meilleur score
@@ -621,11 +622,12 @@ START:                                // Choix entre terminal ou SDL
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
-            if (best_score > 200) {
+            if (best_score > 200 && !doom) {
               difficulty = 2;
               if (cotcotcot == 1) {
                 play_sound(game.cotcot_sound);
                 cotcotcot = 2;
+                background_speed = 2;
               }
             }
             else if (best_score > 100 && !doom) {
@@ -633,6 +635,7 @@ START:                                // Choix entre terminal ou SDL
               if (cotcotcot == 0) {
                 play_sound(game.cotcot_sound);
                 cotcotcot = 1;
+                background_speed = 3;
               }
             }
             
@@ -679,7 +682,7 @@ START:                                // Choix entre terminal ou SDL
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             if (clock_sprite % background_speed == 0){ 
               update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state);
-              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, clock_line);
+              player_on_trunk_SDL(&game, MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, clock_line, background_speed);
 
             }
             

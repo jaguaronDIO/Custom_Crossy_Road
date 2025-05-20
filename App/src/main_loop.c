@@ -427,13 +427,13 @@ bool check_collision_with_player(struct Game *game, SDL_Rect *rect) {
     }
 
 
-float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT]){
+float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT], int background_speed) {
     int speed = SPEED(global_speed);
-    return ((float)TILE_MOD_WIDTH / (4 * ((float)speed + 1))) * ((clock_line[i_line]) % (4 * (speed + 1)));
+    return ((float)TILE_MOD_WIDTH / (background_speed * ((float)speed + 1))) * ((clock_line[i_line]) % (background_speed * (speed + 1)));
 }
 
-void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT]) {    
-    if (IS_RIVER(game_state[game->target_x]) && ((clock_line[game->target_x]) % (4 * (SPEED(ROAD_SPEED(game_state[game->target_x])) + 1)) == 0)) {
+void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT], int background_speed) {    
+    if (IS_RIVER(game_state[game->target_x]) && ((clock_line[game->target_x]) % (background_speed * (SPEED(ROAD_SPEED(game_state[game->target_x])) + 1)) == 0)) {
         if (RIVER_DIRECTION(game_state[game->target_x]) == 'g' ) {
             game->target_y--;
             y--;
