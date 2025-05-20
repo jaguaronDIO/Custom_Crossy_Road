@@ -418,6 +418,12 @@ START:                                // Choix entre terminal ou SDL
       .menu_music = NULL,
       .game_music = NULL,
       .doom_music = NULL,
+      .coin_sound = NULL,
+      .xp_sound = NULL,
+      .axolotl_sound = NULL,
+      .axolotl_dead_sound = NULL,
+      .fox_sound = NULL,
+      .fox_dead_sound = NULL,
 
       // interface
       .mute_button_rect = {0, 0, 0, 0},
@@ -550,7 +556,7 @@ START:                                // Choix entre terminal ou SDL
             }
             SDL_Delay(50);
           }
-          play_sound(game.cotcot_sound);
+          play_sound_transition(&game);  // son de transition
           space = false;
         }
 
@@ -619,7 +625,7 @@ START:                                // Choix entre terminal ou SDL
             if (best_score > 200 && !doom) {
               difficulty = 2;
               if (cotcotcot == 1) {
-                play_sound(game.cotcot_sound);
+                play_sound_transition(&game);
                 cotcotcot = 2;
                 background_speed = 2;
               }
@@ -627,7 +633,7 @@ START:                                // Choix entre terminal ou SDL
             else if (best_score > 100 && !doom) {
               difficulty = 1;
               if (cotcotcot == 0) {
-                play_sound(game.cotcot_sound);
+                play_sound_transition(&game);
                 cotcotcot = 1;
                 background_speed = 3;
               }
@@ -675,6 +681,7 @@ START:                                // Choix entre terminal ou SDL
             // gestion des pièces collectées
             if (coin_map[x][y]==1){
               coin_collected++;
+              play_sound_once(game.coin_sound);
               coin_map[x][y]=0;
             }
 
@@ -714,7 +721,7 @@ START:                                // Choix entre terminal ou SDL
             if (game.dead) {  // vérifie l'état du personnage (mort ou pas)
                 death = true;
                 // son de mort
-                play_sound(game.dead_sound);
+                play_sound_dead(&game);
             }
 
             // Animation du sprite principal

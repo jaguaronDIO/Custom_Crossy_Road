@@ -197,8 +197,11 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int move_steps; // nombre d'étapes de l'animation
     int move_progress; // progression actuelle de l'animation
     int target_x, target_y; // position cible
+    // pour le mouvement du joueur sur une rivière
     bool on_trunk; // joueur sur un tronc
     int offset_trunk; // décalage du joueur par rapport au tronc
+    // autre
+    int current_skin;  // skin actuel du sprite principal
 
 
     // SDL
@@ -250,6 +253,12 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Chunk *plouf_sound;
     Mix_Chunk *dead_sound;
     Mix_Chunk *cotcot_sound;
+    Mix_Chunk *fox_sound;
+    Mix_Chunk *fox_dead_sound;
+    Mix_Chunk *coin_sound;
+    Mix_Chunk *xp_sound;
+    Mix_Chunk *axolotl_sound;
+    Mix_Chunk *axolotl_dead_sound;
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;
