@@ -1,36 +1,68 @@
 #include "main_sdl.h"
-
- 
-  void initialization(struct Game *game) {
+  
+void initialization(struct Game *game) {
     // initialisation des variables pour le mode SDL
     game->y_offset = 0;
     game->x_offset = 0;
     game->counter_offset_y = 0;
     game->velocity = 1;  // vitesse de déplacement de la carte
+    game->velocity_default = 1;  // vitesse de déplacement de la carte par défaut
+    game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
+    game->ind_sprite_animation = 0;  // pour l'animation du sprite principal (index de l'image)
+    game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (index de l'image)
+    game->dead = false;  // état du sprite principal (mort ou vivant)
+    game->is_moving = false;  // état du sprite principal (en mouvement ou pas)
+    game->move_dx = 0;  // déplacement en x (pixels)
+    game->move_dy = 0;  // déplacement en y (pixels)
+    game->move_steps = 0;  // nombre d'étapes de l'animation
+    game->move_progress = 0;  // progression actuelle de l'animation
+    game->target_x = 0;  // position cible
+    game->target_y = 0;  // position cible
+    game->on_trunk = false;
+    game->offset_trunk = 0;  // décalage du joueur par rapport au tronc
+    
     // initialisation du rectangle extérieur (bord de l'écran)
     game->outer_rect.x = 0;
     game->outer_rect.y = 0;
     game->outer_rect.w = SCREEN_WIDTH;
     game->outer_rect.h = SCREEN_HEIGHT;
-  
-    // initialisation du rectangle de la fenêtre de jeu (rectangle intérieur)
-    int coef1 = (SCREEN_HEIGHT - RECTANGLE_HEIGHT) / 2;
-    int coef2 = (SCREEN_WIDTH - RECTANGLE_WIDTH - coef1 * 2) / 2;
-    game->boudary_window_game_rect.x = coef1 + coef2;
-    game->boudary_window_game_rect.y = coef1;
-    game->boudary_window_game_rect.w = SCREEN_WIDTH - 2 * (coef1 + coef2);
-    game->boudary_window_game_rect.h = SCREEN_HEIGHT - 2 * coef1;
-  
+    
     // position initiale
     // la position du sprite /!\ X et Y inversés comparé à la version terminal
     x = MATRIX_HEIGHT_ACCESS - 4;
     y = MATRIX_WIDTH_ACCESS / 2;
+
+    // taille des rectangles
+    game->sprite_egg_rect.w = SPRITE_WIDTH + 5;
+    game->sprite_egg_rect.h = SPRITE_HEIGHT + 5;
+    game->sprite_rect.w = SPRITE_WIDTH;
+    game->sprite_rect.h = SPRITE_HEIGHT;
+    game->sprite_collision_rect.w = SPRITE_WIDTH - 2*REDUCE_COLLISION;
+    game->sprite_collision_rect.h = SPRITE_HEIGHT - REDUCE_COLLISION;
+}
+
+void change_skin(struct Game *game, int skin) {  // changer le skin du sprite principal
+    SDL_DestroyTexture(game->spriteset_image);
+    if (skin == 1) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (nb images animation)
+    } else if (skin == 2) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_2));
+        game->current_ind_max_animation = IND_MAX_ANIMATION_2;  // pour l'animation du sprite principal (nb images animation)
+    } else if (skin == 3) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_3));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;
+    }
+    if (!game->spriteset_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return;
+    }
 }
 
 
 void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détruire tout ce qui est initialisé
     // Détruire les textures et autres éléments chargés
-    SDL_DestroyTexture(game->sprite_image);
+    SDL_DestroyTexture(game->spriteset_image);
     TTF_CloseFont(game->title_font);
     TTF_CloseFont(game->subtitle_font);
     SDL_DestroyTexture(game->title_image);
@@ -40,12 +72,11 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->tileset);
     SDL_DestroyTexture(game->black);
     SDL_DestroyTexture(game->rock);
-    SDL_DestroyTexture(game->sprite_image);
     SDL_DestroyTexture(game->lights);
     SDL_DestroyTexture(game->nunu);
     SDL_DestroyTexture(game->tree);
-    SDL_DestroyTexture(game->spruce);
     SDL_DestroyTexture(game->spriteset);
+    SDL_DestroyTexture(game->sprite_egg_image);
     SDL_DestroyTexture(game->music_icon);
     SDL_DestroyTexture(game->music_mute_icon);
     SDL_DestroyTexture(game->paused_icon);
@@ -58,6 +89,8 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     Mix_FreeMusic(game->menu_music);
     Mix_FreeMusic(game->game_music);
     Mix_FreeChunk(game->bell_sound);
+    Mix_FreeChunk(game->bell_tram_sound);
+    Mix_FreeChunk(game->klaxon_sound);
     Mix_FreeChunk(game->train_sound);
 
     Mix_HaltMusic();
@@ -174,14 +207,14 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->spruce = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/spruce.png");
-    if (!game->spruce) {
+    game->spriteset_image = IMG_LoadTexture(game->renderer, SPRITESET_PATH);
+    if (!game->spriteset_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }
 
-    game->sprite_image = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/poulet.png");
-    if (!game->sprite_image) {
+    game->sprite_egg_image = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/egg.png");
+    if (!game->sprite_egg_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }
@@ -299,6 +332,18 @@ bool load_media(struct Game *game) {
         return true;
     }
 
+    game->bell_tram_sound = Mix_LoadWAV("bin/sounds/cloche_tram.ogg");
+    if (!game->bell_tram_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->klaxon_sound = Mix_LoadWAV("bin/sounds/klaxon.ogg");
+    if (!game->klaxon_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
     game->train_sound = Mix_LoadWAV("bin/sounds/train_sound.ogg");
     if (!game->train_sound) {
         fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
@@ -313,6 +358,12 @@ bool load_media(struct Game *game) {
 
     game->dead_sound = Mix_LoadWAV("bin/sounds/dead_sound.ogg");
     if (!game->dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->cotcot_sound = Mix_LoadWAV("bin/sounds/cotcotcot.ogg");
+    if (!game->cotcot_sound) {
         fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
         return true;
     }

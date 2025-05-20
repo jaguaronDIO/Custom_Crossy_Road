@@ -1,4 +1,5 @@
 #include "generate.h"
+#include "main_aux.h"
 
 // fonctions pour générer le game_state
 
@@ -89,7 +90,12 @@ void generate_train(char* line, char direction, int global_speed){
     LINE_STATE(line) = 'd'; // dynamique
     LINE_TYPE(line) = 't'; // train
     TRAIN_DIRECTION(line) = direction; // sens
-    TRAIN_TIMER(line) = TRAIN_GENERATE_TIMER; // timer
+    if (mode_sdl == 1) {
+        TRAIN_TIMER(line) = TRAIN_GENERATE_TIMER_SDL; // timer sdl
+    }
+    else {
+        TRAIN_TIMER(line) = TRAIN_GENERATE_TIMER; // timer
+    }
     TRAIN_HEAD_POSITION(line) = -1; // position de la tête du train
     TRAIN_SPEED(line) = global_speed; // vitesse du train
 }
@@ -145,7 +151,9 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
 }
 
 void generate_new_line(char* under_line, char* line, int difficulty){
-    // crée une nouvelle ligne en prennant en compte celle d'en dessous
+    // crée une nouvelle ligne en prenant en compte celle d'en dessous
+    // et place éventuellement une pièce sur une ligne de forêt
+
     if (difficulty == 0) {
         if (IS_FOREST(under_line)) {
             generate_line(line, 35, 4, 4, 50);
@@ -189,10 +197,9 @@ void generate_new_line(char* under_line, char* line, int difficulty){
         }
     }
 
-    
 }
 
-void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength], int difficulty){
+void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength], int difficulty,char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
     // génère le game_state de départ
     for (int i = xlength-1; i >= 0; i = i-1 ) {
         if (i >= 4) {
@@ -209,4 +216,15 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
             generate_new_line(game_state[i+1], game_state[i], difficulty);
         }
     }
+
+    for (int i = 0; i < MATRIX_HEIGHT_ACCESS; i++) {
+        try_generate_coin_line(i, game_state[i], coin_map);
+    }
 }
+
+
+
+
+
+
+
