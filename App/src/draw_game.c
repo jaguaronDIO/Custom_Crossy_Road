@@ -199,17 +199,17 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         int iter;
         for (int i = RIVER_TRUNK_NUMBER(game_line) - 1; i >= 0 ; i--){
             if (RIVER_DIRECTION(game_line) == 'd'){
-                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i) + 1;  // indice dans la ligne où il y a un morceau de bûche
+                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
-                    dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) - 3*(TILE_WIDTH/2 - SPRITE_WIDTH/2);
+                    dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + TILE_MOD_WIDTH/2;
                 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
                     if (x == i_line) {
                         game->on_trunk = true;  // le joueur est sur un tronc
-                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH   + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) - 2*(TILE_WIDTH/2 - SPRITE_WIDTH/2); 
+                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH   + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) -SPRITE_WIDTH/4; 
                     }
 
                     iter ++;  // on incrémente l'indice pour le prochain morceau de bûche
@@ -220,13 +220,13 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
-                    dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + (TILE_WIDTH/2 - SPRITE_WIDTH/2);
+                    dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + TILE_MOD_WIDTH/2;
 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
                     if (x == i_line) {
                         game->on_trunk = true;  // le joueur est sur un tronc
-                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + 2*(TILE_WIDTH/2 - SPRITE_WIDTH/2); 
+                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed)  + SPRITE_WIDTH; 
                     }
 
                     iter --;
@@ -335,6 +335,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].save[ind].x_save = MATRIX_WIDTH_ACCESS - 2;
                     }
                 } else {
+                    dest_rect.x -= TILE_MOD_WIDTH/2; // pour recentrer la voiture sur la case
                     // Rendu des voitures normales
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                     
@@ -385,6 +386,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].count--; // Réduire le compteur
                         k--; // Réajuster l'indice après suppression
                     } else {
+                        save_exit_rects[i_line].save[k].rect.x -= TILE_MOD_WIDTH/2; // pour recentrer la voiture sur la case
                         // Rendu de la voiture
                         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);;
 
@@ -481,6 +483,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].save[ind].x_save = 1;
                     }
                 } else {
+                    dest_rect.x += TILE_MOD_WIDTH/2; // pour recentrer la voiture sur la case
                     // Rendu de la voiture
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                     
@@ -531,6 +534,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].count--; // Réduire le compteur
                         k--; // Réajuster l'indice après suppression
                     } else {
+                        save_exit_rects[i_line].save[k].rect.x += TILE_MOD_WIDTH/2; // pour recentrer la voiture sur la case
                         // Rendu de la voiture
                         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);
                         
