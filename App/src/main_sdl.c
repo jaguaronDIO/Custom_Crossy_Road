@@ -73,6 +73,7 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->subtitle_image);
     SDL_DestroyTexture(game->pause_text_image);
     SDL_DestroyTexture(game->death_text_image);
+    SDL_DestroyTexture(game->tileset_trunks);
     SDL_DestroyTexture(game->tileset);
     SDL_DestroyTexture(game->black);
     SDL_DestroyTexture(game->rock);
@@ -193,6 +194,12 @@ bool load_media(struct Game *game) {
 
     game->black = IMG_LoadTexture(game->renderer, "bin/images/black.png");
     if (!game->tileset) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->tileset_trunks = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/tileset_trunks.png");
+    if (!game->tileset_trunks) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
     }

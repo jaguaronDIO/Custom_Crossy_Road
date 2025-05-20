@@ -153,6 +153,7 @@ extern bool death;              // pour le texte de mort
 #define TRAM_LEFT_ROTATION -5
 
 #define LOG_ROTATION -21
+#define EMERGING_LOG_SIZE 128
 
 // Autre paramètres
 #define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
@@ -210,6 +211,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     SDL_Texture *tileset;
     SDL_Texture *black;
+    SDL_Texture *tileset_trunks;
 
     SDL_Texture *rock;
     SDL_Rect rock_rect;
