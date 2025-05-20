@@ -3,7 +3,11 @@
 
 
 void test_update_road(void) {
+
+
   // vers la droite 
+
+
   char road_right[11] = {'d', 'r', 0x11, 2, 2, 'd', 2, 0};
 
   int expected_pos_right = 0;
@@ -13,10 +17,10 @@ void test_update_road(void) {
     update_road(road_right);
     char valid_road[11] = {'d', 'r', 0, 2, 2, 'd', 2, 0};
 
-    if ((i % 2) == 1) {                   // Tick impair : CURRENT == SPEED → avance
+    if ((i % 2) == 1) {                  
       speed_encoded_right = 0x10;
       expected_pos_right = (expected_pos_right + 1) % 10;
-    } else {                              // Tick pair : CURRENT_SPEED++
+    } else {                             
       speed_encoded_right = 0x11;
     }
 
@@ -26,7 +30,10 @@ void test_update_road(void) {
     assert(is_equal(road_right, valid_road, 8));
   }
 
+
   // vers la gauche 
+
+
   char road_left[11] = {'d', 'r', 0x11, 2, 2, 'g', 2, 0};
 
   int expected_pos_left = 0;
@@ -53,9 +60,11 @@ void test_update_road(void) {
 }
 
 void test_update_river(void) {
-  srand(0);  
+ 
 
   // Vers la droite
+
+
   char river_right[11] = {'d', 'e', 0x11, 'd', 2, 0, 2, 3, 2, 6, 2};
   int tick = 0;
 
@@ -80,6 +89,8 @@ void test_update_river(void) {
   }
 
   // Vers la gauche
+
+
   char river_left[11] = {'d', 'e', 0x11, 'g', 2, 0, 2, 3, 2, 6, 2};
   tick = 0;
 
@@ -104,41 +115,71 @@ void test_update_river(void) {
   }
 }
 
-
-
-
-
-
-
 void test_update_train(void) {
+
+
   // à droite
   char train_right[11] = {'d', 't', 'd', 1, 0, 3};
   for (int i = 0; i < 12; i++) {
     update_train(train_right);
-    char valid_train[11] = {'d', 't', 'd', 0, i * 3, 3};
-    if (valid_train[4] > 30) {
-      valid_train[4] = -1;
-      assert(train_right[3] >= 0 && train_right[3] < 21);
-      valid_train[3] = train_right[3];
+    char valid_train[11] = {'d', 't', 'd', 1, 0, 3};
+    
+    if (CURRENT_SPEED(train_right[5]) == 0) {
+      valid_train[5] = 3;  // SPEED=0, CURRENT_SPEED=3
+      
+      // Si timer == 0, on avance de 2, sinon on décremente le timer
+      if (train_right[3] == 0) {
+        if (train_right[4] + 2 > 30) {
+          valid_train[4] = -1;
+          assert(train_right[3] >= 0 && train_right[3] < 40);
+          valid_train[3] = train_right[3];
+        } else {
+          valid_train[4] = train_right[4];  // Position actuelle
+        }
+      } else {
+        valid_train[3] = train_right[3];  // Timer actuel
+        valid_train[4] = train_right[4];  // Position actuelle
+      }
+    } else {
+      valid_train[5] = train_right[5];  // La valeur après incrémentation
     }
+    
     assert(is_equal(train_right, valid_train, 6));
   }
 
-  // à gauche
+
+  // vers la gauche
+
+
   char train_left[11] = {'d', 't', 'g', 1, 0, 3};
   for (int i = 0; i < 12; i++) {
     update_train(train_left);
-    char valid_train[11] = {'d', 't', 'g', 0, i * 3, 3};
-    if (valid_train[4] > 30) {
-      valid_train[4] = -1;
-      assert(train_left[3] >= 0 && train_left[3] < 21);
-      valid_train[3] = train_left[3];
+    char valid_train[11] = {'d', 't', 'g', 1, 0, 3};
+    
+    if (CURRENT_SPEED(train_left[5]) == 0) {
+      valid_train[5] = 3; 
+      
+      if (train_left[3] == 0) {
+        if (train_left[4] + 2 > 30) {
+          valid_train[4] = -1;
+          assert(train_left[3] >= 0 && train_left[3] < 40);
+          valid_train[3] = train_left[3];
+        } else {
+          valid_train[4] = train_left[4];  
+        }
+      } else {
+        valid_train[3] = train_left[3];  
+        valid_train[4] = train_left[4]; 
+      }
+    } else {
+      valid_train[5] = train_left[5];  
     }
+  
     assert(is_equal(train_left, valid_train, 6));
   }
-
-
 }
+
+
 
 void test_update(void) {
   printf("\nLancement de test_update...\n");

@@ -88,7 +88,7 @@ void test_create_print_train(void) {             // avec un timer assez grand si
 }
 
 
-void test_create_warning_print_train(void){
+void test_create_warning_print_train(void){     //ligne d'alerte
     char train[11] = {'d', 't', 'd', 1, 3, 3};
     char print_line[10];
     create_print_train(train, print_line);
