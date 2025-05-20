@@ -1,4 +1,5 @@
 #include "draw_game.h"
+#include "create_print.h"
 #include "generate.h"
 #include "main_loop.h"
 #include "main_sdl.h"
@@ -209,7 +210,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     if (x == i_line) {
                         game->on_trunk = true;  // le joueur est sur un tronc
                         game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH   + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) - 2*(TILE_WIDTH/2 - SPRITE_WIDTH/2); 
-
                     }
 
                     iter ++;  // on incrémente l'indice pour le prochain morceau de bûche
@@ -605,6 +605,14 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             if (IS_TRAIN(game_state[i])) {
                 int timer = TRAIN_TIMER(game_state[i]);
                 render_light(game, i, timer);
+            }
+            if (IS_RIVER(game_state[i])) {
+                char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+                create_print_game_state(GS_HEIGHT, GS_WIDTH, game_state, p_matrix);
+                if (p_matrix[x][y] == '~') {
+                    game->dead = true;
+                    play_sound_once(game->plouf_sound);
+                }
             }
         }
 
