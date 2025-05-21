@@ -107,7 +107,7 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(start_y + 2, right_x, "s : aller en bas");
     mvprintw(start_y + 3, right_x, "q : aller à gauche");
     mvprintw(start_y + 4, right_x, "d : aller à droite");
-    mvprintw(start_y + 5, right_x, "ESPACE : mettre en pause");
+    mvprintw(start_y + 5, right_x, "ESPACE : mettre en pause ou retourner au menu");
     mvprintw(start_y + 6, right_x, "x : quitter");
 
 
@@ -270,8 +270,6 @@ void exit_fullscreen(void) {
       printf("[Info] Sortie plein écran automatique non supportée sur cette plateforme.\n");
   #endif
   }
-
-
 
 void leave_game(void){
   // Quitte le mode terminal et le plein écran
