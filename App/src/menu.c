@@ -66,7 +66,7 @@ char print_death_screen(int best_score, int current_score, int start_game) {
         mvprintw(start_y + i, x, "%s", POULE[i]);
     }
 
-    mvprintw(start_y + logo_lines + 1, (cols - 40) / 2, "☠️  Vous êtes mort ! Votre score : %d ☠️", best_score);
+    mvprintw(start_y + logo_lines + 1, (cols - 40) / 2, "☠️  Vous êtes mort ! Votre score : %d ☠️", current_score);
     mvprintw(start_y + logo_lines + 3, (cols - 30) / 2, "❌ Appuyez sur 'x' pour quitter ❌");
     mvprintw(start_y + logo_lines + 4, (cols - 45) / 2, "🎮 Appuyez sur 'r' pour retourner au menu de sélection 🎮");
     mvprintw(start_y + logo_lines + 5, (cols - 40) / 2, "🔁 Appuyez sur 'ESPACE' pour relancer une partie 🔁");
