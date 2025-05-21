@@ -28,8 +28,8 @@ bool paused = false;  // pour le texte de pause
 bool death = false;  // pour le texte de mort
 
 
-int possessed_skin[AMOUNT_OF_SKIN];     //seront actualisés avec log.txt au lancement en terminal
-int coin_collected;                     //(best score aussi)
+int possessed_skin[AMOUNT_OF_SKIN] = {0};     //seront actualisés avec log.txt au lancement en terminal
+int coin_collected = 0;                     //(best score aussi)
 
 
 

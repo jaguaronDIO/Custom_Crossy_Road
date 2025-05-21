@@ -3,10 +3,6 @@
 
 
 
-int possessed_skin[AMOUNT_OF_SKIN];
-int coin_collected;
-
-
 
 void try_generate_coin_line(int row_index, char* line, char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     if (!IS_STATIC(line)) return; 
