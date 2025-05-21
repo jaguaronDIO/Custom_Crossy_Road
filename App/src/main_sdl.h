@@ -35,6 +35,7 @@ extern bool game_running;        // état du jeu
 extern bool init;                // pour le premier affichage
 extern bool paused;              // pour le texte de pause
 extern bool death;              // pour le texte de mort
+extern int money;              // pour le nombre de pièces
 
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
@@ -249,6 +250,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect skin1_rect;
     SDL_Rect skin2_rect;
     SDL_Rect skin3_rect;
+    
 
     const Uint8* keystate;
 };

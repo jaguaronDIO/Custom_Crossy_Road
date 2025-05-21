@@ -1,6 +1,7 @@
 #include "dependencies.h"
 #include "main_sdl.h"
 #include "menu.h"
+#include "menu_sdl.h"
 #include <SDL2/SDL_rect.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_scancode.h>
@@ -11,6 +12,7 @@ int x = 0, y = 0;   // Position du joueur
 int current_score = 0;  // Score actuel
 int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
+int money = 0;  // Nombre de pièces
 
 // pour mode sdl
 bool mute = false;  // Variable pour savoir si le son est coupé ou non
@@ -415,12 +417,6 @@ int main(int argc, char *argv[]) {
     while (true) {
       if (main_menu){
         initialize_menu(&game);
-        SDL_RenderClear(game.renderer);  // on efface l'écran
-        Mix_HaltMusic();  // on arrête la musique de fond
-        SDL_RenderCopy(game.renderer, game.menu_backround, NULL, &game.outer_rect);  // on affiche le menu
-        SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // on affiche le titre
-        SDL_RenderCopy(game.renderer, game.nouvelle_partie_icon, NULL, &game.nouvelle_partie_rect);  // on affiche le bouton nouvelle partie
-        SDL_Delay(50);
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
             switch (event.type)
@@ -469,28 +465,10 @@ int main(int argc, char *argv[]) {
             } 
           }
         }
-        if (mute) {  // si le son est coupé
-          SDL_RenderCopy(game.renderer, game.music_off, NULL, &game.music_rect);  // on affiche le bouton mute
-        }
-        else {
-          SDL_RenderCopy(game.renderer, game.music_on, NULL, &game.music_rect);  // on affiche le bouton mute
-        }
-        SDL_RenderCopy(game.renderer, game.fais_moi_mal, NULL, &game.fais_moi_mal_rect);  // on affiche le bouton mute
-        SDL_RenderCopy(game.renderer, game.skin_menu_icon, NULL, &game.skin_menu_button_rect);
-        SDL_RenderPresent(game.renderer);  // on affiche le rendu
+        render_main_menu(&game, mute);
       }
       else if(skin_menu){
         initialize_skin_menu(&game);
-        SDL_RenderClear(game.renderer);  // on efface l'écran
-        SDL_RenderCopy(game.renderer, game.black, NULL, &game.outer_rect);  // on affiche le menu
-        SDL_RenderCopy(game.renderer, game.skin_menu_backround, NULL, &game.outer_rect);
-        SDL_RenderCopy(game.renderer, game.title_image, NULL, &game.title_rect);  // on affiche le titre
-        SDL_RenderCopy(game.renderer, game.home_menu_icon, NULL, &game.home_menu_icon_rect);
-        SDL_Rect character = {0, SPRITESET_HEIGHT, SPRITESET_WIDTH, SPRITESET_HEIGHT};
-        SDL_RenderCopy(game.renderer, game.spriteset_image, &character, &game.skin1_rect);
-        SDL_RenderCopy(game.renderer, game.spriteset_image, &character, &game.skin2_rect);
-        SDL_RenderCopy(game.renderer, game.spriteset_image, &character, &game.skin3_rect);
-        SDL_Delay(50);
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
             switch (event.type)
@@ -549,18 +527,7 @@ int main(int argc, char *argv[]) {
                 break;
             }
           }
-        
-        if (chosen == 0) {
-          SDL_RenderCopy(game.renderer, game.tableau1, NULL, &game.tableau1_rect);  // on affiche le bouton nouvelle partie
-        }
-        else if (chosen == 1) {
-          SDL_RenderCopy(game.renderer, game.tableau2, NULL, &game.tableau2_rect);  // on affiche le bouton nouvelle partie
-        }
-        else if (chosen == 2) {
-          SDL_RenderCopy(game.renderer, game.tableau3, NULL, &game.tableau3_rect);  // on affiche le bouton nouvelle partie
-        }
-
-      SDL_RenderPresent(game.renderer);  // on affiche le rendu
+          render_skin_menu(&game, chosen);
       }
 
       else {
