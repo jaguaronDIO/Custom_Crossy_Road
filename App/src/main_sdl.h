@@ -4,6 +4,8 @@
 // Inclusion des librairies externes
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL_rect.h>
+#include <SDL2/SDL_render.h>
 #include <SDL2/SDL_ttf.h>
 #include <SDL2/SDL_mixer.h>
 #include <SDL2/SDL_surface.h>
@@ -34,6 +36,7 @@ extern bool game_running;        // état du jeu
 extern bool init;                // pour le premier affichage
 extern bool paused;              // pour le texte de pause
 extern bool death;              // pour le texte de mort
+extern int money;              // pour le nombre de pièces
 
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
@@ -171,6 +174,21 @@ typedef struct {
 } SaveRectList;
 
 // ---------------------------------------------------
+#define BUTTON_MENU_HEIGHT 150
+#define BUTTON_MENU_WIDTH 250
+#define DECALAGE_CADRE 30
+#define CADRE_WIDTH 300
+#define CADRE_HEIGHT 300
+#define DECALAGE 125
+#define NB_DECALAGE 3
+#define OFFSET_ROAD_MENU 50
+#define BUTTON_MENU_X (SCREEN_WIDTH / 2 - BUTTON_MENU_WIDTH / 2) - (NB_DECALAGE * (DECALAGE + BUTTON_MENU_WIDTH))/2
+#define BUTTON_MENU_Y_TOP SCREEN_HEIGHT / 2 - BUTTON_MENU_HEIGHT + OFFSET_ROAD_MENU
+#define BUTTON_MENU_Y_BOTTOM (SCREEN_HEIGHT / 2) + OFFSET_ROAD_MENU
+
+// rotation du sol12&
+#define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
+
 
 // rotation du sol
 #define ROTATION_GROUND 12.0  // selon des expérimentations, il faut mettre 12.0
@@ -256,6 +274,33 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *paused_icon; // icône du bouton pause    
     SDL_Rect doom_button_rect;
     SDL_Texture *doom_button_icon; // icône du bouton doom
+    SDL_Rect skin_menu_button_rect;  // rectangle pour le bouton de skin
+    SDL_Texture *skin_menu_icon; // icône du bouton skin
+    SDL_Rect nouvelle_partie_rect;
+    SDL_Texture *nouvelle_partie_icon;
+    SDL_Texture *menu_backround;
+    SDL_Texture *hardcore;
+    SDL_Rect hardcore_rect;
+    SDL_Texture *tableau1;
+    SDL_Rect tableau1_rect;
+    SDL_Texture *tableau2;
+    SDL_Rect tableau2_rect;
+    SDL_Texture *tableau3;
+    SDL_Rect tableau3_rect;
+    SDL_Texture *music_on;
+    SDL_Texture *music_off;
+    SDL_Rect music_rect;
+    SDL_Texture *skin_menu_backround;
+    SDL_Texture *home_interface_icon;
+    SDL_Rect home_interface_icon_rect;
+    SDL_Texture *home_menu_icon;
+    SDL_Rect home_menu_icon_rect;
+    SDL_Texture *fais_moi_mal;
+    SDL_Rect fais_moi_mal_rect;
+    SDL_Rect skin1_rect;
+    SDL_Rect skin2_rect;
+    SDL_Rect skin3_rect;
+    
 
     const Uint8* keystate;
 };

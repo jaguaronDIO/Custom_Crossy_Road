@@ -14,5 +14,7 @@
 #include "main_loop.h"
 #include "main_aux.h"
 #include "ai.h"
+#include "random_seed.h"
+#include "menu_sdl.h"
 
 #endif

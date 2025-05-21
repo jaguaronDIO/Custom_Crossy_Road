@@ -1,4 +1,5 @@
 #include "draw_interface.h"
+#include "main_sdl.h"
 
 // Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur. Le rectangle change de taille
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
@@ -61,20 +62,31 @@ void render_score(struct Game *game, int current_score_max, int best_score) {
 
 
 // afiche le titre du jeu (et le sous titre lors de l'initialisation)
-void render_title(struct Game *game) {
+void render_title(struct Game *game, bool doom) {
     if (init) {
         game->title_rect.x = SCREEN_WIDTH / 2 - game->title_rect.w / 2;  // centrer le texte (affichage initial)
         game->title_rect.y = SCREEN_HEIGHT / 2 - game->title_rect.h / 2;
         game->subtitle_rect.x = SCREEN_WIDTH / 2 - game->subtitle_rect.w / 2;
         game->subtitle_rect.y = SCREEN_HEIGHT / 2 - game->subtitle_rect.h / 2 + TITLE_SIZE;
+        game->hardcore_rect.h = SUBTITLE_SIZE*2;
+        game->hardcore_rect.w = TITLE_SIZE;
+        game->hardcore_rect.x = game->title_rect.x + game->title_rect.w - 75;  // centrer le texte (affichage initial
+        game->hardcore_rect.y = SCREEN_HEIGHT / 2 - game->hardcore_rect.h / 2 + 20;
         SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
         SDL_RenderCopy(game->renderer, game->subtitle_image, NULL, &game->subtitle_rect);  // sous titre
+        if (doom) {
+            SDL_RenderCopyEx(game->renderer, game->hardcore, NULL, &game->hardcore_rect,-2*ROTATION, NULL, SDL_FLIP_NONE);  // affiche le titre du jeu
+        }
         return;
     }
     if (game_running && game->title_rect.y > RECTANGLE_TOP_LEFT_Y - TITLE_SIZE) {  // si le titre n'est pas encore en haut de l'écran
         game->title_rect.y -= SCROLL_TITLE;
+        game->hardcore_rect.y -= SCROLL_TITLE;
     }
     SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
+    if (doom) {
+        SDL_RenderCopyEx(game->renderer, game->hardcore, NULL, &game->hardcore_rect,-2*ROTATION, NULL, SDL_FLIP_NONE);  // affiche le titre du jeu
+    }
 }
 
 // affiche les boutons de l'interface
@@ -87,7 +99,7 @@ void render_interface(struct Game *game, int current_score_max, int best_score, 
     render_score(game, current_score_max, best_score);
 
     // affiche le titre
-    render_title(game);  // affiche le titre du jeu
+    render_title(game, doom);  // affiche le titre du jeu
 
 
     // Afficher l'icône dans le bouton
@@ -104,6 +116,10 @@ void render_interface(struct Game *game, int current_score_max, int best_score, 
     // Afficher l'icône de pause
     if (game->paused_icon) {
         SDL_RenderCopy(game->renderer, game->paused_icon, NULL, &game->paused_button_rect);
+    }
+
+    if (game->home_interface_icon) {
+        SDL_RenderCopy(game->renderer, game->home_interface_icon, NULL, &game->home_interface_icon_rect);
     }
 
     // Arrière plan bouton en fonction de l'état
@@ -142,4 +158,10 @@ void initialize_interface(struct Game *game) {
     game->doom_button_rect.y = game->paused_button_rect.y;
     game->doom_button_rect.h = BUTTON_SIZE;
     game->doom_button_rect.w = BUTTON_SIZE;
+
+    game->home_interface_icon_rect.x = game->doom_button_rect.x - BUTTON_SIZE - 10;
+    game->home_interface_icon_rect.y = game->paused_button_rect.y;
+    game->home_interface_icon_rect.h = BUTTON_SIZE;
+    game->home_interface_icon_rect.w = BUTTON_SIZE;
+    
 }

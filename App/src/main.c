@@ -1,11 +1,19 @@
 #include "array.h"
 #include "dependencies.h"
+#include "main_sdl.h"
+#include "menu.h"
+#include "menu_sdl.h"
+#include <SDL2/SDL_rect.h>
+#include <SDL2/SDL_render.h>
+#include <SDL2/SDL_scancode.h>
+#include <stdbool.h>
 
 // Déclaration et initialisation des variables globales
 int x = 0, y = 0;   // Position du joueur
 int current_score = 0;  // Score actuel
 int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
+int money = 0;  // Nombre de pièces
 int mode_sdl = 0;  // Mode SDL (0 pour terminal, 1 pour SDL)
 
 int game_over = 0;  // Variable pour savoir si le jeu est terminé
@@ -461,15 +469,136 @@ START:                                // Choix entre terminal ou SDL
     int train_exit_pos_line[GS_HEIGHT] = {0};  // pour la position de sortie des trains
     SaveRectList save_exit_rects[GS_HEIGHT];  // pour la position de sortie des voitures
     int *tiles = conversion(game_state);  // conversion du game_state en matrice de nombres
-    initialize_interface(&game);  // initialisation de l'interface
-
+    
+    initialization(&game);  // réinitialisation des variables
     bool space = false;  // pour savoir si on a appuyé sur espace
     bool doom = false;  // pour savoir si on a appuyé sur le bouton doom
     bool reset = true;  // pour savoir si on doit reset
     int cotcotcot = 0;  // pour le son de cotcotcot
     int smooth_velocity = 0;  // pour l'ajustement de la vitesse
+    bool skin_menu = false;  // pour savoir si on doit afficher le menu des skins
+    bool main_menu = true;
+    int chosen = 0;
 
     while (true) {
+      if (main_menu){
+        initialize_menu(&game);
+        SDL_Event event;
+        while(SDL_PollEvent(&event)) {  
+            switch (event.type)
+            {
+                case SDL_QUIT:  // action de fermer la fenêtre
+                    game_cleanup(&game, EXIT_SUCCESS);
+                
+                case SDL_KEYDOWN:  // action de presser une touche
+                    switch (event.key.keysym.scancode)
+                    {
+                        case SDL_SCANCODE_ESCAPE:
+                            game_cleanup(&game, EXIT_SUCCESS);
+                            break;
+                        default:
+                            break;
+                    }
+                    break;
+                    case SDL_MOUSEBUTTONDOWN:
+                      if (event.button.button == SDL_BUTTON_LEFT) {
+                        int mx = event.button.x;
+                        int my = event.button.y;
+                        // Vérifier si le clic est dans la zone du bouton
+                        if (mx >= game.nouvelle_partie_rect.x && mx <= game.nouvelle_partie_rect.x + game.nouvelle_partie_rect.w &&
+                            my >= game.nouvelle_partie_rect.y && my <= game.nouvelle_partie_rect.y + game.nouvelle_partie_rect.h) {
+                            main_menu = false;
+                            game_running = true;
+                        }
+                        if (mx >= game.music_rect.x && mx <= game.music_rect.x + game.music_rect.w &&
+                          my >= game.music_rect.y && my <= game.music_rect.y + game.music_rect.h) {
+                          mute = (mute+1)%2;
+                        }
+                        if (mx >= game.fais_moi_mal_rect.x && mx <= game.fais_moi_mal_rect.x + game.fais_moi_mal_rect.w &&
+                          my >= game.fais_moi_mal_rect.y && my <= game.fais_moi_mal_rect.y + game.fais_moi_mal_rect.h) {
+                          doom = true;
+                          main_menu = false;
+                          game_running = true;
+                        }
+                        if (mx >= game.skin_menu_button_rect.x && mx <= game.skin_menu_button_rect.x + game.skin_menu_button_rect.w &&
+                          my >= game.skin_menu_button_rect.y && my <= game.skin_menu_button_rect.y + game.skin_menu_button_rect.h) {
+                          skin_menu = true;
+                          main_menu = false;
+                        }
+                break;
+                default:
+                break;
+            } 
+          }
+        }
+        render_main_menu(&game, mute);
+      }
+      else if(skin_menu){
+        initialize_skin_menu(&game);
+        SDL_Event event;
+        while(SDL_PollEvent(&event)) {  
+            switch (event.type)
+            {
+                case SDL_QUIT:  // action de fermer la fenêtre
+                    game_cleanup(&game, EXIT_SUCCESS);
+                
+                case SDL_KEYDOWN:  // action de presser une touche
+                    switch (event.key.keysym.scancode)
+                    {
+                        case SDL_SCANCODE_ESCAPE:
+                            game_cleanup(&game, EXIT_SUCCESS);
+                            break;
+                        
+                        case SDL_SCANCODE_RIGHT:
+                          chosen = (chosen+1)%3;
+                          break;
+                        case SDL_SCANCODE_LEFT:
+                          chosen = (3+chosen-1)%3;
+                          break;
+                        case SDL_SCANCODE_RETURN:
+                          main_menu = true;
+                          skin_menu = false;
+                        default:
+                            break;
+                    }
+                    break;
+                    case SDL_MOUSEBUTTONDOWN:
+                      if (event.button.button == SDL_BUTTON_LEFT) {
+                        int mx = event.button.x;
+                        int my = event.button.y;
+                        // Vérifier si le clic est dans la zone du bouton
+                        if (mx >= game.tableau1_rect.x && mx <= game.tableau1_rect.x + game.tableau1_rect.w &&
+                            my >= game.tableau1_rect.y && my <= game.tableau1_rect.y + game.tableau1_rect.h) {
+                            chosen = 0;
+                        }
+                        if (mx >= game.tableau2_rect.x && mx <= game.tableau2_rect.x + game.tableau2_rect.w &&
+                          my >= game.tableau2_rect.y && my <= game.tableau2_rect.y + game.tableau2_rect.h) {
+                            chosen = 1;
+                        }
+                        if (mx >= game.tableau3_rect.x && mx <= game.tableau3_rect.x + game.tableau3_rect.w &&
+                          my >= game.tableau3_rect.y && my <= game.tableau3_rect.y + game.tableau3_rect.h) {
+                            chosen = 2;
+                      }
+                      if (mx >= game.home_menu_icon_rect.x && mx <= game.home_menu_icon_rect.x + game.home_menu_icon_rect.w &&
+                        my >= game.home_menu_icon_rect.y && my <= game.home_menu_icon_rect.y + game.home_menu_icon_rect.h) {
+                        // Couper la musique
+                        skin_menu = false;
+                        main_menu = true;
+                      }
+                      break;
+                    }
+                 
+                break;
+                default:
+                break;
+            }
+          }
+          render_skin_menu(&game, chosen);
+      }
+
+      else {
+        initialize_interface(&game);  // initialisation de l'interface
+
       // ___________________________________________________
       // __________1) Gestion des évènements________________
       // ___________________________________________________
@@ -527,11 +656,19 @@ START:                                // Choix entre terminal ou SDL
                               reset = true;
                               doom = true;
                             }
+                          }
+
+                          if (mx >= game.home_interface_icon_rect.x && mx <= game.home_interface_icon_rect.x + game.home_interface_icon_rect.w &&
+                              my >= game.home_interface_icon_rect.y && my <= game.home_interface_icon_rect.y + game.home_interface_icon_rect.h) {
+                              // Appeler la fonction pour afficher le menu des skins
+                              main_menu = true;
+                              game_running = false; 
+                              reset = true;
+                            }
                         }
-                      }
                 break;
                 default:
-                    break;
+                break;
             }
         }
         // ___________________________________________________
@@ -784,6 +921,13 @@ START:                                // Choix entre terminal ou SDL
         }
       }
     }
+  }
 
   return 0;
 }
+
+//sudo apt-get install libsdl2-dev
+// sudo apt-get install libsdl2-image-dev
+// sudo apt-get install libsdl2-ttf-dev
+// sudo apt-get install libsdl2-mixer-dev
+                          

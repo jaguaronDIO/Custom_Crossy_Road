@@ -81,6 +81,22 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->music_mute_icon);
     SDL_DestroyTexture(game->paused_icon);
     SDL_DestroyTexture(game->doom_button_icon);
+    SDL_DestroyTexture(game->skin_menu_icon);
+    SDL_DestroyTexture(game->menu_backround);
+    SDL_DestroyTexture(game->nouvelle_partie_icon);
+    SDL_DestroyTexture(game->hardcore);
+    SDL_DestroyTexture(game->skin_menu_icon);
+    SDL_DestroyTexture(game->tableau1);
+    SDL_DestroyTexture(game->tableau2);
+    SDL_DestroyTexture(game->tableau3);
+    SDL_DestroyTexture(game->fais_moi_mal);
+    SDL_DestroyTexture(game->skin_menu_backround);
+    SDL_DestroyTexture(game->home_menu_icon);
+    SDL_DestroyTexture(game->home_interface_icon);
+    SDL_DestroyTexture(game->music_on);
+    SDL_DestroyTexture(game->music_off);
+    SDL_DestroyTexture(game->menu_backround);
+
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
 
@@ -240,6 +256,84 @@ bool load_media(struct Game *game) {
     game->doom_button_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/difficult.png");
     if (!game->doom_button_icon) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône difficult : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->skin_menu_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/menu_skin.png");
+    if( !game->skin_menu_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône skin : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->nouvelle_partie_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/new_game_button.png");
+    if (!game->nouvelle_partie_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône nouvelle partie : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->menu_backround = IMG_LoadTexture(game->renderer, "bin/images/interface/background.png");
+    if (!game->menu_backround) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône menu backround : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->hardcore = IMG_LoadTexture(game->renderer, "bin/images/interface/menu_subtitle.png");
+    if (!game->hardcore) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône hardcore : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->fais_moi_mal = IMG_LoadTexture(game->renderer, "bin/images/interface/mal.png");
+    if (!game->fais_moi_mal) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône fais moi mal : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->tableau1 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_1.png");
+    if (!game->tableau1) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau1 : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->tableau2 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_2.png");
+    if (!game->tableau2) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau2 : %s\n", IMG_GetError());
+        return true;
+    }
+    
+    game->tableau3 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_3.png");
+    if (!game->tableau3) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau3 : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->music_on = IMG_LoadTexture(game->renderer, "bin/images/interface/musique_on.png");
+    if (!game->music_on) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône musique : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->music_off = IMG_LoadTexture(game->renderer, "bin/images/interface/musique_off.png");
+    if (!game->music_off) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône musique : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->skin_menu_backround = IMG_LoadTexture(game->renderer, "bin/images/interface/grange.png");
+    if (!game->skin_menu_backround) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône skin menu : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->home_interface_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/home3.png");
+    if (!game->home_interface_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône home : %s\n", IMG_GetError());
+        return true;
+    }
+
+    game->home_menu_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/home2.png");
+    if (!game->home_menu_icon) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône home : %s\n", IMG_GetError());
         return true;
     }
 
