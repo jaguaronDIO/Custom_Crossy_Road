@@ -145,8 +145,8 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_s
                       
         char* line1 = "Utilisez ← → pour changer l'option, ↑ ↓ pour basculer entre mode et skin";
         char* line2 = "🎮 Appuyez sur ESPACE pour valider 🎮";
-        char* line3 = "🏪 Appuyez sur 'B' pour la boutique 🏪";
-        char* line4 = "★ Appuyez sur 'R' pour revenir au choix du support ★";
+        char* line3 = "🏪 Appuyez sur 'b' pour la boutique 🏪";
+        char* line4 = "★ Appuyez sur 'r' pour revenir au choix du support ★";
         char* line5 = "❌ Appuyez sur 'x' pour quitter ❌";
         char* line6 = "Meilleur score  :  ";
 
