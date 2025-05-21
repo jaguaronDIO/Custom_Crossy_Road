@@ -5,6 +5,7 @@
 #include "string.h"
 
 
+
 #define AMOUNT_OF_SKIN 5
 
 char print_death_screen(int best_score, int current_score, int start_game);

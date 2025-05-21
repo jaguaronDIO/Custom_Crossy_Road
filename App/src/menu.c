@@ -4,6 +4,8 @@
 #include "array.h"
 
 
+#include "main_aux.h"
+
 
 char print_death_screen(int best_score, int current_score, int start_game) { 
     clear();
