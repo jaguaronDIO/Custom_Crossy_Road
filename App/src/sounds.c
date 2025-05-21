@@ -21,6 +21,9 @@ void play_sound(Mix_Chunk *sound) {
 
 void train_sounds(struct Game *game, char game_state[GS_HEIGHT][GS_WIDTH]) {
   static int last_timer[GS_HEIGHT] = {-1};
+  if (mute) {
+    return;  // ne pas jouer le son si mode mute
+  }
 
   for (int i = 0; i < GS_HEIGHT; i++) {
     if (IS_TRAIN(game_state[i])) {
