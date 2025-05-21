@@ -216,16 +216,10 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     
                     dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + TILE_MOD_WIDTH/2;
                     
-                    // affichage émergent
-                    if ((iter + j) == MATRIX_WIDTH_ACCESS) {
-                        Uint8 alpha = 255 - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) - 3*(TILE_WIDTH/2 - SPRITE_WIDTH/2); // Par exemple, 128 pour une transparence à 50%
-                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
-                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
-                        SDL_SetTextureAlphaMod(game->spriteset, 255); // Réinitialiser l'alpha
-                    } else {
-                        // affichage normal
-                        SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
-                    }
+               
+                    // affichage normal
+                    SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
+                    
 
                     if (x == i_line) {
                         game->on_trunk = true;  // le joueur est sur un tronc
