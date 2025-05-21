@@ -21,6 +21,9 @@ void play_sound(Mix_Chunk *sound) {
 
 void train_sounds(struct Game *game, char game_state[GS_HEIGHT][GS_WIDTH]) {
   static int last_timer[GS_HEIGHT] = {-1};
+  if (mute) {
+    return;  // ne pas jouer le son si mode mute
+  }
 
   for (int i = 0; i < GS_HEIGHT; i++) {
     if (IS_TRAIN(game_state[i])) {
@@ -69,4 +72,31 @@ bool already_playing(Mix_Chunk *sound) {
     }
   }
   return is_playing;
+}
+
+void play_sound_dead(struct Game *game) {
+  if (mute) {  // ne pas jouer le son si mode mute
+    return;
+  }
+  if (game->current_skin == 1) {
+    play_sound_once(game->dead_sound);
+  } else if (game->current_skin == 2) {
+    play_sound_once(game->axolotl_dead_sound);
+  } else if (game->current_skin == 3) {
+    play_sound_once(game->fox_dead_sound);
+  }
+}
+
+// son lorsque appuie sur espace
+void play_sound_transition(struct Game *game) {
+  if (mute) {
+    return;
+  }
+  if (game->current_skin == 1) {
+    play_sound_once(game->cotcot_sound);
+  } else if (game->current_skin == 2) {
+    play_sound_once(game->axolotl_sound);
+  } else if (game->current_skin == 3) {
+    play_sound_once(game->fox_sound);
+  }
 }

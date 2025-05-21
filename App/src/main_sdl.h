@@ -114,6 +114,8 @@ extern int money;              // pour le nombre de pièces
 #define LIGHT_HEIGHT 100
 #define LIGHT_IMAGE_W 400
 #define LIGHT_IMAGE_H 1000
+#define COIN_WIDTH 50
+#define COIN_HEIGHT 50
 
 
 // Valeurs pour les sprites en mouvement
@@ -154,6 +156,7 @@ extern int money;              // pour le nombre de pièces
 #define TRAM_LEFT_ROTATION -5
 
 #define LOG_ROTATION -21
+#define EMERGING_LOG_SIZE 128
 
 // Autre paramètres
 #define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
@@ -213,8 +216,11 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int move_steps; // nombre d'étapes de l'animation
     int move_progress; // progression actuelle de l'animation
     int target_x, target_y; // position cible
+    // pour le mouvement du joueur sur une rivière
     bool on_trunk; // joueur sur un tronc
     int offset_trunk; // décalage du joueur par rapport au tronc
+    // autre
+    int current_skin;  // skin actuel du sprite principal
 
 
     // SDL
@@ -223,6 +229,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     SDL_Texture *tileset;
     SDL_Texture *black;
+    SDL_Texture *tileset_trunks;
 
     SDL_Texture *rock;
     SDL_Rect rock_rect;
@@ -256,6 +263,9 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *sprite_egg_image;
     SDL_Rect sprite_egg_rect;
 
+    SDL_Texture *coin_image;
+    SDL_Rect coin_rect;
+
     Mix_Chunk *bell_sound;
     Mix_Chunk *bell_tram_sound;
     Mix_Chunk *klaxon_sound;
@@ -263,6 +273,12 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Chunk *plouf_sound;
     Mix_Chunk *dead_sound;
     Mix_Chunk *cotcot_sound;
+    Mix_Chunk *fox_sound;
+    Mix_Chunk *fox_dead_sound;
+    Mix_Chunk *coin_sound;
+    Mix_Chunk *xp_sound;
+    Mix_Chunk *axolotl_sound;
+    Mix_Chunk *axolotl_dead_sound;
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;

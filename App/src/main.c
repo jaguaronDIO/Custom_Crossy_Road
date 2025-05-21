@@ -61,6 +61,8 @@ int main(int argc, char *argv[]) {
   nodelay(stdscr, TRUE); // getch ne bloque pas le programme
   use_default_colors();  // utilise les couleurs par défaut
   setenv("NCURSES_NO_UTF8_ACS", "1", 1);
+  // attente de 50ms
+  usleep(50000); // 0.5s
 
 
 
@@ -69,18 +71,12 @@ START:                                // Choix entre terminal ou SDL
   int mode_sdl = print_mode_menu();   // 0 pour terminal, 1 pour sdl
 
 
-
-
-
-
-
-
   // ----------------------------------------------------------------------
   // Initialisation commune aux 2 modes :
   char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
   int difficulty = 0;
-  char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
-  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+  int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
+  generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
 
   // ----------------------------------------------------------------------
   
@@ -100,6 +96,9 @@ START:                                // Choix entre terminal ou SDL
 
 
     int player_skin = 0;
+    int possessed_skin[AMOUNT_OF_SKIN] = {0};   
+    possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
+    int coin_collected = 0;
 
 
 
@@ -109,7 +108,6 @@ START:                                // Choix entre terminal ou SDL
 
 
     clear();
-    generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
     p_matrix[x][y] = 'X';
     struct timeval last_update, current_time;
@@ -138,7 +136,7 @@ START:                                // Choix entre terminal ou SDL
 
           clear_coin_map(coin_map);
 
-          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
           p_matrix[x][y] = 'X';
           clock = 0;
@@ -313,7 +311,7 @@ START:                                // Choix entre terminal ou SDL
                 x = MATRIX_HEIGHT_ACCESS / 2;
                 y = MATRIX_WIDTH_ACCESS / 2;
 
-                generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+                generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
                 create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
                 p_matrix[x][y] = 'X';
                 clock = 0;
@@ -336,14 +334,14 @@ START:                                // Choix entre terminal ou SDL
               x = MATRIX_HEIGHT_ACCESS / 2;
               y = MATRIX_WIDTH_ACCESS / 2;
               clear_coin_map(coin_map);
-              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+              generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
               create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
               p_matrix[x][y] = 'X';
               clock = 0;
               i = 0;
               background_speed = 4; 
 
-              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin,coin_collected);
+              print_game(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, current_score, best_score, player_skin, coin_collected);
               refresh();
           }
         }
@@ -394,12 +392,7 @@ START:                                // Choix entre terminal ou SDL
     }
 
     leave_game(); 
-    
-
   }
-
-
-
   
   // ----------------------------------------------------------------------------------------------------------
   // ------------------------------------------------------MODE SDL--------------------------------------------
@@ -428,6 +421,8 @@ START:                                // Choix entre terminal ou SDL
       .sprite_rect = {0, 0, 0, 0},
       .sprite_collision_rect = {0, 0, 0, 0},
       .sprite_egg_image = NULL,
+      .coin_image = NULL,
+      .coin_rect = {0, 0, 0, 0},
       .sprite_egg_rect = {0, 0, 0, 0},
 
       // textes
@@ -456,6 +451,12 @@ START:                                // Choix entre terminal ou SDL
       .menu_music = NULL,
       .game_music = NULL,
       .doom_music = NULL,
+      .coin_sound = NULL,
+      .xp_sound = NULL,
+      .axolotl_sound = NULL,
+      .axolotl_dead_sound = NULL,
+      .fox_sound = NULL,
+      .fox_dead_sound = NULL,
 
       // interface
       .mute_button_rect = {0, 0, 0, 0},
@@ -493,6 +494,8 @@ START:                                // Choix entre terminal ou SDL
     bool reset = true;  // pour savoir si on doit reset
     int cotcotcot = 0;  // pour le son de cotcotcot
     int smooth_velocity = 0;  // pour l'ajustement de la vitesse
+
+    int coin_collected = 0;  // pour le nombre de pièces collectées
     bool skin_menu = false;  // pour savoir si on doit afficher le menu des skins
     bool main_menu = true;
     int chosen = 0;
@@ -715,24 +718,29 @@ START:                                // Choix entre terminal ou SDL
             }
             SDL_Delay(50);
           }
-          play_sound(game.cotcot_sound);
+          play_sound_transition(&game);  // son de transition
           space = false;
         }
 
         if (reset) {
           initialization(&game);  // réinitialisation des variables
           death = false;
-          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+          clear_coin_map(coin_map);
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
           tiles = conversion(game_state);
           current_score = 0;  // réinitialisation du score
           current_score_max = 0;  // réinitialisation du score max
           clock_sprite = 0;
           background_speed = 4;  // réinitialisation de la vitesse de défilement
+
+          coin_collected = 0;  // réinitialisation du nombre de pièces collectées
+          change_skin(&game, 3);  // changement de skin (a adapter, temporaire)
+
           cotcotcot = 0;
           if (doom) {
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
-            background_speed = 2;  // vitesse de défilement par défaut au maximum !
+            background_speed = 2;  // vitesse des sprites au maximum !
           }
 
           int old_best_score = load_best_score();  // on charge le meilleur score
@@ -779,7 +787,7 @@ START:                                // Choix entre terminal ou SDL
             if (best_score > 200 && !doom) {
               difficulty = 2;
               if (cotcotcot == 1) {
-                play_sound(game.cotcot_sound);
+                play_sound_transition(&game);
                 cotcotcot = 2;
                 background_speed = 2;
               }
@@ -787,7 +795,7 @@ START:                                // Choix entre terminal ou SDL
             else if (best_score > 100 && !doom) {
               difficulty = 1;
               if (cotcotcot == 0) {
-                play_sound(game.cotcot_sound);
+                play_sound_transition(&game);
                 cotcotcot = 1;
                 background_speed = 3;
               }
@@ -832,6 +840,13 @@ START:                                // Choix entre terminal ou SDL
                 best_score = current_score;
             }
 
+            // gestion des pièces collectées
+            if (coin_map[x][y]==1){
+              coin_collected++;
+              play_sound_once(game.coin_sound);
+              coin_map[x][y]=0;
+            }
+
             // sprites dynamiques et horloge
             increase_clock(clock_line, &clock_sprite); // incrémentation de l'horloge
             if (clock_sprite % background_speed == 0){ 
@@ -847,7 +862,7 @@ START:                                // Choix entre terminal ou SDL
             adapt_main_sprite_display(&game);
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed);  // affiche les sprites et regarde les collisions avec ceux-ci           
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed, coin_map);  // affiche les sprites et regarde les collisions avec ceux-ci           
             
             adapt_main_sprite_collision_after_display(&game);  // adapte le rectangle de collision du sprite principal
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
@@ -868,7 +883,7 @@ START:                                // Choix entre terminal ou SDL
             if (game.dead) {  // vérifie l'état du personnage (mort ou pas)
                 death = true;
                 // son de mort
-                play_sound(game.dead_sound);
+                play_sound_dead(&game);
             }
 
             // Animation du sprite principal
@@ -897,7 +912,7 @@ START:                                // Choix entre terminal ou SDL
                 game.y_offset = 0;
                 game.x_offset = 0;
                 // Recrée le sol avec une nouvelle matrice
-                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty,coin_map);
+                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
                 switch_clocks(clock_line, clock_sprite, background_speed);  // on adapte les matrices pour que chaque ligne corresponde à la ligne réellement suivie
                 switch_lines(train_exit_pos_line, save_exit_rects);
