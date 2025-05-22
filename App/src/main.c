@@ -501,7 +501,7 @@ START:                                // Choix entre terminal ou SDL
     bool main_menu = true;
     int chosen = 0;
     char ch;
-    int ai = 0;
+    int ai = 1; // pour savoir si l'IA est activée ou pas
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     int converted_i;
 
@@ -786,7 +786,7 @@ START:                                // Choix entre terminal ou SDL
         // ____________________________________________________
         // Vérifie si le jeu est en cours
         if (game_running) {
-            if (ai) {
+            if (ai && clock_sprite % AI_SPEED == 0) {  // si c'est l'IA qui joue
               create_print_game_state(GS_HEIGHT, GS_WIDTH, game_state, p_matrix);
               converted_i = game.y_offset*60/TILE_MOD_HEIGHT;
               ch = minimax(game_state, &x, &y, MAX_DEPTH, clock_sprite, background_speed, current_score, best_score, p_matrix, converted_i, difficulty);
