@@ -1,4 +1,5 @@
 #include "array.h"
+#include "create_print.h"
 #include "dependencies.h"
 #include "main_sdl.h"
 #include "menu.h"
@@ -499,6 +500,10 @@ START:                                // Choix entre terminal ou SDL
     bool skin_menu = false;  // pour savoir si on doit afficher le menu des skins
     bool main_menu = true;
     int chosen = 0;
+    char ch;
+    int ai = 0;
+    char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+    int converted_i;
 
     while (true) {
       if (main_menu){
@@ -781,7 +786,12 @@ START:                                // Choix entre terminal ou SDL
         // ____________________________________________________
         // Vérifie si le jeu est en cours
         if (game_running) {
-            check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
+            if (ai) {
+              create_print_game_state(GS_HEIGHT, GS_WIDTH, game_state, p_matrix);
+              converted_i = game.y_offset*60/TILE_MOD_HEIGHT;
+              ch = minimax(game_state, &x, &y, MAX_DEPTH, clock_sprite, background_speed, current_score, best_score, p_matrix, converted_i, difficulty);
+            }
+            check_if_move(&game, game_state, ai, ch);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
             if (best_score > 200 && !doom) {
