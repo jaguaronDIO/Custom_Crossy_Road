@@ -241,3 +241,37 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
     *y = best_y;
     return possible_moves[best_index]; // renvoie le meilleur coup
 }
+
+
+char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty){
+    int best_score = -1;
+    int current_score = 0;
+    int best_x = x;
+    int best_y = y;
+    int true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
+    int new_x;
+    int new_y;
+    int best_index = 3; // attendre par défaut si il n'y a aucun coup valide
+    int new_current_player_score;
+    int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]; // matrice de mémoisation pour le minimax
+    while (best_score == -1 && max_depth >= 0) { // tant qu'on a pas trouvé de coup valide
+        for (int j = 0; j < 5; j++) {
+            new_x = x + possible_plays[j][0];
+            new_y = y + possible_plays[j][1];
+            if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
+                true_x = new_x;
+                new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
+                set_zero_3d_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, max_depth, mem_matrix); // réinitialise la matrice de mémoisation
+                current_score = minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix);
+                if (current_score > best_score) {
+                    best_score = current_score;
+                    best_x = new_x;
+                    best_y = new_y;
+                    best_index = j;
+                }
+            }
+        }
+        max_depth -= 1; // on diminue la profondeur de recherche jusqu'à ce qu'on trouve un coup valide
+    }
+    return possible_moves[best_index]; // renvoie le meilleur coup
+}
