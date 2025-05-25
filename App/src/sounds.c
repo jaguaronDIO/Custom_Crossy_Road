@@ -32,8 +32,10 @@ void train_sounds(struct Game *game, char game_state[GS_HEIGHT][GS_WIDTH]) {
 
       // Détection si son déjà en cours pour PRE_DRAW_TRAIN
       if (timer == PRE_DRAW_TRAIN && last_timer[i] != PRE_DRAW_TRAIN) {
-        if (!Mix_Playing(canal)) {
-          Mix_PlayChannel(canal, game->train_sound, 0);
+        if (!(Mix_Playing(i) && Mix_GetChunk(i) == game->train_sound)) {
+          if (Mix_PlayChannel(i, game->train_sound, 0) == -1) {
+            fprintf(stderr, "Error playing Sound : %s\n", Mix_GetError());
+          }
         }
       }
       // Détection si son déjà en cours pour WARNING_TRAIN

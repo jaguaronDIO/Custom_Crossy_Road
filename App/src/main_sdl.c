@@ -64,7 +64,7 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
 }
 
 
-void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détruire tout ce qui est initialisé
+void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui est initialisé
     // Détruire les textures et autres éléments chargés
     SDL_DestroyTexture(game->spriteset_image);
     TTF_CloseFont(game->title_font);
@@ -73,7 +73,6 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     SDL_DestroyTexture(game->subtitle_image);
     SDL_DestroyTexture(game->pause_text_image);
     SDL_DestroyTexture(game->death_text_image);
-    SDL_DestroyTexture(game->tileset_trunks);
     SDL_DestroyTexture(game->tileset);
     SDL_DestroyTexture(game->black);
     SDL_DestroyTexture(game->rock);
@@ -134,8 +133,6 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     TTF_Quit();
     Mix_Quit();
     SDL_Quit();
-
-    exit(exit_status);
 }
 
 
@@ -214,11 +211,7 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->tileset_trunks = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/tileset_trunks.png");
-    if (!game->tileset_trunks) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
-        return true;
-    }
+
 
     game->rock = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/rock.png");
     if (!game->rock) {
