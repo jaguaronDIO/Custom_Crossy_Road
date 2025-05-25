@@ -180,10 +180,6 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 
                 dest_rect.x = train_exit_pos_line[i_line];
             }
-
-            if (timer > PRE_DRAW_TRAIN) {
-                dest_rect.w = 0;  // on ne veut pas afficher le train 
-            }
         }
 
         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);

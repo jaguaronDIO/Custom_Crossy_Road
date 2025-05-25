@@ -37,11 +37,6 @@ int coin_collected = 0;                     //(best score aussi)
 
 
 
-
-
-
-
-
 int main(int argc, char *argv[]) {
   
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
@@ -103,10 +98,6 @@ START:                                // Choix entre terminal ou SDL
     int possessed_skin[AMOUNT_OF_SKIN] = {0};   
     possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
     int coin_collected = 0;
-
-
-
-
 
     load_or_init_data("log.txt");        // actualise les valeurs des skins_possédés et des pièces                            
 
