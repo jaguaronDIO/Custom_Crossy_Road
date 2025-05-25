@@ -8,6 +8,10 @@
 #include <SDL2/SDL_scancode.h>
 #include <stdbool.h>
 
+// Est changé automatiquement lors de l'initialisation
+int SCREEN_WIDTH = 100;
+int SCREEN_HEIGHT = 100;
+
 // Déclaration et initialisation des variables globales
 int x = 0, y = 0;   // Position du joueur
 int current_score = 0;  // Score actuel
