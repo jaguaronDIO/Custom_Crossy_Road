@@ -498,11 +498,20 @@ START:                                // initialisation du terminal
     bool main_menu = true;
     int chosen = 0;
 
+    bool state_music_menu = false;  // pour savoir si on doit jouer la musique du menu
     // Boucle principale du jeu
     sdl_is_running = true;  // pour savoir si le jeu est en cours d'exécution
     while (sdl_is_running) {
       if (main_menu){
         initialize_menu(&game);
+
+        // musique
+        if (!state_music_menu) {
+          play_music(game.menu_music);  // jouer la musique du menu
+          state_music_menu = true;  // mettre à jour le statut de la musique
+          printf("Musique du menu lancée.\n");
+        }
+
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
             switch (event.type) {
@@ -534,7 +543,14 @@ START:                                // initialisation du terminal
                   }
                   if (mx >= game.music_rect.x && mx <= game.music_rect.x + game.music_rect.w &&
                     my >= game.music_rect.y && my <= game.music_rect.y + game.music_rect.h) {
-                    mute = (mute+1)%2;
+                    // Couper la musique
+                    if (Mix_PausedMusic() == 0) {
+                        Mix_PauseMusic();
+                        mute = true;
+                    } else {
+                        Mix_ResumeMusic();
+                        mute = false;
+                    }
                   }
                   if (mx >= game.fais_moi_mal_rect.x && mx <= game.fais_moi_mal_rect.x + game.fais_moi_mal_rect.w &&
                     my >= game.fais_moi_mal_rect.y && my <= game.fais_moi_mal_rect.y + game.fais_moi_mal_rect.h) {
@@ -557,6 +573,7 @@ START:                                // initialisation du terminal
         render_main_menu(&game, mute);
       }
       else if(skin_menu){
+        state_music_menu = false;
         initialize_skin_menu(&game);
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
@@ -623,7 +640,7 @@ START:                                // initialisation du terminal
         // __________GESTION PRINCIPALE DU JEU________________
         // ___________________________________________________
         initialize_interface(&game);  // initialisation de l'interface
-
+        state_music_menu = false;
       // ___________________________________________________
       // __________1) Gestion des évènements________________
       // ___________________________________________________
