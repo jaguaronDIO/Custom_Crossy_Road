@@ -1,8 +1,4 @@
-#include "array.h"
 #include "dependencies.h"
-#include "main_sdl.h"
-#include "menu.h"
-#include "menu_sdl.h"
 #include <SDL2/SDL_rect.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_scancode.h>
@@ -20,6 +16,7 @@ int best_score = 0;  // Meilleur score
 int money = 0;  // Nombre de pièces
 int mode_sdl = 0;  // Mode SDL (0 pour terminal, 1 pour SDL)
 
+// pour mode terminal
 int game_over = 0;  // Variable pour savoir si le jeu est terminé
 int exit_game = 0;  // Variable pour savoir si le jeu doit quitter
 int start_game = 0;  // Variable pour savoir si le jeu doit commencer
@@ -33,8 +30,8 @@ bool death = false;  // pour le texte de mort
 bool sdl_is_running = false;  // pour contrôler la boucle principale de sdl
 
 
-int possessed_skin[AMOUNT_OF_SKIN] = {0};     //seront actualisés avec log.txt au lancement en terminal
-int coin_collected = 0;                     //(best score aussi)
+int possessed_skin[AMOUNT_OF_SKIN] = {0};     // seront actualisés avec log.txt au lancement en terminal
+int coin_collected = 0;                     // (best score aussi)
 
 
 int main(int argc, char *argv[]) {
@@ -42,7 +39,7 @@ int main(int argc, char *argv[]) {
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
 
-  START:                                // initialisation du terminal
+START:                                // initialisation du terminal
   // Essayer d'aller en plein écran
   try_fullscreen();
 
@@ -394,7 +391,12 @@ int main(int argc, char *argv[]) {
   // ------------------------------------------------------MODE SDL--------------------------------------------
   // ----------------------------------------------------------------------------------------------------------
   else {
-    struct Game game = {  // Initialisation de la structure (version SDL)
+    // Quitter ncurses
+    endwin();
+    exit_fullscreen();
+
+    // Initialisation de la structure (version SDL)
+    struct Game game = {
       .window = NULL,
       .renderer = NULL,
 
@@ -465,9 +467,6 @@ int main(int argc, char *argv[]) {
       .keystate = SDL_GetKeyboardState(NULL),
       .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre entière
     };
-    // Quitter ncurses
-    endwin();
-    exit_fullscreen();
     
     if (sdl_initialize(&game)) {
         game_cleanup(&game);
@@ -506,52 +505,50 @@ int main(int argc, char *argv[]) {
         initialize_menu(&game);
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
-            switch (event.type)
-            {
-                case SDL_QUIT:  // action de fermer la fenêtre
+            switch (event.type) {
+              case SDL_QUIT:  // action de fermer la fenêtre
+                game_cleanup(&game);
+                sdl_is_running = false;
+              
+              case SDL_KEYDOWN:  // action de presser une touche
+                switch (event.key.keysym.scancode) {
+                  case SDL_SCANCODE_ESCAPE:
                     game_cleanup(&game);
                     sdl_is_running = false;
-                
-                case SDL_KEYDOWN:  // action de presser une touche
-                    switch (event.key.keysym.scancode)
-                    {
-                        case SDL_SCANCODE_ESCAPE:
-                            game_cleanup(&game);
-                            sdl_is_running = false;
-                            break;
-                        default:
-                            break;
-                    }
                     break;
-                    case SDL_MOUSEBUTTONDOWN:
-                      if (event.button.button == SDL_BUTTON_LEFT) {
-                        int mx = event.button.x;
-                        int my = event.button.y;
-                        // Vérifier si le clic est dans la zone du bouton
-                        if (mx >= game.nouvelle_partie_rect.x && mx <= game.nouvelle_partie_rect.x + game.nouvelle_partie_rect.w &&
-                            my >= game.nouvelle_partie_rect.y && my <= game.nouvelle_partie_rect.y + game.nouvelle_partie_rect.h) {
-                            main_menu = false;
-                            game_running = true;
-                        }
-                        if (mx >= game.music_rect.x && mx <= game.music_rect.x + game.music_rect.w &&
-                          my >= game.music_rect.y && my <= game.music_rect.y + game.music_rect.h) {
-                          mute = (mute+1)%2;
-                        }
-                        if (mx >= game.fais_moi_mal_rect.x && mx <= game.fais_moi_mal_rect.x + game.fais_moi_mal_rect.w &&
-                          my >= game.fais_moi_mal_rect.y && my <= game.fais_moi_mal_rect.y + game.fais_moi_mal_rect.h) {
-                          doom = true;
-                          main_menu = false;
-                          game_running = true;
-                        }
-                        if (mx >= game.skin_menu_button_rect.x && mx <= game.skin_menu_button_rect.x + game.skin_menu_button_rect.w &&
-                          my >= game.skin_menu_button_rect.y && my <= game.skin_menu_button_rect.y + game.skin_menu_button_rect.h) {
-                          skin_menu = true;
-                          main_menu = false;
-                        }
+                  default:
+                    break;
+                }
                 break;
-                default:
+              case SDL_MOUSEBUTTONDOWN:
+                if (event.button.button == SDL_BUTTON_LEFT) {
+                  int mx = event.button.x;
+                  int my = event.button.y;
+                  // Vérifier si le clic est dans la zone du bouton
+                  if (mx >= game.nouvelle_partie_rect.x && mx <= game.nouvelle_partie_rect.x + game.nouvelle_partie_rect.w &&
+                    my >= game.nouvelle_partie_rect.y && my <= game.nouvelle_partie_rect.y + game.nouvelle_partie_rect.h) {
+                    main_menu = false;
+                    game_running = true;
+                  }
+                  if (mx >= game.music_rect.x && mx <= game.music_rect.x + game.music_rect.w &&
+                    my >= game.music_rect.y && my <= game.music_rect.y + game.music_rect.h) {
+                    mute = (mute+1)%2;
+                  }
+                  if (mx >= game.fais_moi_mal_rect.x && mx <= game.fais_moi_mal_rect.x + game.fais_moi_mal_rect.w &&
+                    my >= game.fais_moi_mal_rect.y && my <= game.fais_moi_mal_rect.y + game.fais_moi_mal_rect.h) {
+                    doom = true;
+                    main_menu = false;
+                    game_running = true;
+                  }
+                  if (mx >= game.skin_menu_button_rect.x && mx <= game.skin_menu_button_rect.x + game.skin_menu_button_rect.w &&
+                    my >= game.skin_menu_button_rect.y && my <= game.skin_menu_button_rect.y + game.skin_menu_button_rect.h) {
+                    skin_menu = true;
+                    main_menu = false;
+                  }
                 break;
-            } 
+              default:
+              break;
+            }
           }
         }
         render_main_menu(&game, mute);
@@ -560,65 +557,62 @@ int main(int argc, char *argv[]) {
         initialize_skin_menu(&game);
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
-            switch (event.type)
-            {
-                case SDL_QUIT:  // action de fermer la fenêtre
-                    game_cleanup(&game);
-                    sdl_is_running = false;
+          switch (event.type){
+            case SDL_QUIT:  // action de fermer la fenêtre
+              game_cleanup(&game);
+              sdl_is_running = false;
+            
+            case SDL_KEYDOWN:  // action de presser une touche
+              switch (event.key.keysym.scancode) {
+                case SDL_SCANCODE_ESCAPE:
+                  game_cleanup(&game);
+                  sdl_is_running = false;
+                  break;
                 
-                case SDL_KEYDOWN:  // action de presser une touche
-                    switch (event.key.keysym.scancode)
-                    {
-                        case SDL_SCANCODE_ESCAPE:
-                            game_cleanup(&game);
-                            sdl_is_running = false;
-                            break;
-                        
-                        case SDL_SCANCODE_RIGHT:
-                          chosen = (chosen+1)%3;
-                          break;
-                        case SDL_SCANCODE_LEFT:
-                          chosen = (3+chosen-1)%3;
-                          break;
-                        case SDL_SCANCODE_RETURN:
-                          main_menu = true;
-                          skin_menu = false;
-                        default:
-                            break;
-                    }
-                    break;
-                    case SDL_MOUSEBUTTONDOWN:
-                      if (event.button.button == SDL_BUTTON_LEFT) {
-                        int mx = event.button.x;
-                        int my = event.button.y;
-                        // Vérifier si le clic est dans la zone du bouton
-                        if (mx >= game.tableau1_rect.x && mx <= game.tableau1_rect.x + game.tableau1_rect.w &&
-                            my >= game.tableau1_rect.y && my <= game.tableau1_rect.y + game.tableau1_rect.h) {
-                            chosen = 0;
-                        }
-                        if (mx >= game.tableau2_rect.x && mx <= game.tableau2_rect.x + game.tableau2_rect.w &&
-                          my >= game.tableau2_rect.y && my <= game.tableau2_rect.y + game.tableau2_rect.h) {
-                            chosen = 1;
-                        }
-                        if (mx >= game.tableau3_rect.x && mx <= game.tableau3_rect.x + game.tableau3_rect.w &&
-                          my >= game.tableau3_rect.y && my <= game.tableau3_rect.y + game.tableau3_rect.h) {
-                            chosen = 2;
-                      }
-                      if (mx >= game.home_menu_icon_rect.x && mx <= game.home_menu_icon_rect.x + game.home_menu_icon_rect.w &&
-                        my >= game.home_menu_icon_rect.y && my <= game.home_menu_icon_rect.y + game.home_menu_icon_rect.h) {
-                        // Couper la musique
-                        skin_menu = false;
-                        main_menu = true;
-                      }
-                      break;
-                    }
-                 
-                break;
+                case SDL_SCANCODE_RIGHT:
+                  chosen = (chosen+1)%3;
+                  break;
+                case SDL_SCANCODE_LEFT:
+                  chosen = (3+chosen-1)%3;
+                  break;
+                case SDL_SCANCODE_RETURN:
+                  main_menu = true;
+                  skin_menu = false;
                 default:
-                break;
+                  break;
+                }
+              break;
+            case SDL_MOUSEBUTTONDOWN:
+              if (event.button.button == SDL_BUTTON_LEFT) {
+                int mx = event.button.x;
+                int my = event.button.y;
+                // Vérifier si le clic est dans la zone du bouton
+                if (mx >= game.tableau1_rect.x && mx <= game.tableau1_rect.x + game.tableau1_rect.w &&
+                  my >= game.tableau1_rect.y && my <= game.tableau1_rect.y + game.tableau1_rect.h) {
+                  chosen = 0;
+                }
+                if (mx >= game.tableau2_rect.x && mx <= game.tableau2_rect.x + game.tableau2_rect.w &&
+                  my >= game.tableau2_rect.y && my <= game.tableau2_rect.y + game.tableau2_rect.h) {
+                  chosen = 1;
+                }
+                if (mx >= game.tableau3_rect.x && mx <= game.tableau3_rect.x + game.tableau3_rect.w &&
+                  my >= game.tableau3_rect.y && my <= game.tableau3_rect.y + game.tableau3_rect.h) {
+                  chosen = 2;
+              }
+              if (mx >= game.home_menu_icon_rect.x && mx <= game.home_menu_icon_rect.x + game.home_menu_icon_rect.w &&
+                my >= game.home_menu_icon_rect.y && my <= game.home_menu_icon_rect.y + game.home_menu_icon_rect.h) {
+                // Couper la musique
+                skin_menu = false;
+                main_menu = true;
+              }
+              break;
             }
+            break;
+          default:
+            break;
           }
-          render_skin_menu(&game, chosen);
+        }
+        render_skin_menu(&game, chosen);
       }
 
       else {
@@ -733,14 +727,10 @@ int main(int argc, char *argv[]) {
           initialization(&game);  // réinitialisation des variables
           death = false;
           clear_coin_map(coin_map);
-          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
-          tiles = conversion(game_state);
           current_score = 0;  // réinitialisation du score
           current_score_max = 0;  // réinitialisation du score max
-          clock_sprite = 0;
-          background_speed = 4;  // réinitialisation de la vitesse de défilement
-
           coin_collected = 0;  // réinitialisation du nombre de pièces collectées
+
           change_skin(&game, 3);  // changement de skin (a adapter, temporaire)
 
           cotcotcot = 0;
@@ -749,6 +739,14 @@ int main(int argc, char *argv[]) {
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
             background_speed = 2;  // vitesse des sprites au maximum !
           }
+          else {
+            difficulty = 0;  // sinon on met la difficulté à 0
+            game.velocity_default = 1;  // vitesse de défilement par défaut au minimum !
+            background_speed = 4;  // vitesse des sprites au minimum !
+          }
+
+          generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
+          tiles = conversion(game_state);
 
           int old_best_score = load_best_score();  // on charge le meilleur score
           if (old_best_score < best_score) {
@@ -757,7 +755,7 @@ int main(int argc, char *argv[]) {
             best_score = old_best_score;  // on met à jour le meilleur score
           }
 
-          init = true;
+          clock_sprite = 0;
           for(int i=0; i<GS_HEIGHT; i++){
             clock_line[i] = clock_sprite%background_speed;  // réinitialisation de l'horloge
             train_exit_pos_line[i] = 0;  // réinitialisation de la position de sortie des trains
