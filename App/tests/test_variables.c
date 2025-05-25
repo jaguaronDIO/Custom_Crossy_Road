@@ -9,6 +9,3 @@ int x = 0, y = 0;
 int mute = 0;
 int init = 0;
 int game_running = 0;
-
-
-

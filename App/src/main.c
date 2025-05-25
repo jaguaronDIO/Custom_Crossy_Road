@@ -30,24 +30,25 @@ bool game_running = true;  // état du jeu
 bool init = true;  // pour le premier affichage
 bool paused = false;  // pour le texte de pause
 bool death = false;  // pour le texte de mort
+bool sdl_is_running = false;  // pour contrôler la boucle principale de sdl
 
 
 int possessed_skin[AMOUNT_OF_SKIN] = {0};     //seront actualisés avec log.txt au lancement en terminal
 int coin_collected = 0;                     //(best score aussi)
 
 
-
 int main(int argc, char *argv[]) {
   
   srand((unsigned)time(NULL));  // initialisation de la graine pour les fonctions aléatoires (sinon donne toujours la même chose)
 
+
+  START:                                // initialisation du terminal
   // Essayer d'aller en plein écran
   try_fullscreen();
 
 
   // Passer en écran alternatif
   enable_alternate_screen();
-
 
   // Paramétrage de ncurses
   setlocale(LC_ALL, "en_US.UTF-8");
@@ -65,7 +66,7 @@ int main(int argc, char *argv[]) {
 
 
 
-START:                                // Choix entre terminal ou SDL
+// Choix entre terminal ou SDL
   clear();
   int mode_sdl = print_mode_menu();   // 0 pour terminal, 1 pour sdl
 
@@ -469,10 +470,13 @@ START:                                // Choix entre terminal ou SDL
     exit_fullscreen();
     
     if (sdl_initialize(&game)) {
-        game_cleanup(&game, EXIT_FAILURE);
+        game_cleanup(&game);
+        sdl_is_running = false;  // mettre à false pour indiquer que le jeu n'est plus en cours d'exécution
+
     }
     if (load_media(&game)) {
-        game_cleanup(&game, EXIT_FAILURE);
+        game_cleanup(&game);
+        sdl_is_running = false;
     }
 
     int clock_animation = 0;  // pour l'animation du sprite principal
@@ -495,7 +499,9 @@ START:                                // Choix entre terminal ou SDL
     bool main_menu = true;
     int chosen = 0;
 
-    while (true) {
+    // Boucle principale du jeu
+    sdl_is_running = true;  // pour savoir si le jeu est en cours d'exécution
+    while (sdl_is_running) {
       if (main_menu){
         initialize_menu(&game);
         SDL_Event event;
@@ -503,13 +509,15 @@ START:                                // Choix entre terminal ou SDL
             switch (event.type)
             {
                 case SDL_QUIT:  // action de fermer la fenêtre
-                    game_cleanup(&game, EXIT_SUCCESS);
+                    game_cleanup(&game);
+                    sdl_is_running = false;
                 
                 case SDL_KEYDOWN:  // action de presser une touche
                     switch (event.key.keysym.scancode)
                     {
                         case SDL_SCANCODE_ESCAPE:
-                            game_cleanup(&game, EXIT_SUCCESS);
+                            game_cleanup(&game);
+                            sdl_is_running = false;
                             break;
                         default:
                             break;
@@ -555,13 +563,15 @@ START:                                // Choix entre terminal ou SDL
             switch (event.type)
             {
                 case SDL_QUIT:  // action de fermer la fenêtre
-                    game_cleanup(&game, EXIT_SUCCESS);
+                    game_cleanup(&game);
+                    sdl_is_running = false;
                 
                 case SDL_KEYDOWN:  // action de presser une touche
                     switch (event.key.keysym.scancode)
                     {
                         case SDL_SCANCODE_ESCAPE:
-                            game_cleanup(&game, EXIT_SUCCESS);
+                            game_cleanup(&game);
+                            sdl_is_running = false;
                             break;
                         
                         case SDL_SCANCODE_RIGHT:
@@ -622,13 +632,15 @@ START:                                // Choix entre terminal ou SDL
             switch (event.type)
             {
                 case SDL_QUIT:  // action de fermer la fenêtre
-                    game_cleanup(&game, EXIT_SUCCESS);
+                    game_cleanup(&game);
+                    sdl_is_running = false;
                 
                 case SDL_KEYDOWN:  // action de presser une touche
                     switch (event.key.keysym.scancode)
                     {
                         case SDL_SCANCODE_ESCAPE:
-                            game_cleanup(&game, EXIT_SUCCESS);
+                            game_cleanup(&game);
+                            sdl_is_running = false;
                             break;
                         
                         case SDL_SCANCODE_SPACE:
@@ -948,8 +960,9 @@ START:                                // Choix entre terminal ou SDL
         }
       }
     }
+    // fin de la boucle principale du jeu, on revient au menu principal
+    goto START;
   }
-
   return 0;
 }
 

@@ -15,7 +15,8 @@ extern int exit_game;
 extern int start_game;
 extern int mode_sdl;
 extern int possessed_skin[AMOUNT_OF_SKIN];     //seront actualisés avec log.txt au lancement en terminal
-extern int coin_collected;    
+extern int coin_collected;
+extern bool sdl_is_running;
 
 void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
 void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);

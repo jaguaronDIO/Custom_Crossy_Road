@@ -64,7 +64,7 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
 }
 
 
-void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détruire tout ce qui est initialisé
+void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui est initialisé
     // Détruire les textures et autres éléments chargés
     SDL_DestroyTexture(game->spriteset_image);
     TTF_CloseFont(game->title_font);
@@ -133,8 +133,6 @@ void game_cleanup(struct Game *game, int exit_status) {  // bien quitter/détrui
     TTF_Quit();
     Mix_Quit();
     SDL_Quit();
-
-    exit(exit_status);
 }
 
 

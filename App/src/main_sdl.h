@@ -323,7 +323,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
 void initialization(struct Game *game);
 void change_skin(struct Game *game, int skin);
-void game_cleanup(struct Game *game, int exit_status);
+void game_cleanup(struct Game *game);
 bool sdl_initialize(struct Game *game);
 bool load_media(struct Game *game);
 void initialize_screen_resolution(void);

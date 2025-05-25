@@ -280,15 +280,11 @@ void exit_fullscreen(void) {
 
 void leave_game(void){
   // Quitte le mode terminal et le plein écran
-
+  // Efface l'écran du terminal
+  printf("\033[H\033[J");
+  fflush(stdout);
   endwin();
   exit_fullscreen();
   
-
   printf("Merci d'avoir joué !\n");
 }
-
-
-
-
-
