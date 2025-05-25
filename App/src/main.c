@@ -529,6 +529,8 @@ START:                                // initialisation du terminal
                     my >= game.nouvelle_partie_rect.y && my <= game.nouvelle_partie_rect.y + game.nouvelle_partie_rect.h) {
                     main_menu = false;
                     game_running = true;
+                    doom = false;
+                    reset = true;  // pour réinitialiser le jeu
                   }
                   if (mx >= game.music_rect.x && mx <= game.music_rect.x + game.music_rect.w &&
                     my >= game.music_rect.y && my <= game.music_rect.y + game.music_rect.h) {
@@ -539,6 +541,7 @@ START:                                // initialisation du terminal
                     doom = true;
                     main_menu = false;
                     game_running = true;
+                    reset = true;  // pour réinitialiser le jeu
                   }
                   if (mx >= game.skin_menu_button_rect.x && mx <= game.skin_menu_button_rect.x + game.skin_menu_button_rect.w &&
                     my >= game.skin_menu_button_rect.y && my <= game.skin_menu_button_rect.y + game.skin_menu_button_rect.h) {
@@ -616,6 +619,9 @@ START:                                // initialisation du terminal
       }
 
       else {
+        // ___________________________________________________
+        // __________GESTION PRINCIPALE DU JEU________________
+        // ___________________________________________________
         initialize_interface(&game);  // initialisation de l'interface
 
       // ___________________________________________________
@@ -623,74 +629,71 @@ START:                                // initialisation du terminal
       // ___________________________________________________
         SDL_Event event;
         while(SDL_PollEvent(&event)) {
-            switch (event.type)
-            {
-                case SDL_QUIT:  // action de fermer la fenêtre
+          switch (event.type) {
+            case SDL_QUIT:  // action de fermer la fenêtre
+              game_cleanup(&game);
+              sdl_is_running = false;
+            
+            case SDL_KEYDOWN:  // action de presser une touche
+                switch (event.key.keysym.scancode) {
+                  case SDL_SCANCODE_ESCAPE:
                     game_cleanup(&game);
                     sdl_is_running = false;
-                
-                case SDL_KEYDOWN:  // action de presser une touche
-                    switch (event.key.keysym.scancode)
-                    {
-                        case SDL_SCANCODE_ESCAPE:
-                            game_cleanup(&game);
-                            sdl_is_running = false;
-                            break;
-                        
-                        case SDL_SCANCODE_SPACE:
-                            space = true;  // on a appuyé sur espace
-                            break;
-                        default:
-                            break;
-                    }
                     break;
-                    case SDL_MOUSEBUTTONDOWN:
-                      if (event.button.button == SDL_BUTTON_LEFT) {
-                          int mx = event.button.x;
-                          int my = event.button.y;
-                          // Vérifier si le clic est dans la zone du bouton
-                          if (mx >= game.mute_button_rect.x && mx <= game.mute_button_rect.x + game.mute_button_rect.w &&
-                              my >= game.mute_button_rect.y && my <= game.mute_button_rect.y + game.mute_button_rect.h) {
-                              // Couper la musique
-                              if (Mix_PausedMusic() == 0) {
-                                  Mix_PauseMusic();
-                                  mute = true;
-                              } else {
-                                  Mix_ResumeMusic();
-                                  mute = false;
-                              }
-                          }
+                  
+                  case SDL_SCANCODE_SPACE:
+                    space = true;  // on a appuyé sur espace
+                    break;
+                  default:
+                    break;
+                }
+              break;
+            case SDL_MOUSEBUTTONDOWN:
+              if (event.button.button == SDL_BUTTON_LEFT) {
+                int mx = event.button.x;
+                int my = event.button.y;
+                // Vérifier si le clic est dans la zone du bouton
+                if (mx >= game.mute_button_rect.x && mx <= game.mute_button_rect.x + game.mute_button_rect.w &&
+                  my >= game.mute_button_rect.y && my <= game.mute_button_rect.y + game.mute_button_rect.h) {
+                  // Couper la musique
+                  if (Mix_PausedMusic() == 0) {
+                      Mix_PauseMusic();
+                      mute = true;
+                  } else {
+                      Mix_ResumeMusic();
+                      mute = false;
+                  }
+                }
 
-                          // Vérifier si le clic est dans la zone du bouton de pause
-                          if (mx >= game.paused_button_rect.x && mx <= game.paused_button_rect.x + game.paused_button_rect.w &&
-                              my >= game.paused_button_rect.y && my <= game.paused_button_rect.y + game.paused_button_rect.h) {
-                              space = true;  // on a appuyé sur espace
-                          }
+                // Vérifier si le clic est dans la zone du bouton de pause
+                if (mx >= game.paused_button_rect.x && mx <= game.paused_button_rect.x + game.paused_button_rect.w &&
+                    my >= game.paused_button_rect.y && my <= game.paused_button_rect.y + game.paused_button_rect.h) {
+                    space = true;  // on a appuyé sur espace
+                }
 
-                          // Vérifier si le clic est dans la zone du bouton mode doom
-                          if (mx >= game.doom_button_rect.x && mx <= game.doom_button_rect.x + game.paused_button_rect.w &&
-                            my >= game.doom_button_rect.y && my <= game.doom_button_rect.y + game.doom_button_rect.h) {
-                            if (doom) {  // activation/désactivation du mode doom
-                              doom = false;
-                              reset = true;
-                            } else {
-                              reset = true;
-                              doom = true;
-                            }
-                          }
+                // Vérifier si le clic est dans la zone du bouton mode doom
+                if (mx >= game.doom_button_rect.x && mx <= game.doom_button_rect.x + game.paused_button_rect.w &&
+                  my >= game.doom_button_rect.y && my <= game.doom_button_rect.y + game.doom_button_rect.h) {
+                  if (doom) {  // activation/désactivation du mode doom
+                    doom = false;
+                    reset = true;
+                  } else {
+                    reset = true;
+                    doom = true;
+                  }
+                }
 
-                          if (mx >= game.home_interface_icon_rect.x && mx <= game.home_interface_icon_rect.x + game.home_interface_icon_rect.w &&
-                              my >= game.home_interface_icon_rect.y && my <= game.home_interface_icon_rect.y + game.home_interface_icon_rect.h) {
-                              // Appeler la fonction pour afficher le menu des skins
-                              main_menu = true;
-                              game_running = false; 
-                              reset = true;
-                            }
-                        }
-                break;
-                default:
-                break;
-            }
+                if (mx >= game.home_interface_icon_rect.x && mx <= game.home_interface_icon_rect.x + game.home_interface_icon_rect.w &&
+                    my >= game.home_interface_icon_rect.y && my <= game.home_interface_icon_rect.y + game.home_interface_icon_rect.h) {
+                    // Aller au menu principal
+                    main_menu = true;
+                    game_running = false; 
+                }
+              }
+              break;
+            default:
+              break;
+          }
         }
         // ___________________________________________________
         // __________Application des évènements_______________
