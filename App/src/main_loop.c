@@ -423,9 +423,14 @@ void check_collision_window(struct Game *game) {
     };
 
     // Vérification des collisions avec la limite réelle et non le rectangle affiché
-    if (check_collision_with_player(game, &actual_boundary)
-            || y < 0 || y >= MATRIX_WIDTH_ACCESS) {
+    if (check_collision_with_player(game, &actual_boundary)) {
         game->dead = true;
+    }
+
+    // Vérification sortie de la matrice à cause des buches
+    if (y < 0 || y >= MATRIX_WIDTH_ACCESS) {
+        game->dead = true;  // si le joueur sort de la matrice sur les côtés
+        play_sound_once(game->plouf_sound);  // son tombé dans l'eau
     }
 }
 
