@@ -509,7 +509,6 @@ START:                                // initialisation du terminal
         if (!state_music_menu) {
           play_music(game.menu_music);  // jouer la musique du menu
           state_music_menu = true;  // mettre à jour le statut de la musique
-          printf("Musique du menu lancée.\n");
         }
 
         SDL_Event event;
