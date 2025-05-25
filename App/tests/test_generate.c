@@ -101,7 +101,7 @@ void test_generate_new_line(void) {
   char under_line[11];
   generate_line(under_line, 20, 20, 20, 20);
   char line[11];
-  generate_new_line(under_line, line, 1);
+  generate_new_line(under_line, line, 1, false);
   test_generate_line(line);
 }
 

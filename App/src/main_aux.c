@@ -45,7 +45,7 @@ void clear_coin_map(int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     }
 }
 
-void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
+void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], bool static_mode) {
     // fait avancer la fenêtre
     for (int i = MATRIX_HEIGHT_ACCESS - 2; i >= 0; i = i - 1) {
       copy_array(GS_WIDTH, game_state[i], game_state[i + 1]);
@@ -57,7 +57,7 @@ void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS]
         coin_map[0][j] = 0;             // Réinitialisation de la première ligne
     }
 
-    generate_new_line(game_state[1], game_state[0], difficulty);
+    generate_new_line(game_state[1], game_state[0], difficulty, static_mode);
     try_generate_coin_line(0, game_state[0], coin_map); 
 
 }

@@ -208,7 +208,7 @@ START:                                // initialisation du terminal
               game_over = 1; // le joueur meurt à cause du déplacement de la fenêtre
             }
             else {
-              move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
+              move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map, false);
             }
           } else {
             i++;
@@ -218,7 +218,7 @@ START:                                // initialisation du terminal
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
         if (x < 3) {  // Si le joueur est en haut de l'écran afin qu'il puisse toujours avancer sans être freiner par le défilement automatique
-          move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
+          move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map, false);
           create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);
         }
         // collisions + calcul score
@@ -789,7 +789,7 @@ START:                                // initialisation du terminal
             check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
-            if (best_score > 200 && !doom) {
+            if (best_score > STAGE_DIFFICULTY_HARD && !doom) {
               difficulty = 2;
               if (cotcotcot == 1) {
                 play_sound_transition(&game);
@@ -797,7 +797,7 @@ START:                                // initialisation du terminal
                 background_speed = 2;
               }
             }
-            else if (best_score > 100 && !doom) {
+            else if (best_score > STAGE_DIFFICULTY_MEDIUM && !doom) {
               difficulty = 1;
               if (cotcotcot == 0) {
                 play_sound_transition(&game);
@@ -916,8 +916,15 @@ START:                                // initialisation du terminal
             if (game.y_offset >= TILE_MOD_HEIGHT) {  // on passe les lignes et on remonte le ground tile
                 game.y_offset = 0;
                 game.x_offset = 0;
+
+                // si on va changer de difficulté, on génère que des lignes statiques pour la transition
+                bool static_mode = false;
+                if (abs(current_score - STAGE_DIFFICULTY_MEDIUM) <= GAP_LINES_BETWEEN_STAGE || abs(current_score - STAGE_DIFFICULTY_HARD) <= GAP_LINES_BETWEEN_STAGE) {
+                  static_mode = true;  // on génère des lignes statiques
+                }
+
                 // Recrée le sol avec une nouvelle matrice
-                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
+                move_window(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map, static_mode);  // on déplace la fenêtre
                 game.target_x ++;  // on incrémente la position cible sinon le sprite se déplacera de 2 cases
                 switch_clocks(clock_line, clock_sprite, background_speed);  // on adapte les matrices pour que chaque ligne corresponde à la ligne réellement suivie
                 switch_lines(train_exit_pos_line, save_exit_rects);
