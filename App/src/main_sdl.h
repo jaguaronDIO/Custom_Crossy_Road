@@ -198,8 +198,8 @@ typedef struct {
 // ---------------------------------------------------
 
 // Pour le jeu
-#define STAGE_DIFFICULTY_MEDIUM 20
-#define STAGE_DIFFICULTY_HARD 50
+#define STAGE_DIFFICULTY_MEDIUM 100
+#define STAGE_DIFFICULTY_HARD 200
 #define GAP_LINES_BETWEEN_STAGE MATRIX_HEIGHT_ACCESS - 3  // nombre de lignes entre chaque difficulté
 
 
