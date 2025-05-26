@@ -247,7 +247,25 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     
                     dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + TILE_MOD_WIDTH/2;
 
+                    // Calcul de la transparence pour les bûches de gauche
+                    Uint8 alpha = 255;
+                    int pos_log = MATRIX_WIDTH_ACCESS - iter;
+                    if (pos_log <= 1) {
+                        if (pos_log <= 0) {
+                            alpha = 0;
+                        } else {
+                            int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
+                            alpha = (Uint8)(255 - sp);
+                            if (alpha < 0) {alpha = 0;}
+                        }
+                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
+                    }
+
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
+
+                    // Réinitialiser l'alpha pour les autres morceaux
+                    SDL_SetTextureAlphaMod(game->spriteset, 255);
+
 
                     if (x == i_line) {
                         game->on_trunk = true;  // le joueur est sur un tronc
