@@ -209,14 +209,29 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
-                    
                     dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + TILE_MOD_WIDTH/2;
                     
-               
+
+                    // Calcul de la transparence
+                    Uint8 alpha = 255;
+                    int pos_log = iter + 1;
+                    if (pos_log >= 9) {
+                        if (pos_log >= 10) {
+                            alpha = 0;
+                        } else {
+                            int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
+                            alpha = (Uint8)(255 - sp);
+                            if (alpha < 0) {alpha = 0;}
+                        }
+                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
+                    }
+
                     // affichage normal
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
-                    
 
+                    // Réinitialiser l'alpha pour les autres morceaux
+                    SDL_SetTextureAlphaMod(game->spriteset, 255);
+                    
                     if (x == i_line) {
                         game->on_trunk = true;  // le joueur est sur un tronc
                         game->offset_trunk = (y + THRESHOLD)*TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) - SPRITE_WIDTH/4; 

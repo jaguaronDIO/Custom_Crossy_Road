@@ -263,6 +263,10 @@ void try_fullscreen(void) {
 }
 
 void exit_fullscreen(void) {
+  if (!is_probably_fullscreen()) {
+      printf("[Info] Terminal déjà en mode normal.\n");
+      return;
+  }
   #if defined(__APPLE__)
       // AppleScript pour quitter le plein écran sur Terminal macOS
       system("osascript -e 'tell application \"Terminal\" to activate' "
