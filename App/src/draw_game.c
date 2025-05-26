@@ -215,13 +215,23 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     // Calcul de la transparence
                     Uint8 alpha = 255;
                     int pos_log = iter + 1;
-                    if (pos_log >= 9) {
-                        if (pos_log >= 10) {
+                    if (pos_log >= MATRIX_WIDTH_ACCESS - 1) {  // disparition en fondu
+                        if (pos_log >= MATRIX_WIDTH_ACCESS) {
                             alpha = 0;
                         } else {
                             int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
                             alpha = (Uint8)(255 - sp);
                             if (alpha < 0) {alpha = 0;}
+                        }
+                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
+                    }
+                    if (pos_log <= -THRESHOLD + 1) {  // apparition en fondu
+                        if (pos_log <= -THRESHOLD) {
+                            alpha = 0;
+                        } else {
+                            int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
+                            alpha = (Uint8)(50 + sp);
+                            if (alpha > 255) {alpha = 255;}
                         }
                         SDL_SetTextureAlphaMod(game->spriteset, alpha);
                     }
@@ -250,13 +260,23 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     // Calcul de la transparence pour les bûches de gauche
                     Uint8 alpha = 255;
                     int pos_log = MATRIX_WIDTH_ACCESS - iter;
-                    if (pos_log <= 1) {
+                    if (pos_log <= 1) {  // disparition en fondu
                         if (pos_log <= 0) {
                             alpha = 0;
                         } else {
                             int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
                             alpha = (Uint8)(255 - sp);
                             if (alpha < 0) {alpha = 0;}
+                        }
+                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
+                    }
+                    if (pos_log >= MATRIX_WIDTH_ACCESS - 1) {  // apparition en fondu
+                        if (pos_log >= MATRIX_WIDTH_ACCESS) {
+                            alpha = 0;
+                        } else {
+                            int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
+                            alpha = (Uint8)(50 + sp);
+                            if (alpha > 255) {alpha = 255;}
                         }
                         SDL_SetTextureAlphaMod(game->spriteset, alpha);
                     }
