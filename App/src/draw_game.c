@@ -691,7 +691,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             }
         }
 
-        if (x == i) {  // si le joueur est sur la ligne
+        if (x == i && !game->dead) {  // si le joueur est sur la ligne
             render_main_sprite(game);  // afficher le sprite principal (après obstacles dynamiques pour qu'il soit au dessus des bûches)
         }
     }
