@@ -222,7 +222,7 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
     int best_index = 3; // attendre par défaut si il n'y a aucun coup valide
     int new_current_player_score;
     int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]; // matrice de mémoisation pour le minimax
-    while (best_score == -1 && max_depth >= 0) { // tant qu'on a pas trouvé de coup valide
+    while (best_score == -1 && max_depth > 0) { // tant qu'on a pas trouvé de coup valide
         for (int j = 0; j < 5; j++) {
             new_x = *x + possible_plays[j][0];
             new_y = *y + possible_plays[j][1];
@@ -294,7 +294,7 @@ void follow_sdl_display(char game_state[GS_HEIGHT][GS_WIDTH], char p_matrix[MATR
             }
         }
         for (int k = 0; k<MATRIX_WIDTH_ACCESS; k++) {
-            if (indices[k] == 1 || i == 8 || i == 9) { // les deux premières lignes signifient la mort en sdl
+            if (indices[k] == 1 || i >= 8) { // les deux premières lignes signifient la mort en sdl
                 p_matrix[i][k] = 'v'; // on place les voitures à ajouter
             }
         }
@@ -306,7 +306,7 @@ void follow_sdl_display(char game_state[GS_HEIGHT][GS_WIDTH], char p_matrix[MATR
 
 
 
-int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x, int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]){
+int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x, int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth], int doom){
     // renvoie le score associé à la position (x,y) 
 
     // on est arrivé au bout de la simulation sans mourir (cas de base) 
@@ -361,20 +361,13 @@ int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int 
                 player_best_score = current_player_score;
             }
             // gestion de la difficulté
-            if (player_best_score > 250) {
-                background_speed = 1;
-            }
-            else if (player_best_score > 200) {
-                difficulty = 2;
-            }
-            else if (player_best_score > 150) {
-                background_speed = 2;
-            }
-            else if (player_best_score > 100) {
-                difficulty = 1;
-            }
-            else if (player_best_score > 50) {
-                background_speed = 3;
+            if (!doom){
+                if (player_best_score > STAGE_DIFFICULTY_HARD) {
+                    background_speed = 2;
+                }
+                else if (player_best_score > STAGE_DIFFICULTY_MEDIUM) {
+                    background_speed = 3;
+                }
             }
         }
         
@@ -396,7 +389,7 @@ int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int 
         new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
         new_y = y + possible_plays[j][1];
         if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
-            current_score = sdl_minimax_aux(game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, new_current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x, mem_matrix);
+            current_score = sdl_minimax_aux(game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, new_current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x, mem_matrix, doom);
             if (current_score > best_score) {
                 best_score = current_score;
             }
@@ -415,7 +408,7 @@ int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int 
 
 
 
-char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty){
+char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int doom){
     int best_score = -1;
     int current_score = 0;
     int best_x = x;
@@ -426,7 +419,7 @@ char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, 
     int best_index = 3; // attendre par défaut si il n'y a aucun coup valide
     int new_current_player_score;
     int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]; // matrice de mémoisation pour le minimax
-    while (best_score == -1 && max_depth >= 0) { // tant qu'on a pas trouvé de coup valide
+    while (best_score == -1 && max_depth > 0) { // tant qu'on a pas trouvé de coup valide
         for (int j = 0; j < 5; j++) {
             new_x = x + possible_plays[j][0];
             new_y = y + possible_plays[j][1];
@@ -434,7 +427,7 @@ char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, 
                 true_x = new_x;
                 new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
                 set_zero_3d_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, max_depth, mem_matrix); // réinitialise la matrice de mémoisation
-                current_score = sdl_minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix);
+                current_score = sdl_minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix, doom);
                 if (current_score > best_score) {
                     best_score = current_score;
                     best_x = new_x;

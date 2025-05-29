@@ -810,7 +810,7 @@ START:                                // initialisation du terminal
               create_print_game_state(GS_HEIGHT, GS_WIDTH, game_state, p_matrix);
               follow_sdl_display(game_state, p_matrix);
               converted_i = game.y_offset*60/TILE_MOD_HEIGHT;
-              ch = sdl_minimax(game_state, x, y, MAX_DEPTH, clock_sprite, background_speed, current_score, best_score, p_matrix, converted_i, difficulty);
+              ch = sdl_minimax(game_state, x, y, MAX_DEPTH, clock_sprite, background_speed, current_score, best_score, p_matrix, converted_i, difficulty, doom);
             }
             else {
               ch = 'o'; // caractère pas utilisé pour quoi que ce soit
