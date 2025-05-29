@@ -21,10 +21,10 @@ void initialize_menu(struct Game *game){
     game->fais_moi_mal_rect.h = BUTTON_MENU_HEIGHT;
     game->fais_moi_mal_rect.w = BUTTON_MENU_WIDTH;
 
-    game->skin_menu_button_rect.x = game->fais_moi_mal_rect.x + BUTTON_MENU_WIDTH + DECALAGE;
-    game->skin_menu_button_rect.y = BUTTON_MENU_Y_BOTTOM;
-    game->skin_menu_button_rect.h = BUTTON_MENU_HEIGHT;
-    game->skin_menu_button_rect.w = BUTTON_MENU_WIDTH;
+    game->skin_menu_button_rect.x = game->nouvelle_partie_rect.x + BUTTON_MENU_WIDTH + DECALAGE;
+    game->skin_menu_button_rect.y = BUTTON_MENU_Y_BOTTOM ;
+    game->skin_menu_button_rect.h = BUTTON_MENU_HEIGHT*1.5;
+    game->skin_menu_button_rect.w = BUTTON_MENU_WIDTH*1.5;
     
     }
 
