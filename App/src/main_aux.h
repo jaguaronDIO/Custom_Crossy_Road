@@ -9,6 +9,16 @@
 #ifndef MAIN_AUX_H
 #define MAIN_AUX_H
 
+
+// Pour la sauvegarde et le chargement des données
+#define MODE_BEST_SCORE 1
+#define MODE_COINS 2
+#define MODE_SKIN 3
+
+// version terminal
+#define AMOUNT_OF_SKIN 5
+
+
 // Déclarations externes des variables globales
 extern int game_over;
 extern int exit_game;
@@ -18,10 +28,6 @@ extern int possessed_skin[AMOUNT_OF_SKIN];     //seront actualisés avec log.txt
 extern int coin_collected;
 extern bool sdl_is_running;
 
-// Pour la sauvegarde et le chargement des données
-#define MODE_BEST_SCORE 1
-#define MODE_COINS 2
-#define MODE_SKIN 3
 
 void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], bool static_mode);
 void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
