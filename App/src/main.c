@@ -477,12 +477,10 @@ START:                                // initialisation du terminal
     };
     
     if (sdl_initialize(&game)) {
-        game_cleanup(&game);
         sdl_is_running = false;  // mettre à false pour indiquer que le jeu n'est plus en cours d'exécution
 
     }
     if (load_media(&game)) {
-        game_cleanup(&game);
         sdl_is_running = false;
     }
 
@@ -523,13 +521,11 @@ START:                                // initialisation du terminal
         while(SDL_PollEvent(&event)) {  
             switch (event.type) {
               case SDL_QUIT:  // action de fermer la fenêtre
-                game_cleanup(&game);
                 sdl_is_running = false;
               
               case SDL_KEYDOWN:  // action de presser une touche
                 switch (event.key.keysym.scancode) {
                   case SDL_SCANCODE_ESCAPE:
-                    game_cleanup(&game);
                     sdl_is_running = false;
                     break;
                   default:
@@ -586,13 +582,11 @@ START:                                // initialisation du terminal
         while(SDL_PollEvent(&event)) {  
           switch (event.type){
             case SDL_QUIT:  // action de fermer la fenêtre
-              game_cleanup(&game);
               sdl_is_running = false;
             
             case SDL_KEYDOWN:  // action de presser une touche
               switch (event.key.keysym.scancode) {
                 case SDL_SCANCODE_ESCAPE:
-                  game_cleanup(&game);
                   sdl_is_running = false;
                   break;
                 
@@ -655,13 +649,11 @@ START:                                // initialisation du terminal
         while(SDL_PollEvent(&event)) {
           switch (event.type) {
             case SDL_QUIT:  // action de fermer la fenêtre
-              game_cleanup(&game);
               sdl_is_running = false;
             
             case SDL_KEYDOWN:  // action de presser une touche
                 switch (event.key.keysym.scancode) {
                   case SDL_SCANCODE_ESCAPE:
-                    game_cleanup(&game);
                     sdl_is_running = false;
                     break;
                   
@@ -993,6 +985,7 @@ START:                                // initialisation du terminal
       }
     }
     // fin de la boucle principale du jeu, on revient au menu principal
+    game_cleanup(&game);
     goto START;
   }
   return 0;
