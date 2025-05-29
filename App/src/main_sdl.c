@@ -78,6 +78,18 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return;
     }
+
+    // Charger la texture pour l'image de mort (oeuf ou os)
+    if (game->current_skin == SKIN_CKICKEN) {
+        game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load("bin/images/sprite_iso/egg.png"));
+    } else {
+        game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load("bin/images/sprite_iso/bone.png"));
+    }
+
+    if (!game->sprite_egg_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture (sprite_egg_image) or bone : %s\n", IMG_GetError());
+        return;
+    }
 }
 
 
