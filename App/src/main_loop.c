@@ -45,6 +45,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 game->target_y = y-1;
                                 current_score ++; // on incrémente le score si le joueur avance
                             }
+                            else if (p_matrix[x-1][y+1] == 'b') {
+                                initialize_move(game, -1, 1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y+1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
                             else {
                                 game->target_x--;
                                 x --;
@@ -56,6 +62,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 initialize_move(game, -1, 1);  // on initialise le mouvement
                                 game->target_x = x - 1;
                                 game->target_y = y+1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x-1][y-1] == 'b') {
+                                initialize_move(game, -1, -1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y-1;
                                 current_score ++; // on incrémente le score si le joueur avance
                             }
                             else {
@@ -141,6 +153,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 game->target_y = y-1;
                                 current_score --; // on incrémente le score si le joueur avance
                             }
+                            else if (p_matrix[x+1][y+1] == 'b') {
+                                initialize_move(game, 1, 1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y+1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
                             else {
                                 game->target_x++;
                                 x ++;
@@ -152,6 +170,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 initialize_move(game, 1, 1);  // on initialise le mouvement
                                 game->target_x = x + 1;
                                 game->target_y = y+1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x+1][y-1] == 'b') {
+                                initialize_move(game, 1, -1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y-1;
                                 current_score --; // on incrémente le score si le joueur avance
                             }
                             else {

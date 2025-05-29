@@ -495,7 +495,7 @@ START:                                // initialisation du terminal
     bool main_menu = true;
     int chosen = 0;
     char ch;
-    int ai = 1; // pour savoir si l'IA est activée ou pas
+    int ai = 0; // pour savoir si l'IA est activée ou pas
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     int converted_i;
 
