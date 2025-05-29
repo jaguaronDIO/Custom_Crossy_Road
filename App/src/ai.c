@@ -416,7 +416,7 @@ char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, 
     int true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
     int new_x;
     int new_y;
-    int best_index = 3; // attendre par défaut si il n'y a aucun coup valide
+    int best_index = 1; // essayer d'aller tout droit par défaut si il n'y a aucun coup valide (ça peut peut être passer avec la permissivité du mode sdl)
     int new_current_player_score;
     int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]; // matrice de mémoisation pour le minimax
     while (best_score == -1 && max_depth > 0) { // tant qu'on a pas trouvé de coup valide
