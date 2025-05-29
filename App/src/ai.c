@@ -253,7 +253,7 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
 
 void follow_sdl_display(char game_state[GS_HEIGHT][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     // rajoute des voitures si besoin est, pour suivre ce qui se passe sur l'affichage sdl
-    int clock_diff = 5;
+    int clock_diff = 3;
     int indices[MATRIX_WIDTH_ACCESS];
     for(int i = 0 ; i < GS_HEIGHT; i++){
         set_zero_array(MATRIX_HEIGHT_ACCESS, indices); // on réinitialise le tableau d'indices à chaque toutr de boucle
@@ -434,7 +434,7 @@ char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, 
                 true_x = new_x;
                 new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
                 set_zero_3d_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, max_depth, mem_matrix); // réinitialise la matrice de mémoisation
-                current_score = minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix);
+                current_score = sdl_minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix);
                 if (current_score > best_score) {
                     best_score = current_score;
                     best_x = new_x;
