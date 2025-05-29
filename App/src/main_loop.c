@@ -93,13 +93,13 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             }
             else if (test == 1) {  // si le mouvement est mortel
                 if (IS_RIVER(game_state[x])) {
-                    if (RIVER_DIRECTION(game_state[x]) == 'g' && check_move_sdl(game, x - 1, y-1, game_state)) {
+                    if (check_move_sdl(game, x - 1, y-1, game_state)) {
                         initialize_move(game, -1, -1);  // on initialise le mouvement
                         game->target_x = x - 1;
                         game->target_y = y-1;
                         current_score ++; // on incrémente le score si le joueur avance
                     }
-                    else if (RIVER_DIRECTION(game_state[x]) == 'd' && check_move_sdl(game, x - 1, y+1, game_state)) {
+                    else if (check_move_sdl(game, x - 1, y+1, game_state)) {
                         initialize_move(game, -1, 1);  // on initialise le mouvement
                         game->target_x = x - 1;
                         game->target_y = y+1;
@@ -202,13 +202,13 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
             }
             else if (test == 1) {  // si le mouvement est mortel
                 if (IS_RIVER(game_state[x])) {
-                    if (RIVER_DIRECTION(game_state[x]) == 'g' && check_move_sdl(game, x + 1, y-1, game_state)) {
+                    if (check_move_sdl(game, x + 1, y-1, game_state)) {
                         initialize_move(game, 1, -1);  // on initialise le mouvement
                         game->target_x = x + 1;
                         game->target_y = y-1;
                         current_score ++; // on incrémente le score si le joueur avance
                     }
-                    else if (RIVER_DIRECTION(game_state[x]) == 'd' && check_move_sdl(game, x + 1, y+1, game_state)) {
+                    else if (check_move_sdl(game, x + 1, y+1, game_state)) {
                         initialize_move(game, 1, 1);  // on initialise le mouvement
                         game->target_x = x + 1;
                         game->target_y = y+1;
