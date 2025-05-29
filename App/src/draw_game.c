@@ -126,7 +126,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.h = TILE_MOD_HEIGHT * 2 * 2;
         dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP - TILE_MOD_HEIGHT;
 
-        int timer = TRAIN_TIMER(game_line);
+        //int timer = TRAIN_TIMER(game_line);
         int train_offset = 2*speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line, background_speed);  // offset vitesse train. x2 car le train bouge de 2 cases par 2 en y
 
         if (TRAIN_DIRECTION(game_line) == 'd') {

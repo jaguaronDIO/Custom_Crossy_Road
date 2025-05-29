@@ -411,8 +411,8 @@ int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int 
 char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int doom){
     int best_score = -1;
     int current_score = 0;
-    int best_x = x;
-    int best_y = y;
+    //int best_x = x;
+    //int best_y = y;
     int true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
     int new_x;
     int new_y;
@@ -430,8 +430,8 @@ char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, 
                 current_score = sdl_minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix, doom);
                 if (current_score > best_score) {
                     best_score = current_score;
-                    best_x = new_x;
-                    best_y = new_y;
+                    //best_x = new_x;
+                    //best_y = new_y;
                     best_index = j;
                 }
             }
