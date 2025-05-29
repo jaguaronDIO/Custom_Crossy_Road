@@ -1,8 +1,5 @@
+#include "ai.h"
 #include "dependencies.h"
-#include <SDL2/SDL_rect.h>
-#include <SDL2/SDL_render.h>
-#include <SDL2/SDL_scancode.h>
-#include <stdbool.h>
 
 // Est changé automatiquement lors de l'initialisation
 int SCREEN_WIDTH = 100;
@@ -497,6 +494,10 @@ START:                                // initialisation du terminal
     bool skin_menu = false;  // pour savoir si on doit afficher le menu des skins
     bool main_menu = true;
     int chosen = 0;
+    char ch;
+    int ai = 0; // pour savoir si l'IA est activée ou pas
+    char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+    int converted_i;
 
     bool state_music_menu = false;  // pour savoir si on doit jouer la musique du menu
     // Boucle principale du jeu
@@ -805,7 +806,16 @@ START:                                // initialisation du terminal
         // ____________________________________________________
         // Vérifie si le jeu est en cours
         if (game_running) {
-            check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
+            if (ai && clock_sprite % AI_SPEED == 0) {  // si c'est l'IA qui joue
+              create_print_game_state(GS_HEIGHT, GS_WIDTH, game_state, p_matrix);
+              follow_sdl_display(game_state, p_matrix);
+              converted_i = game.y_offset*60/TILE_MOD_HEIGHT;
+              ch = sdl_minimax(game_state, x, y, MAX_DEPTH, clock_sprite, background_speed, current_score, best_score, p_matrix, converted_i, difficulty, doom);
+            }
+            else {
+              ch = 'o'; // caractère pas utilisé pour quoi que ce soit
+            }
+            check_if_move(&game, game_state, ai, ch);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
             if (best_score > STAGE_DIFFICULTY_HARD && !doom) {
@@ -886,7 +896,7 @@ START:                                // initialisation du terminal
             adapt_main_sprite_display(&game);
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed, coin_map);  // affiche les sprites et regarde les collisions avec ceux-ci           
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed, coin_map);  // affiche les sprites et regarde les collisions avec ceux-ci
             
             adapt_main_sprite_collision_after_display(&game);  // adapte le rectangle de collision du sprite principal
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   

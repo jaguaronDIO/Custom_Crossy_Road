@@ -24,12 +24,12 @@ void initialize_move(struct Game *game, int dy, int dx) {
 }
 
 // Fonction gestionnaire des déplacements
-void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int ai, char ch) {
 
     char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
     create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, p_matrix);  // création de la matrice à afficher
 
-    if ((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W])) {
+    if (((game->keystate[SDL_SCANCODE_UP] || game->keystate[SDL_SCANCODE_W]) && !ai) || (ch == 'z' && ai)) {
         if (move_up_auth && !game->is_moving) {
             move_up_auth = false;
             game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
@@ -45,6 +45,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 game->target_y = y-1;
                                 current_score ++; // on incrémente le score si le joueur avance
                             }
+                            else if (p_matrix[x-1][y+1] == 'b') {
+                                initialize_move(game, -1, 1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y+1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
                             else {
                                 game->target_x--;
                                 x --;
@@ -56,6 +62,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 initialize_move(game, -1, 1);  // on initialise le mouvement
                                 game->target_x = x - 1;
                                 game->target_y = y+1;
+                                current_score ++; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x-1][y-1] == 'b') {
+                                initialize_move(game, -1, -1);  // on initialise le mouvement
+                                game->target_x = x - 1;
+                                game->target_y = y-1;
                                 current_score ++; // on incrémente le score si le joueur avance
                             }
                             else {
@@ -125,7 +137,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     else {
         move_up_auth = true;
     }
-    if ((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])) {
+    if (((game->keystate[SDL_SCANCODE_DOWN] || game->keystate[SDL_SCANCODE_S])&& !ai) || (ch == 's' && ai)) {
         if (move_down_auth && !game->is_moving) {
             move_down_auth = false;
             game->sprite_direction = 1;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
@@ -141,6 +153,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 game->target_y = y-1;
                                 current_score --; // on incrémente le score si le joueur avance
                             }
+                            else if (p_matrix[x+1][y+1] == 'b') {
+                                initialize_move(game, 1, 1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y+1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
                             else {
                                 game->target_x++;
                                 x ++;
@@ -152,6 +170,12 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
                                 initialize_move(game, 1, 1);  // on initialise le mouvement
                                 game->target_x = x + 1;
                                 game->target_y = y+1;
+                                current_score --; // on incrémente le score si le joueur avance
+                            }
+                            else if (p_matrix[x+1][y-1] == 'b') {
+                                initialize_move(game, 1, -1);  // on initialise le mouvement
+                                game->target_x = x + 1;
+                                game->target_y = y-1;
                                 current_score --; // on incrémente le score si le joueur avance
                             }
                             else {
@@ -221,7 +245,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     else {
         move_down_auth = true;
     }
-    if ((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A])) {
+    if (((game->keystate[SDL_SCANCODE_LEFT] || game->keystate[SDL_SCANCODE_A]) && !ai) || (ch == 'q' && ai)) {
         if (move_left_auth && !game->is_moving) {
             move_left_auth = false;
             game->sprite_direction = 3;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
@@ -242,7 +266,7 @@ void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_W
     else {
         move_left_auth = true;
     }
-    if ((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D])) {
+    if (((game->keystate[SDL_SCANCODE_RIGHT] || game->keystate[SDL_SCANCODE_D]) && !ai) || (ch == 'd' && ai)) {
         if (move_right_auth && !game->is_moving) {
             move_right_auth = false;
             game->sprite_direction = 2;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
@@ -487,11 +511,19 @@ float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT], int 
 void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT], int background_speed) {    
     if (IS_RIVER(game_state[game->target_x]) && ((clock_line[game->target_x]) % (background_speed * (SPEED(ROAD_SPEED(game_state[game->target_x])) + 1)) == 0)) {
         if (RIVER_DIRECTION(game_state[game->target_x]) == 'g' ) {
-            game->target_y--;
-            y--;
+            if (game->is_moving) {
+                game->target_y--;
+            }
+            else {
+                y--;
+            }
         } else if (RIVER_DIRECTION(game_state[game->target_x]) == 'd') {
-            game->target_y++;
-            y++;
+            if (game->is_moving) {
+                game->target_y++;
+            }
+            else {
+                y++;
+            }
         }
     }
 }
