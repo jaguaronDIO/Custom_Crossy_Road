@@ -122,30 +122,30 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
     if (IS_TRAIN(game_line)) {
         src_rect.x = TRAIN_POS;
         src_rect.w = TRAIN_LENGHT;
-        dest_rect.w = MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
-        dest_rect.h = TILE_MOD_HEIGHT * 2;
-        dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
+        dest_rect.w = 2*MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
+        dest_rect.h = TILE_MOD_HEIGHT * 2 * 2;
+        dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP - TILE_MOD_HEIGHT;
 
         int timer = TRAIN_TIMER(game_line);
         int train_offset = 2*speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line, background_speed);  // offset vitesse train. x2 car le train bouge de 2 cases par 2 en y
 
         if (TRAIN_DIRECTION(game_line) == 'd') {
-             if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
-                // Pré-affichage du train à gauche, hors de la fenêtre
-                // Le train commence à -dest_rect.w (hors écran) et arrive à 0 (entrée de la fenêtre)
-                float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
-                dest_rect.x = RECTANGLE_TOP_LEFT_X - dest_rect.w + (int)(ratio * dest_rect.w) + train_offset;
-                dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
+            //  if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
+            //     // Pré-affichage du train à gauche, hors de la fenêtre
+            //     // Le train commence à -dest_rect.w (hors écran) et arrive à 0 (entrée de la fenêtre)
+            //     float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
+            //     dest_rect.x = RECTANGLE_TOP_LEFT_X - dest_rect.w + (int)(ratio * dest_rect.w) + train_offset;
+            //     dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
 
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
+            //     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
 
-                return; // On ne fait rien d'autre sur cette ligne (éviter double affichage)
-            }
+            //     return; // On ne fait rien d'autre sur cette ligne (éviter double affichage)
+            // }
 
             if (TRAIN_HEAD_POSITION(game_line) != -1) {  // le train est sur la ligne
                 // Nouveau train : on réinitialise la position de sortie
                 train_exit_pos_line[i_line] = -1;
-                dest_rect.x = (TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH + train_offset;
+                dest_rect.x = (TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH + train_offset - 2*MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
             } else {  // le train n'est pas sur la ligne ou doit sortir
                 if (train_exit_pos_line[i_line] == -1) {  // le train n'est pas encore sorti
                     train_exit_pos_line[i_line] = RECTANGLE_BOTTOM_RIGHT_X;  // position actuelle
@@ -155,17 +155,17 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 dest_rect.x = train_exit_pos_line[i_line];
             }
          } else {  // si le train va vers la gauche
-            if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
-                // Pré-affichage du train à droite
-                float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
-                dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X + dest_rect.w - (int)(ratio * dest_rect.w) - train_offset;
+            // if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
+            //     // Pré-affichage du train à droite
+            //     float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
+            //     dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X + dest_rect.w - (int)(ratio * dest_rect.w) - train_offset;
 
-                dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
+            //     dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
 
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
+            //     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
 
-                return;
-            }
+            //     return;
+            // }
 
             if (TRAIN_HEAD_POSITION(game_line) != -1) {
                 // Nouveau train : on réinitialise la position de sortie
