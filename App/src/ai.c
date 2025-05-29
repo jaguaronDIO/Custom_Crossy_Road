@@ -1,9 +1,10 @@
 #include "dependencies.h"
+#include "generate.h"
+#include "main_sdl.h"
 
 int possible_plays[5][2] = {{-1, 0}, {0, 1}, {0, -1},{0, 0}, {1, 0}}; // haut, droite, gauche, attendre, bas
 char possible_moves[5] = {'z', 'd', 'q', ' ', 's'}; // haut, droite, gauche, attendre, bas
 char new_line[GS_WIDTH] = {'s', '|', '|', '|', '|', '|', '|', '|', '|', '|', '|'}; // ligne d'arbre pour bloquer les prédictions de l'IA vu que la génération est aléatoire
-
 
 void ai_update_river(char* river){
     // met à jour la rivière du game_state
@@ -107,6 +108,9 @@ void ai_move_window(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficu
     *x += 1;
     copy_array(GS_WIDTH, new_line, game_state[0]); // l'ia ne sait pas ce qu'il y a elle ne doit donc pas prévoir d'y aller
 }
+
+
+// -------------------------------------------------------Partie terminal---------------------------------------------------------------------
 
 int minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x, int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]){
     // renvoie le score associé à la position (x,y) 
@@ -241,6 +245,173 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
     *y = best_y;
     return possible_moves[best_index]; // renvoie le meilleur coup
 }
+
+
+// --------------------------------------------------------------Partie SDL-------------------------------------------------------------
+
+
+void follow_sdl_display(char game_state[GS_HEIGHT][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
+    // rajoute des voitures si besoin est, pour suivre ce qui se passe sur l'affichage sdl
+    int clock_diff = 3;
+    int indices[MATRIX_WIDTH_ACCESS] = {0};
+    for(int i = 0 ; i < GS_HEIGHT; i++){
+        if ( IS_ROAD(game_state[i]) && 
+        (CURRENT_SPEED(ROAD_SPEED(game_state[i])) >= SPEED(ROAD_SPEED(game_state[i])) - clock_diff) && 
+        (CURRENT_SPEED(ROAD_SPEED(game_state[i])) != SPEED(ROAD_SPEED(game_state[i]))) ) {
+            for (int j = 0 ; j<MATRIX_WIDTH_ACCESS; j++) {
+                if (p_matrix[i][j] == 'v') {
+                    if (ROAD_DIRECTION(game_state[i]) == 'd') {
+                        indices[(j+1)%MATRIX_WIDTH_ACCESS] = 1; // on marque les indices où il va falloir mettre une nouvelle voiture
+                    }
+                    else {
+                        if (j == 0) {
+                            indices[MATRIX_WIDTH_ACCESS-1] = 1; // on marque les indices où il va falloir mettre une nouvelle voiture
+                        }
+                        else {
+                            indices[j-1] = 1; // on marque les indices où il va falloir mettre une nouvelle voiture
+                        }
+                    }
+                }
+            }
+        }
+        else if ( IS_ROAD(game_state[i]) && 
+        ((CURRENT_SPEED(ROAD_SPEED(game_state[i])) <= clock_diff) || (CURRENT_SPEED(ROAD_SPEED(game_state[i])) == SPEED(ROAD_SPEED(game_state[i])))) ) {
+            for (int j = 0 ; j<MATRIX_WIDTH_ACCESS; j++) {
+                if (p_matrix[i][j] == 'v') {
+                    if (ROAD_DIRECTION(game_state[i]) == 'g') {
+                        indices[(j+1)%MATRIX_WIDTH_ACCESS] = 1; // on marque les indices où il va falloir mettre une nouvelle voiture
+                    }
+                    else {
+                        if (j == 0) {
+                            indices[MATRIX_WIDTH_ACCESS-1] = 1; // on marque les indices où il va falloir mettre une nouvelle voiture
+                        }
+                        else {
+                            indices[j-1] = 1; // on marque les indices où il va falloir mettre une nouvelle voiture
+                        }
+                    }
+                }
+            }
+        }
+        for (int k = 0; k<MATRIX_WIDTH_ACCESS; k++) {
+            if (indices[k] == 1) {
+                p_matrix[i][k] = 'v'; // on place les voitures à ajouter
+            }
+        }
+    }
+}
+
+
+
+
+
+
+int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int depth, int max_depth, int clock, int background_speed, int current_player_score, int player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int true_x, int mem_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS][max_depth]){
+    // renvoie le score associé à la position (x,y) 
+
+    // on est arrivé au bout de la simulation sans mourir (cas de base) 
+    if (depth == max_depth || true_x == 0){
+        return eval_score(true_x, y, depth);
+    }
+
+    // on a déjà fait ce coup
+    if (mem_matrix[x][y][depth] == 1){
+        return -1;
+    }
+
+    // on se souvient des positions d'appel de la fonction pour pouvoir les stocker ensuite dans la mem matrix si le chemin est valide
+    int call_x = x;
+    int call_y = y;
+    // copies pour éviter de modifier les vrais/ceux des autres appels
+    char game_state_copy[MATRIX_HEIGHT_ACCESS][GS_WIDTH];
+    char p_matrix_copy[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+    copy_matrix(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, game_state_copy);
+    copy_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix, p_matrix_copy);
+
+    if (x < 3) {  // on ne le fait qu'une seule fois vu qu'après on ne bouge plus
+        ai_move_window(game_state_copy, difficulty, &x);
+        create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
+        follow_sdl_display(game_state_copy, p_matrix_copy); // met à jour les voitures pour suivre ce qui se passe sur l'affichage sdl
+
+    }
+
+    // met à jour l'arrière plan AI_SPEED fois (simule l'attente de l'IA)
+    for (int j = 0; j < AI_SPEED; j++) {
+        if (clock % background_speed == 0) {
+            if (i == 60) {
+                if (x == 9) {
+                    return -1; // le joueur meurt à cause du déplacement de la fenêtre
+                }
+                i = 0;
+                ai_move_window(game_state_copy, difficulty, &x);
+            } else {
+                i++;
+            }
+            ai_player_on_trunk(game_state_copy, x, &y);
+            ai_update_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy);
+            create_print_game_state(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state_copy, p_matrix_copy);
+            follow_sdl_display(game_state_copy, p_matrix_copy); // met à jour les voitures pour suivre ce qui se passe sur l'affichage sdl
+        }
+        if(valid_move(x, y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10){
+            return -1; // coup non valide
+        }
+        if (j == 0){ // vu qu'on ne va pas bouger ensuite inutile d'essayer de calculer le score à chaque fois
+            // calcul du score global du jeu (pas le score du minimax) 
+            if (current_player_score > player_best_score) {
+                player_best_score = current_player_score;
+            }
+            // gestion de la difficulté
+            if (player_best_score > 250) {
+                background_speed = 1;
+            }
+            else if (player_best_score > 200) {
+                difficulty = 2;
+            }
+            else if (player_best_score > 150) {
+                background_speed = 2;
+            }
+            else if (player_best_score > 100) {
+                difficulty = 1;
+            }
+            else if (player_best_score > 50) {
+                background_speed = 3;
+            }
+        }
+        
+        clock++;
+    }
+
+    mem_matrix[call_x][call_y][depth] = 1; // le chemin est valide on le stocke donc dans la matrice de mémoisation
+
+    int best_score = -1;
+    int current_score = 0;
+    int new_x;
+    int new_y;
+    int new_true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
+    int new_current_player_score;
+    for (int j = 0; j < 5; j++) {
+        // tour du joueur
+        new_x = x + possible_plays[j][0];
+        new_true_x = true_x + possible_plays[j][0];
+        new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
+        new_y = y + possible_plays[j][1];
+        if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
+            current_score = sdl_minimax_aux(game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, new_current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x, mem_matrix);
+            if (current_score > best_score) {
+                best_score = current_score;
+            }
+        }
+    }
+    return best_score;
+    
+    
+}
+
+
+
+
+
+
+
 
 
 char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty){
