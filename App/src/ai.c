@@ -1,3 +1,4 @@
+#include "array.h"
 #include "dependencies.h"
 #include "generate.h"
 #include "main_sdl.h"
@@ -252,12 +253,12 @@ char minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int *x, int *y, in
 
 void follow_sdl_display(char game_state[GS_HEIGHT][GS_WIDTH], char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     // rajoute des voitures si besoin est, pour suivre ce qui se passe sur l'affichage sdl
-    int clock_diff = 3;
-    int indices[MATRIX_WIDTH_ACCESS] = {0};
+    int clock_diff = 5;
+    int indices[MATRIX_WIDTH_ACCESS];
     for(int i = 0 ; i < GS_HEIGHT; i++){
+        set_zero_array(MATRIX_HEIGHT_ACCESS, indices); // on réinitialise le tableau d'indices à chaque toutr de boucle
         if ( IS_ROAD(game_state[i]) && 
-        (CURRENT_SPEED(ROAD_SPEED(game_state[i])) >= SPEED(ROAD_SPEED(game_state[i])) - clock_diff) && 
-        (CURRENT_SPEED(ROAD_SPEED(game_state[i])) != SPEED(ROAD_SPEED(game_state[i]))) ) {
+        (CURRENT_SPEED(ROAD_SPEED(game_state[i])) >= SPEED(ROAD_SPEED(game_state[i])) - clock_diff)  ) {
             for (int j = 0 ; j<MATRIX_WIDTH_ACCESS; j++) {
                 if (p_matrix[i][j] == 'v') {
                     if (ROAD_DIRECTION(game_state[i]) == 'd') {
@@ -275,7 +276,7 @@ void follow_sdl_display(char game_state[GS_HEIGHT][GS_WIDTH], char p_matrix[MATR
             }
         }
         else if ( IS_ROAD(game_state[i]) && 
-        ((CURRENT_SPEED(ROAD_SPEED(game_state[i])) <= clock_diff) || (CURRENT_SPEED(ROAD_SPEED(game_state[i])) == SPEED(ROAD_SPEED(game_state[i])))) ) {
+        ((CURRENT_SPEED(ROAD_SPEED(game_state[i])) <= clock_diff)) ) {
             for (int j = 0 ; j<MATRIX_WIDTH_ACCESS; j++) {
                 if (p_matrix[i][j] == 'v') {
                     if (ROAD_DIRECTION(game_state[i]) == 'g') {
