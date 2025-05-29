@@ -122,6 +122,14 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     Mix_FreeChunk(game->axolotl_dead_sound);
     Mix_FreeChunk(game->fox_sound);
     Mix_FreeChunk(game->fox_dead_sound);
+    Mix_FreeChunk(game->parrot_sound);
+    Mix_FreeChunk(game->parrot_dead_sound);
+    Mix_FreeChunk(game->bee_sound);
+    Mix_FreeChunk(game->bee_dead_sound);
+    Mix_FreeChunk(game->frog_sound);
+    Mix_FreeChunk(game->frog_dead_sound);
+    Mix_FreeChunk(game->doom_guy_sound);
+    Mix_FreeChunk(game->doom_guy_dead_sound);
 
     Mix_HaltMusic();
     Mix_HaltChannel(-1);  // -1 = tous
@@ -532,6 +540,50 @@ bool load_media(struct Game *game) {
 
     game->fox_dead_sound = Mix_LoadWAV("bin/sounds/fox_dead.ogg");
     if (!game->fox_dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->parrot_sound = Mix_LoadWAV("bin/sounds/parrot.ogg");
+    if (!game->parrot_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->parrot_dead_sound = Mix_LoadWAV("bin/sounds/parrot_dead.ogg");
+    if (!game->parrot_dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->bee_sound = Mix_LoadWAV("bin/sounds/bee.ogg");
+    if (!game->bee_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->bee_dead_sound = Mix_LoadWAV("bin/sounds/bee_dead.ogg");
+    if (!game->bee_dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->frog_sound = Mix_LoadWAV("bin/sounds/frog.ogg");
+    if (!game->frog_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->frog_dead_sound = Mix_LoadWAV("bin/sounds/frog_dead.ogg");
+    if (!game->frog_dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->doom_guy_sound = Mix_LoadWAV("bin/sounds/doom_guy.ogg");
+    if (!game->doom_guy_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->doom_guy_dead_sound = Mix_LoadWAV("bin/sounds/doom_guy_dead.ogg");
+    if (!game->doom_guy_dead_sound) {
         fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
         return true;
     }

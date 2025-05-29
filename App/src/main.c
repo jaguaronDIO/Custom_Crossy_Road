@@ -455,6 +455,14 @@ START:                                // initialisation du terminal
       .axolotl_dead_sound = NULL,
       .fox_sound = NULL,
       .fox_dead_sound = NULL,
+      .parrot_sound = NULL,
+      .parrot_dead_sound = NULL,
+      .bee_sound = NULL,
+      .bee_dead_sound = NULL,
+      .frog_sound = NULL,
+      .frog_dead_sound = NULL,
+      .doom_guy_sound = NULL,
+      .doom_guy_dead_sound = NULL,
 
       // interface
       .mute_button_rect = {0, 0, 0, 0},

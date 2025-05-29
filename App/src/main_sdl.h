@@ -278,6 +278,14 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Chunk *cotcot_sound;
     Mix_Chunk *fox_sound;
     Mix_Chunk *fox_dead_sound;
+    Mix_Chunk *parrot_sound;
+    Mix_Chunk *parrot_dead_sound;
+    Mix_Chunk *bee_sound;
+    Mix_Chunk *bee_dead_sound;
+    Mix_Chunk *frog_sound;
+    Mix_Chunk *frog_dead_sound;
+    Mix_Chunk *doom_guy_sound;
+    Mix_Chunk *doom_guy_dead_sound;
     Mix_Chunk *coin_sound;
     Mix_Chunk *xp_sound;
     Mix_Chunk *axolotl_sound;
