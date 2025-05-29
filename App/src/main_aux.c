@@ -165,8 +165,6 @@ void auto_save_sdl(int score, int coin_collected, int current_skin) {
     int total_coin_collected = load_sdl(MODE_COINS);  // on charge le nombre de pièces collectées
     total_coin_collected += coin_collected;  // on ajoute le nombre de pièces collectées
     save_sdl(MODE_COINS, total_coin_collected);  // on enregistre le nombre de pièces collectées
-    
-    save_sdl(MODE_SKIN, current_skin);
 }
 
 void save_sdl(int mode, int data) {

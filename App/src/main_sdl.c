@@ -1,4 +1,5 @@
 #include "main_sdl.h"
+#include "main_aux.h"
   
 void initialization(struct Game *game) {
     // initialisation des variables pour le mode SDL
@@ -90,6 +91,9 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture (sprite_egg_image) or bone : %s\n", IMG_GetError());
         return;
     }
+
+    // Met à jour skin équipe
+    save_sdl(MODE_SKIN, game->current_skin);  // sauvegarde le skin actuel
 }
 
 
