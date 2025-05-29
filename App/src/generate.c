@@ -150,10 +150,18 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
 }
 
-void generate_new_line(char* under_line, char* line, int difficulty){
+void generate_new_line(char* under_line, char* line, int difficulty, bool static_mode){
     // crée une nouvelle ligne en prenant en compte celle d'en dessous
     // et place éventuellement une pièce sur une ligne de forêt
 
+    if (static_mode) {
+        generate_forest(line); // si on est en mode statique, on génère une ligne de forêt
+        ITH_STATIC_ELEMENT(line, 5) = '#'; // on garanti qu'il y a de l'herbe au milieu
+        LINE_STATE(line) = 's'; // la ligne est statique
+        return;
+    }
+
+    // génération normale
     if (difficulty == 0) {
         if (IS_FOREST(under_line)) {
             generate_line(line, 35, 4, 4, 50);
@@ -213,7 +221,7 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
 
         }
         else {
-            generate_new_line(game_state[i+1], game_state[i], difficulty);
+            generate_new_line(game_state[i+1], game_state[i], difficulty, false);
         }
     }
 

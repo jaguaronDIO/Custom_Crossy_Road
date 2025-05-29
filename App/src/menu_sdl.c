@@ -117,7 +117,6 @@ void render_skin_menu(struct Game *game, int chosen) {
 
 void render_main_menu(struct Game *game, int mute) {
     SDL_RenderClear(game->renderer);  // on efface l'écran
-    Mix_HaltMusic();  // on arrête la musique de fond
     SDL_RenderCopy(game->renderer, game->menu_backround, NULL, &game->outer_rect);  // on affiche le menu
     SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);  // on affiche le titre
     SDL_RenderCopy(game->renderer, game->nouvelle_partie_icon, NULL, &game->nouvelle_partie_rect);  // on affiche le bouton nouvelle partie

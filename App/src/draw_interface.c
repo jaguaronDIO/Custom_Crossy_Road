@@ -75,7 +75,7 @@ void render_title(struct Game *game, bool doom) {
         SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
         SDL_RenderCopy(game->renderer, game->subtitle_image, NULL, &game->subtitle_rect);  // sous titre
         if (doom) {
-            SDL_RenderCopyEx(game->renderer, game->hardcore, NULL, &game->hardcore_rect,-2*ROTATION, NULL, SDL_FLIP_NONE);  // affiche le titre du jeu
+            SDL_RenderCopyEx(game->renderer, game->hardcore, NULL, &game->hardcore_rect,-2*ROTATION_GROUND, NULL, SDL_FLIP_NONE);  // affiche le titre du jeu
         }
         return;
     }
@@ -85,7 +85,7 @@ void render_title(struct Game *game, bool doom) {
     }
     SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
     if (doom) {
-        SDL_RenderCopyEx(game->renderer, game->hardcore, NULL, &game->hardcore_rect,-2*ROTATION, NULL, SDL_FLIP_NONE);  // affiche le titre du jeu
+        SDL_RenderCopyEx(game->renderer, game->hardcore, NULL, &game->hardcore_rect,-2*ROTATION_GROUND, NULL, SDL_FLIP_NONE);  // affiche le titre du jeu
     }
 }
 

@@ -66,7 +66,7 @@ extern int money;              // pour le nombre de pièces
 // conseillé (taille pour 100) : 1450 et 620
 #define RECTANGLE_WIDTH 1450 // Mettre SCREEN_WIDTH pour désactiver ####
 #define RECTANGLE_HEIGHT 620  // Mettre SCREEN_HEIGHT pour désactiver ####
-// pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
+// pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION_GROUND))
 #define MAGIC_COOLDOWN 5
 
 // Récupération des points du rectangle de la fenêtre de jeu
@@ -189,14 +189,18 @@ typedef struct {
 #define BUTTON_MENU_Y_TOP SCREEN_HEIGHT / 2 - BUTTON_MENU_HEIGHT + OFFSET_ROAD_MENU
 #define BUTTON_MENU_Y_BOTTOM (SCREEN_HEIGHT / 2) + OFFSET_ROAD_MENU
 
-// rotation du sol12&
-#define ROTATION 12.0  // selon des expérimentations, il faut mettre 12.0
-
 
 // rotation du sol
 #define ROTATION_GROUND 12.0  // selon des expérimentations, il faut mettre 12.0
 #define COUNTER_ROTATION_SPRITE -6 // Pour que les sprites soient orientés de 12 - 6 = 6°.
 #define SMOOTHING_VEL 3  // clock a atteindre pour que la vitesse soit lissée
+
+// ---------------------------------------------------
+
+// Pour le jeu
+#define STAGE_DIFFICULTY_MEDIUM 20
+#define STAGE_DIFFICULTY_HARD 50
+#define GAP_LINES_BETWEEN_STAGE MATRIX_HEIGHT_ACCESS - 3  // nombre de lignes entre chaque difficulté
 
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
@@ -229,7 +233,6 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
     SDL_Texture *tileset;
     SDL_Texture *black;
-    SDL_Texture *tileset_trunks;
 
     SDL_Texture *rock;
     SDL_Rect rock_rect;
@@ -324,7 +327,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
 void initialization(struct Game *game);
 void change_skin(struct Game *game, int skin);
-void game_cleanup(struct Game *game, int exit_status);
+void game_cleanup(struct Game *game);
 bool sdl_initialize(struct Game *game);
 bool load_media(struct Game *game);
 void initialize_screen_resolution(void);
