@@ -80,12 +80,21 @@ void play_sound_dead(struct Game *game) {
   if (mute) {  // ne pas jouer le son si mode mute
     return;
   }
-  if (game->current_skin == 1) {
+  if (game->current_skin == SKIN_CKICKEN) {
     play_sound_once(game->dead_sound);
-  } else if (game->current_skin == 2) {
+  } else if (game->current_skin == SKIN_AXOLOTL) {
     play_sound_once(game->axolotl_dead_sound);
-  } else if (game->current_skin == 3) {
+  } else if (game->current_skin == SKIN_FOX) {
     play_sound_once(game->fox_dead_sound);
+  }
+  else if (game->current_skin == SKIN_PARROT) {
+    play_sound_once(game->parrot_dead_sound);
+  } else if (game->current_skin == SKIN_BEE) {
+    play_sound_once(game->bee_dead_sound);
+  } else if (game->current_skin == SKIN_FROG) {
+    play_sound_once(game->frog_dead_sound);
+  } else if (game->current_skin == SKIN_DOOM_GUY) {
+    play_sound_once(game->doom_guy_dead_sound);
   }
 }
 
@@ -94,11 +103,20 @@ void play_sound_transition(struct Game *game) {
   if (mute) {
     return;
   }
-  if (game->current_skin == 1) {
+  if (game->current_skin == SKIN_CKICKEN) {
     play_sound_once(game->cotcot_sound);
-  } else if (game->current_skin == 2) {
+  } else if (game->current_skin == SKIN_AXOLOTL) {
     play_sound_once(game->axolotl_sound);
-  } else if (game->current_skin == 3) {
+  } else if (game->current_skin == SKIN_FOX) {
     play_sound_once(game->fox_sound);
+  }
+  else if (game->current_skin == SKIN_PARROT) {
+    play_sound_once(game->parrot_sound);
+  } else if (game->current_skin == SKIN_BEE) {
+    play_sound_once(game->bee_sound);
+  } else if (game->current_skin == SKIN_FROG) {
+    play_sound_once(game->frog_sound);
+  } else if (game->current_skin == SKIN_DOOM_GUY) {
+    play_sound_once(game->doom_guy_sound);
   }
 }

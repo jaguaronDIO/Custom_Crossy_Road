@@ -2,8 +2,6 @@
 #include "main_sdl.h"
 
 
-
-
 void try_generate_coin_line(int row_index, char* line, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     if (!IS_STATIC(line)) return; 
 
@@ -110,6 +108,8 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MAT
       return 10;
 }
 
+// Enregistre les données du jeu dans un fichier
+// Version terminal
 void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score) {
     FILE* file = fopen(filename, "w");
     if (file == NULL) return;
@@ -151,41 +151,85 @@ void load_or_init_data(const char* filename) {
 }
 
 
-
-
-
-
-
-
 // ----------------------------------------------------
+// Version SDL
 
-void save_best_score(int best_score) {
-    FILE *file = fopen("bin/save.txt", "w");
+void auto_save_sdl(int score, int coin_collected, int current_skin) {
+    // Sauvegarde automatique des données du jeu
+    int old_best_score = load_sdl(MODE_BEST_SCORE);  // on charge le meilleur score
+    if (old_best_score < score) {
+        save_sdl(MODE_BEST_SCORE, score); // on enregistre le meilleur score
+    }
+    
+    // ajout des pièces recoltées
+    int total_coin_collected = load_sdl(MODE_COINS);  // on charge le nombre de pièces collectées
+    total_coin_collected += coin_collected;  // on ajoute le nombre de pièces collectées
+    save_sdl(MODE_COINS, total_coin_collected);  // on enregistre le nombre de pièces collectées
+}
+
+void save_sdl(int mode, int data) {
+    // structure pour sauvegarder les données du jeu
+    // ligne 1 : meilleur score
+    // ligne 2 : pièces collectées
+    // ligne 3 : skin actuel
+
+    int lignes[3] = {0, 0, 1};
+    FILE *file = fopen("bin/save.txt", "r");
+    if (file != NULL) {
+        for (int i = 0; i < 3; i++) {
+            fscanf(file, "%d", &lignes[i]);
+        }
+        fclose(file);
+    }
+    // Remplace la ligne correspondant au mode
+    if (mode == MODE_BEST_SCORE) {
+        lignes[0] = data;
+    } else if (mode == MODE_COINS) {
+        lignes[1] = data;
+    } else if (mode == MODE_SKIN) {
+        lignes[2] = data;
+    }
+
+    file = fopen("bin/save.txt", "w");
     if (file == NULL) {
         printf("Erreur création fichier\n");
         return;
     }
-    fprintf(file, "%d\n", best_score);
-    if (fclose(file) != 0) {
-        perror("Erreur lors de la fermeture du fichier");
-        return;
+    for (int i = 0; i < 3; i++) {
+        fprintf(file, "%d\n", lignes[i]);
     }
+    fclose(file);
 }
 
-int load_best_score(void) {
+
+int load_sdl(int mode) {
+    int lignes[3] = {0, 0, 1};
     FILE *file = fopen("bin/save.txt", "r");
     if (file == NULL) {
         printf("Erreur chargement fichier\n");
         return 0;
     }
-    int best_score = 0;
-    fscanf(file, "%d", &best_score);
-    if (fclose(file) != 0) {
-        perror("Erreur lors de la fermeture du fichier");
-        return 0;
+    for (int i = 0; i < 3; i++) {
+        fscanf(file, "%d", &lignes[i]);
     }
-    if (best_score < 0) {
-        best_score = 0;
+    fclose(file);
+
+    if (mode == MODE_BEST_SCORE) {
+        int s = lignes[0];
+        if (s < 0) {
+            s = 0;
+        }
+        return s;
+    } else if (mode == MODE_COINS) {
+        if (lignes[1] < 0) {
+            lignes[1] = 0;
+        }
+        return lignes[1];
+    } else if (mode == MODE_SKIN) {
+    if (lignes[2] < 1) {
+        lignes[2] = 1;
     }
-    return best_score;
+    return lignes[2];
+    }
+    return 0;
 }

@@ -1,4 +1,5 @@
 #include "main_sdl.h"
+#include "main_aux.h"
   
 void initialization(struct Game *game) {
     // initialisation des variables pour le mode SDL
@@ -10,7 +11,7 @@ void initialization(struct Game *game) {
     game->sprite_direction = 0;  // direction du sprite principal (0 = haut, 1 = bas, 2 = droite, 3 = gauche)
     game->ind_sprite_animation = 0;  // pour l'animation du sprite principal (index de l'image)
     game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (index de l'image)
-    game->current_skin = 1;  // skin actuel du sprite principal
+    game->current_skin = SKIN_CKICKEN;  // skin actuel du sprite principal
     game->dead = false;  // état du sprite principal (mort ou vivant)
     game->is_moving = false;  // état du sprite principal (en mouvement ou pas)
     game->move_dx = 0;  // déplacement en x (pixels)
@@ -56,11 +57,43 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
         game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_3));
         game->current_ind_max_animation = IND_MAX_ANIMATION;
         game->current_skin = 3;
+    } else if (skin == 4) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_4));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;
+        game->current_skin = 4;
+    } else if (skin == 5) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_5));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;
+        game->current_skin = 5;
+    } else if (skin == 6) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_6));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;
+        game->current_skin = 6;
+    } else if (skin == 7) {
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_7));
+        game->current_ind_max_animation = IND_MAX_ANIMATION;
+        game->current_skin = 7;
     }
+
     if (!game->spriteset_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return;
     }
+
+    // Charger la texture pour l'image de mort (oeuf ou os)
+    if (game->current_skin == SKIN_CKICKEN) {
+        game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load("bin/images/sprite_iso/egg.png"));
+    } else {
+        game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load("bin/images/sprite_iso/bone.png"));
+    }
+
+    if (!game->sprite_egg_image) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture (sprite_egg_image) or bone : %s\n", IMG_GetError());
+        return;
+    }
+
+    // Met à jour skin équipe
+    save_sdl(MODE_SKIN, game->current_skin);  // sauvegarde le skin actuel
 }
 
 
@@ -122,6 +155,14 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     Mix_FreeChunk(game->axolotl_dead_sound);
     Mix_FreeChunk(game->fox_sound);
     Mix_FreeChunk(game->fox_dead_sound);
+    Mix_FreeChunk(game->parrot_sound);
+    Mix_FreeChunk(game->parrot_dead_sound);
+    Mix_FreeChunk(game->bee_sound);
+    Mix_FreeChunk(game->bee_dead_sound);
+    Mix_FreeChunk(game->frog_sound);
+    Mix_FreeChunk(game->frog_dead_sound);
+    Mix_FreeChunk(game->doom_guy_sound);
+    Mix_FreeChunk(game->doom_guy_dead_sound);
 
     Mix_HaltMusic();
     Mix_HaltChannel(-1);  // -1 = tous
@@ -532,6 +573,50 @@ bool load_media(struct Game *game) {
 
     game->fox_dead_sound = Mix_LoadWAV("bin/sounds/fox_dead.ogg");
     if (!game->fox_dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->parrot_sound = Mix_LoadWAV("bin/sounds/parrot.ogg");
+    if (!game->parrot_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->parrot_dead_sound = Mix_LoadWAV("bin/sounds/parrot_dead.ogg");
+    if (!game->parrot_dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->bee_sound = Mix_LoadWAV("bin/sounds/bee.ogg");
+    if (!game->bee_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->bee_dead_sound = Mix_LoadWAV("bin/sounds/bee_dead.ogg");
+    if (!game->bee_dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->frog_sound = Mix_LoadWAV("bin/sounds/frog.ogg");
+    if (!game->frog_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->frog_dead_sound = Mix_LoadWAV("bin/sounds/frog_dead.ogg");
+    if (!game->frog_dead_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->doom_guy_sound = Mix_LoadWAV("bin/sounds/doom_guy.ogg");
+    if (!game->doom_guy_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->doom_guy_dead_sound = Mix_LoadWAV("bin/sounds/doom_guy_dead.ogg");
+    if (!game->doom_guy_dead_sound) {
         fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
         return true;
     }
