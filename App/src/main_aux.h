@@ -18,19 +18,20 @@ extern int possessed_skin[AMOUNT_OF_SKIN];     //seront actualisés avec log.txt
 extern int coin_collected;
 extern bool sdl_is_running;
 
+// Pour la sauvegarde et le chargement des données
+#define MODE_BEST_SCORE 1
+#define MODE_COINS 2
+#define MODE_SKIN 3
+
 void move_window(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int difficulty, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], bool static_mode);
 void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
 int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
 void try_generate_coin_line(int row_index, char* line, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
 void clear_coin_map(int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
-int load_best_score(void);
-void save_best_score(int best_score);
+void auto_save_sdl(int score, int coin_collected, int current_skin);
+void save_sdl(int mode, int data);
+int load_sdl(int mode);
 void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score);
 void load_or_init_data(const char* filename);
-
-
-
-
-
 
 #endif

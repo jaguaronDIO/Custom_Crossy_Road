@@ -97,7 +97,7 @@ extern int money;              // pour le nombre de pièces
 #define SPRITESET_HEIGHT 96
 #define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
 #define IND_MAX_ANIMATION_2 4  // nombre d'images de l'animation pour skin 2
-#define COOLDOWN_ANIMATION 2  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
+#define COOLDOWN_ANIMATION 3  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
 #define SPRITE_SLIDE_VEL 10 // en combien d'étapes le sprite glisse d'une case à l'autre
 
 // Taille pour les autres sprites

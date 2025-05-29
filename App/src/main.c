@@ -750,7 +750,7 @@ START:                                // initialisation du terminal
           current_score_max = 0;  // réinitialisation du score max
           coin_collected = 0;  // réinitialisation du nombre de pièces collectées
 
-          change_skin(&game, 6);  // changement de skin (a adapter, temporaire)
+          change_skin(&game, load_sdl(MODE_SKIN));  // changement de skin
 
           cotcotcot = 0;
           if (doom) {
@@ -767,12 +767,7 @@ START:                                // initialisation du terminal
           generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
           tiles = conversion(game_state);
 
-          int old_best_score = load_best_score();  // on charge le meilleur score
-          if (old_best_score < best_score) {
-            save_best_score(best_score); // on enregistre le meilleur score
-          } else {
-            best_score = old_best_score;  // on met à jour le meilleur score
-          }
+          best_score = load_sdl(MODE_BEST_SCORE);  // chargement des données du jeu
 
           clock_sprite = 0;
           for(int i=0; i<GS_HEIGHT; i++){
@@ -957,30 +952,31 @@ START:                                // initialisation du terminal
         if (paused) {
           SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
           game_running = false;
+
+          auto_save_sdl(best_score, coin_collected, game.current_skin);
+          coin_collected = 0;  // on réinitialise le nombre de pièces collectées
+
           Mix_PauseMusic();
       }
 
         // Affichage du texte de mort
         if (death) {
-            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);           
-            game_running = false;
-            int old_best_score = load_best_score();  // on charge le meilleur score
-            if (old_best_score < best_score) {
-              save_best_score(best_score); // on enregistre le meilleur score
-            } else {
-              best_score = old_best_score;  // on met à jour le meilleur score
-            }
+          SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);           
+          game_running = false;
+
+          auto_save_sdl(best_score, coin_collected, game.current_skin);
+          coin_collected = 0;  // on réinitialise le nombre de pièces collectées
         }
 
         if (init) {
-            game_running = false;  // on arrête le jeu juste après le premier affichage
+          game_running = false;  // on arrête le jeu juste après le premier affichage
         }
 
         if (!game_running) {
           // On met à jour l'interface (tous sauf fenêtre de jeu)
-            render_interface(&game, current_score_max, best_score, doom);  // affiche l'interface extérieur
-            SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
-            SDL_Delay(150);
+          render_interface(&game, current_score_max, best_score, doom);  // affiche l'interface extérieur
+          SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
+          SDL_Delay(150);
         }
       }
     }
