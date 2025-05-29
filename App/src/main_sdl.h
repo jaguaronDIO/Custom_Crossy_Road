@@ -98,9 +98,6 @@ extern int money;              // pour le nombre de pièces
 #define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
 #define IND_MAX_ANIMATION_2 4  // nombre d'images de l'animation pour skin 2
 #define COOLDOWN_ANIMATION 2  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
-#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset principal
-#define SPRITESET_PATH_2 "bin/images/sprite_iso/spriteset_2.png"  // chemin vers un autre spriteset
-#define SPRITESET_PATH_3 "bin/images/sprite_iso/spriteset_3.png"  // chemin vers un autre spriteset
 #define SPRITE_SLIDE_VEL 10 // en combien d'étapes le sprite glisse d'une case à l'autre
 
 // Taille pour les autres sprites
@@ -201,6 +198,25 @@ typedef struct {
 #define STAGE_DIFFICULTY_MEDIUM 100
 #define STAGE_DIFFICULTY_HARD 200
 #define GAP_LINES_BETWEEN_STAGE MATRIX_HEIGHT_ACCESS - 3  // nombre de lignes entre chaque difficulté
+
+
+// Pour les skins
+#define SKIN_CKICKEN 1
+#define SKIN_AXOLOTL 2
+#define SKIN_FOX 3
+#define SKIN_PARROT 4
+#define SKIN_BEE 5
+#define SKIN_FROG 6
+#define SKIN_DOOM_GUY 7
+
+#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset principal
+#define SPRITESET_PATH_2 "bin/images/sprite_iso/spriteset_2.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_3 "bin/images/sprite_iso/spriteset_3.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_4 "bin/images/sprite_iso/spriteset_4.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_5 "bin/images/sprite_iso/spriteset_5.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_6 "bin/images/sprite_iso/spriteset_6.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_7 "bin/images/sprite_iso/spriteset_7.png"  // chemin vers un autre spriteset
+// ---------------------------------------------------
 
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non

@@ -750,7 +750,7 @@ START:                                // initialisation du terminal
           current_score_max = 0;  // réinitialisation du score max
           coin_collected = 0;  // réinitialisation du nombre de pièces collectées
 
-          change_skin(&game, 3);  // changement de skin (a adapter, temporaire)
+          change_skin(&game, 6);  // changement de skin (a adapter, temporaire)
 
           cotcotcot = 0;
           if (doom) {
