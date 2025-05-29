@@ -388,7 +388,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     save_exit_rects[i_line].save[k].rect.x = (save_exit_rects[i_line].save[k].x_save + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line, background_speed);
 
                     // Vérifier si la voiture est complètement hors de l'écran ou entre dans la zone jouable
-                    if (save_exit_rects[i_line].save[k].rect.x > RECTANGLE_BOTTOM_RIGHT_X + TILE_MOD_WIDTH || save_exit_rects[i_line].save[k].x_save == 0) {
+                    if (save_exit_rects[i_line].save[k].rect.x > RECTANGLE_BOTTOM_RIGHT_X + TILE_MOD_WIDTH || (save_exit_rects[i_line].save[k].x_save < 9 && save_exit_rects[i_line].save[k].x_save >= 0)) {
                         // Supprimer complètement la voiture de la structure
                         for (int m = k; m < save_exit_rects[i_line].count - 1; m++) {
                             save_exit_rects[i_line].save[m] = save_exit_rects[i_line].save[m + 1]; // Décaler les voitures suivantes
@@ -541,7 +541,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     save_exit_rects[i_line].save[k].rect.x = (save_exit_rects[i_line].save[k].x_save + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line, background_speed);
 
                     // Vérifier si la voiture est complètement hors de l'écran ou entre dans la zone jouable
-                    if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X + - 5*TILE_MOD_WIDTH || save_exit_rects[i_line].save[k].x_save == 9) {
+                    if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X + - 5*TILE_MOD_WIDTH || (save_exit_rects[i_line].save[k].x_save <= 9 && save_exit_rects[i_line].save[k].x_save > 0)) {
                         // Supprimer complètement la voiture de la structure
                         for (int m = k; m < save_exit_rects[i_line].count - 1; m++) {
                             save_exit_rects[i_line].save[m] = save_exit_rects[i_line].save[m + 1]; // Décaler les voitures suivantes
