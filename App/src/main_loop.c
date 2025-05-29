@@ -487,11 +487,19 @@ float speed_sprite(int global_speed, int i_line, int clock_line[GS_HEIGHT], int 
 void player_on_trunk_SDL(struct Game *game, int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int clock_line[GS_HEIGHT], int background_speed) {    
     if (IS_RIVER(game_state[game->target_x]) && ((clock_line[game->target_x]) % (background_speed * (SPEED(ROAD_SPEED(game_state[game->target_x])) + 1)) == 0)) {
         if (RIVER_DIRECTION(game_state[game->target_x]) == 'g' ) {
-            game->target_y--;
-            y--;
+            if (game->is_moving) {
+                game->target_y--;
+            }
+            else {
+                y--;
+            }
         } else if (RIVER_DIRECTION(game_state[game->target_x]) == 'd') {
-            game->target_y++;
-            y++;
+            if (game->is_moving) {
+                game->target_y++;
+            }
+            else {
+                y++;
+            }
         }
     }
 }
