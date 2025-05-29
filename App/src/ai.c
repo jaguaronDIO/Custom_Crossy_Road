@@ -294,7 +294,7 @@ void follow_sdl_display(char game_state[GS_HEIGHT][GS_WIDTH], char p_matrix[MATR
             }
         }
         for (int k = 0; k<MATRIX_WIDTH_ACCESS; k++) {
-            if (indices[k] == 1) {
+            if (indices[k] == 1 || i == 8 || i == 9) { // les deux premières lignes signifient la mort en sdl
                 p_matrix[i][k] = 'v'; // on place les voitures à ajouter
             }
         }
