@@ -199,7 +199,6 @@ int is_equal(char array1[], char array2[], int length) {
 // ----------------
 
 
-// Active l'écran alternatif (plein écran terminal)
 void enable_alternate_screen(void) {
   // Active l'écran alternatif et place le curseur en haut à gauche
   if (isatty(STDOUT_FILENO)) {
@@ -208,7 +207,6 @@ void enable_alternate_screen(void) {
   }
 }
 
-// Désactive l'écran alternatif
 void disable_alternate_screen(void) {
   if (isatty(STDOUT_FILENO)) {
       printf("\033[?1049l");
@@ -216,14 +214,12 @@ void disable_alternate_screen(void) {
   }
 }
 
-// Vérifie si une commande existe dans le PATH
 int command_exists(const char *cmd) {
   char buffer[256];
   snprintf(buffer, sizeof(buffer), "command -v '%s' >/dev/null 2>&1", cmd);
   return system(buffer) == 0;
 }
 
-// Récupère la taille du terminal (lignes, colonnes)
 void get_terminal_size(int *rows, int *cols) {
   struct winsize w;
   if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0 && w.ws_row > 0 && w.ws_col > 0) {
@@ -235,7 +231,6 @@ void get_terminal_size(int *rows, int *cols) {
   }
 }
 
-// Détecte si le terminal est probablement en plein écran
 int is_probably_fullscreen(void) {
   int rows, cols;
   get_terminal_size(&rows, &cols);
@@ -276,7 +271,7 @@ void exit_fullscreen(void) {
   #else
       printf("[Info] Sortie plein écran automatique non supportée sur cette plateforme.\n");
   #endif
-  }
+}
 
 void leave_game(void){
   // Quitte le mode terminal et le plein écran
