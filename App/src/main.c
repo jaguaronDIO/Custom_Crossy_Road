@@ -1,4 +1,6 @@
 #include "dependencies.h"
+#include <SDL2/SDL_events.h>
+#include <SDL2/SDL_mouse.h>
 #include <SDL2/SDL_rect.h>
 #include <SDL2/SDL_render.h>
 #include <SDL2/SDL_scancode.h>
@@ -499,6 +501,11 @@ START:                                // initialisation du terminal
     int chosen = 0;
 
     bool state_music_menu = false;  // pour savoir si on doit jouer la musique du menu
+    bool state_music_skin_menu = false;  // pour savoir si on doit jouer la musique du menu des skins
+    int pos_souris = -1;  // pour savoir sur quel bouton est la souris 
+    int mouseX;
+    int mouseY;
+    SDL_GetMouseState(&mouseX, &mouseY);
     // Boucle principale du jeu
     sdl_is_running = true;  // pour savoir si le jeu est en cours d'exécution
     while (sdl_is_running) {
@@ -507,9 +514,12 @@ START:                                // initialisation du terminal
 
         // musique
         if (!state_music_menu) {
-          play_music(game.menu_music);  // jouer la musique du menu
-          state_music_menu = true;  // mettre à jour le statut de la musique
+          Mix_HaltMusic();  // on arrête la musique de fond
+          if (!mute){
+            play_music(game.menu_music);  // jouer la musique du menu
+            state_music_menu = true;  // mettre à jour le statut de la musique
         }
+      }
 
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
@@ -520,14 +530,55 @@ START:                                // initialisation du terminal
               
               case SDL_KEYDOWN:  // action de presser une touche
                 switch (event.key.keysym.scancode) {
-                  case SDL_SCANCODE_ESCAPE:
-                    game_cleanup(&game);
-                    sdl_is_running = false;
-                    break;
-                  default:
-                    break;
+                  case SDL_SCANCODE_RIGHT:
+                  pos_souris = (pos_souris+1)%3;
+                  break;
+                case SDL_SCANCODE_LEFT:
+                  pos_souris = (3+pos_souris-1)%3;
+                  break;
+                case SDL_SCANCODE_ESCAPE:
+                  game_cleanup(&game);
+                  sdl_is_running = false;
+                  break;
+                case SDL_SCANCODE_RETURN:
+                  if (pos_souris == 0) {  // nouvelle partie
+                    main_menu = false;
+                    game_running = true;
+                    doom = false;
+                    reset = true;  // pour réinitialiser le jeu
+                  }
+                  else if (pos_souris == 1) {  // fais moi mal
+                    doom = true;
+                    main_menu = false;
+                    game_running = true;
+                    reset = true;  // pour réinitialiser le jeu
+                  }
+                  else if (pos_souris == 2) {  // skin menu
+                    skin_menu = true;
+                    main_menu = false;
+                    state_music_menu = false;
+                  }
+                default:
+                  break;
                 }
                 break;
+              case SDL_MOUSEMOTION:
+                // Mettre à jour la position de la souris
+                mouseX = event.motion.x;
+                mouseY = event.motion.y;
+                // Vérifier si la souris est sur un bouton
+                if (mouseX >= game.nouvelle_partie_rect.x && mouseX <= game.nouvelle_partie_rect.x + game.nouvelle_partie_rect.w &&
+                    mouseY >= game.nouvelle_partie_rect.y && mouseY <= game.nouvelle_partie_rect.y + game.nouvelle_partie_rect.h) {
+                  pos_souris = 0;
+                }
+                else if (mouseX >= game.fais_moi_mal_rect.x && mouseX <= game.fais_moi_mal_rect.x + game.fais_moi_mal_rect.w &&
+                    mouseY >= game.fais_moi_mal_rect.y && mouseY <= game.fais_moi_mal_rect.y + game.fais_moi_mal_rect.h) {
+                  pos_souris = 1;
+                } 
+                else if (mouseX >= game.skin_menu_button_rect.x && mouseX <= game.skin_menu_button_rect.x + game.skin_menu_button_rect.w &&
+                    mouseY >= game.skin_menu_button_rect.y && mouseY <= game.skin_menu_button_rect.y + game.skin_menu_button_rect.h) {
+                  pos_souris = 2;
+                } 
               case SDL_MOUSEBUTTONDOWN:
                 if (event.button.button == SDL_BUTTON_LEFT) {
                   int mx = event.button.x;
@@ -543,7 +594,7 @@ START:                                // initialisation du terminal
                   if (mx >= game.music_rect.x && mx <= game.music_rect.x + game.music_rect.w &&
                     my >= game.music_rect.y && my <= game.music_rect.y + game.music_rect.h) {
                     // Couper la musique
-                    if (Mix_PausedMusic() == 0) {
+                    if (!Mix_PausedMusic()) {
                         Mix_PauseMusic();
                         mute = true;
                     } else {
@@ -562,6 +613,15 @@ START:                                // initialisation du terminal
                     my >= game.skin_menu_button_rect.y && my <= game.skin_menu_button_rect.y + game.skin_menu_button_rect.h) {
                     skin_menu = true;
                     main_menu = false;
+                    state_music_menu = false;
+                  }
+                  if (mx >= game.ia_rect.x && mx <= game.ia_rect.x + game.ia_rect.w &&
+                    my >= game.ia_rect.y && my <= game.ia_rect.y + game.ia_rect.h) {
+                    if (ia) {
+                      ia = 0;  // IA activée
+                    } else {
+                      ia = 1;  // IA désactivée
+                    }
                   }
                 break;
               default:
@@ -569,11 +629,18 @@ START:                                // initialisation du terminal
             }
           }
         }
-        render_main_menu(&game, mute);
+        render_main_menu(&game, mute, doom, pos_souris, ia);
       }
       else if(skin_menu){
-        state_music_menu = false;
         initialize_skin_menu(&game);
+        // musique
+        if (!state_music_skin_menu) {
+          Mix_HaltMusic();  // on arrête la musique de fond
+          if (!mute){
+            play_music(game.skin_menu_music);  // jouer la musique du menu des skins
+            state_music_skin_menu = true;  // mettre à jour le statut de la musique
+          }
+        }
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
           switch (event.type){
@@ -622,6 +689,7 @@ START:                                // initialisation du terminal
                 my >= game.home_menu_icon_rect.y && my <= game.home_menu_icon_rect.y + game.home_menu_icon_rect.h) {
                 // Couper la musique
                 skin_menu = false;
+                state_music_skin_menu = false;  // on arrête la musique du menu des skins
                 main_menu = true;
               }
               break;

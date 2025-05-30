@@ -176,7 +176,7 @@ typedef struct {
     int count;
 } SaveRectList;
 
-// ---------------------------------------------------
+// paramètres pour les menus
 #define BUTTON_MENU_HEIGHT 150
 #define BUTTON_MENU_WIDTH 250
 #define DECALAGE_CADRE 30
@@ -187,7 +187,10 @@ typedef struct {
 #define OFFSET_ROAD_MENU 50
 #define BUTTON_MENU_X (SCREEN_WIDTH / 2 - BUTTON_MENU_WIDTH / 2) - (NB_DECALAGE * (DECALAGE + BUTTON_MENU_WIDTH))/2
 #define BUTTON_MENU_Y_TOP SCREEN_HEIGHT / 2 - BUTTON_MENU_HEIGHT + OFFSET_ROAD_MENU
-#define BUTTON_MENU_Y_BOTTOM (SCREEN_HEIGHT / 2) + OFFSET_ROAD_MENU + TILE_MOD_HEIGHT*2;
+#define BUTTON_MENU_Y_BOTTOM (SCREEN_HEIGHT / 2) + OFFSET_ROAD_MENU + TILE_MOD_HEIGHT;
+#define HOVER_OFFSET_X BUTTON_MENU_WIDTH / 5
+#define HOVER_OFFSET_Y BUTTON_MENU_HEIGHT / 2
+#define SECONDARY_BUTTON_SIZE 50 // taille des boutons secondaires (bouton de son, ia)
  
 
 // rotation du sol
@@ -285,6 +288,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;
+    Mix_Music *skin_menu_music;
 
     SDL_Rect mute_button_rect;  // rectangle pour le bouton de son
     SDL_Texture *music_icon; // icône du bouton mute
@@ -309,17 +313,23 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *music_on;
     SDL_Texture *music_off;
     SDL_Rect music_rect;
+    SDL_Texture *ia_on;
+    SDL_Texture *ia_off;
+    SDL_Rect ia_rect;
     SDL_Texture *skin_menu_backround;
     SDL_Texture *home_interface_icon;
     SDL_Rect home_interface_icon_rect;
     SDL_Texture *home_menu_icon;
     SDL_Rect home_menu_icon_rect;
+    SDL_Texture *skin_menu_doom;
+    SDL_Rect skin_menu_doom_rect;
     SDL_Texture *fais_moi_mal;
     SDL_Rect fais_moi_mal_rect;
     SDL_Rect skin1_rect;
     SDL_Rect skin2_rect;
     SDL_Rect skin3_rect;
-    
+    SDL_Texture *hover;
+    SDL_Rect hover_rect;  // rectangle pour le survol du bouton
 
     const Uint8* keystate;
 };
