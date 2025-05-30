@@ -99,7 +99,7 @@ void test_generate_line(char line[11]) {
 
 void test_generate_new_line(void) {
   char under_line[11];
-  generate_line(under_line, 20, 20, 20, 20);
+  generate_line(under_line, 20, 20, 20, 20, 'd'); 
   char line[11];
   generate_new_line(under_line, line, 1, false);
   test_generate_line(line);
@@ -109,7 +109,7 @@ void test_generate_start_board(void) {
   int xlength = 10;
   int ylength = 11;
   char game_state[xlength][ylength];
-  char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
+  int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
 
   generate_start_board(xlength, ylength, game_state, 1, coin_map);
   char first_line[] = {'s', '|', '#', '#', '#', '#', '#', '#', '#', '#', '|'};
@@ -144,7 +144,7 @@ void test_generate(void) {
   printf("OK\n");
   printf("- Test de generate_line : ");
   char line[11];
-  generate_line(line, 20, 20, 20, 20);
+  generate_line(line, 20, 20, 20, 20,'d');
   test_generate_line(line);
   printf("OK\n");
   printf("- Test de generate_new_line : ");

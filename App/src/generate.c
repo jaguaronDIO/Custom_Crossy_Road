@@ -20,7 +20,7 @@ void generate_forest(char *line){
             ITH_STATIC_ELEMENT(line, i) = '#'; // la case est une herbe
         }
     }
-} 
+}  
 
 void generate_waterlily(char *line){
     // génère une ligne statique pour le game_state avec de l'eau et des nénuphars
