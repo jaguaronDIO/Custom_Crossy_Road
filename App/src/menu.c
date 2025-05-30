@@ -79,7 +79,7 @@ char print_death_screen(int best_score, int current_score, int start_game) {
     }
 }
 
-int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_score) {
+int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_score,int player_mode) {
     int ch;
     int mode_selection = 0;  // 0 = Humain, 1 = IA
     int skin_selection = 0;  // 0 = Skin 1, 1 = Skin 2, 2 = Skin 3
@@ -233,7 +233,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_s
         } else if (ch == 'r') {
             return 1000;                // retour au menu de sélection
         } else if (ch == 'b') {
-            print_shop_menu(coins, possessed_skin,best_score);
+            print_shop_menu(coins, possessed_skin,best_score,player_mode);
         }
     }
 }                                                                              
@@ -408,7 +408,7 @@ int print_mode_menu(void) {
     return mode_sdl;
 }
 
-int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score) {
+int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score, int player_mode) {
     int skin_selection = 0;
     int ch;
 

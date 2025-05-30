@@ -111,13 +111,14 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(start_y + 6, right_x, "x : quitter");
 
 
-    if (current_score > best_score) {
-        mvprintw(start_y + 10, right_x, "Score: %d", current_score);
-        mvprintw(start_y + 11, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
-    } else {
-        mvprintw(start_y + 10, right_x, "Meilleur Score: %d", best_score);
-        mvprintw(start_y + 11, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
+    if (current_score<0){
+      mvprintw(start_y + 10, right_x, "Score: 0");
+    } else{
+      mvprintw(start_y + 10, right_x, "Score: %d", current_score);
     }
+    mvprintw(start_y + 11, right_x, "Meilleur Score: %d", best_score);
+    mvprintw(start_y + 12, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
+    
 
     refresh();
 }

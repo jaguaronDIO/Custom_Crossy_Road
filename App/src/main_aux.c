@@ -117,7 +117,8 @@ void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SK
         fprintf(file, "%d\n", possessed_skin[i]);
     }
     fprintf(file, "%d\n", *coins);
-    fprintf(file, "%d\n", *best_score);
+    fprintf(file, "%d\n", *best_score);  
+
     fclose(file);
 }
 
@@ -154,7 +155,7 @@ void load_or_init_data(const char* filename) {
 
 
 
-
+ 
 
 
 // ----------------------------------------------------
