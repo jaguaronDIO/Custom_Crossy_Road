@@ -83,7 +83,9 @@ void render_skin_menu(struct Game *game, int chosen) {
         SDL_RenderCopy(game->renderer, game->skins[i], &character, &game->skin_rects[i]);
     }   
     SDL_RenderCopy(game->renderer, game->tableau2, NULL, &game->tableau_rect[load_sdl(MODE_SKIN)]);  // on affiche le bouton nouvelle partie
-    SDL_RenderCopy(game->renderer, game->tableau1, NULL, &game->tableau_rect[chosen]);  // on affiche le bouton nouvelle partie
+    if (chosen != load_sdl(MODE_SKIN)){
+      SDL_RenderCopy(game->renderer, game->tableau1, NULL, &game->tableau_rect[chosen]);  // on affiche le bouton nouvelle partie
+    }
     
       money = load_sdl(MODE_COINS);
       char Money[8];
