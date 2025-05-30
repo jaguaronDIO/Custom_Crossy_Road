@@ -430,11 +430,9 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_sco
         getmaxyx(stdscr, rows, cols);
 
         char* header = "===== Boutique des Skins =====";
-        char coin_line[50];
         char* pieces_dispo = "🪙 Pièces disponibles : 3 🪙";
 
         mvprintw(4, (cols - strlen(header)) / 2, "%s", header);
-        mvprintw(5, (cols - strlen(coin_line)) / 2, "%s", coin_line);
         mvprintw(6, (cols - strlen(pieces_dispo)+6) / 2,"🪙 Pièces disponibles : %d 🪙", *coins);
 
 
