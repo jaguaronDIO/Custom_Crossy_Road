@@ -144,7 +144,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_s
         char* line3 = "🏪 Appuyez sur 'b' pour la boutique 🏪";
         char* line4 = "★ Appuyez sur 'r' pour revenir au choix du support ★";
         char* line5 = "❌ Appuyez sur 'x' pour quitter ❌";
-        char* line6 = "Meilleur score  :  ";
+        char* line6 = "Meilleur score (hors IA) :  ";
 
         mvprintw(start_y + logo_height + 4, (cols - strlen(line1)) / 2, "%s", line1);
         mvprintw(start_y + logo_height + 5, (cols - strlen(line2)) / 2, "%s", line2);
@@ -155,7 +155,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_s
 
 
         char coin_line[100];
-        snprintf(coin_line, sizeof(coin_line), "💰 Pièces possédées : %d", *coins);        
+        snprintf(coin_line, sizeof(coin_line), "💰 Pièces possédées : %d 💰", *coins);        
         mvprintw(start_y + logo_height + 10, (cols - strlen(coin_line)) / 2, "%s", coin_line);
 
 

@@ -98,7 +98,7 @@ START:                                // initialisation du terminal
     possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
     int coin_collected = 0;
 
-    load_or_init_data("log.txt");        // actualise les valeurs des skins_possédés et des pièces                            
+    load_or_init_data("log.txt", possessed_skin, &coin_collected, &best_score);        // actualise les valeurs des skins_possédés et des pièces                            
 
 
     clear();

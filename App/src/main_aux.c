@@ -110,6 +110,9 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MAT
       return 10;
 }
 
+
+
+
 void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score) {
     FILE* file = fopen(filename, "w");
     if (file == NULL) return;
@@ -117,41 +120,42 @@ void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SK
         fprintf(file, "%d\n", possessed_skin[i]);
     }
     fprintf(file, "%d\n", *coins);
-    fprintf(file, "%d\n", *best_score);  
-
+    fprintf(file, "%d", *best_score);
     fclose(file);
 }
 
 
-void load_or_init_data(const char* filename) {
+void load_or_init_data(const char* filename, int possessed_skin[], int* coin_collected, int* best_score) {
     FILE* file = fopen(filename, "r");
 
     if (file == NULL) {
+        // Valeurs par défaut
         for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
             possessed_skin[i] = 0;
         }
         possessed_skin[0] = 1;  // Skin de base débloqué
-        coin_collected = 0;
-        best_score = 0;
+        *coin_collected = 0;
+        *best_score = 0;
 
+        // Écriture des valeurs par défaut dans le fichier
         file = fopen(filename, "w");
+        if (file == NULL) return; // fail-safe
+
         for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
             fprintf(file, "%d\n", possessed_skin[i]);
         }
-        fprintf(file, "%d\n", coin_collected);
-        fprintf(file, "%d\n", best_score);
+        fprintf(file, "%d\n", *coin_collected);
+        fprintf(file, "%d", *best_score); // PAS de \n à la fin pour éviter ligne vide
         fclose(file);
     } else {
         for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
             fscanf(file, "%d", &possessed_skin[i]);
         }
-        fscanf(file, "%d", &coin_collected);
-        fscanf(file, "%d", &best_score);
+        fscanf(file, "%d", coin_collected);
+        fscanf(file, "%d", best_score);
         fclose(file);
     }
 }
-
-
 
 
 
