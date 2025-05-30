@@ -189,6 +189,7 @@ typedef struct {
 #define HOVER_OFFSET_X BUTTON_MENU_WIDTH / 5
 #define HOVER_OFFSET_Y BUTTON_MENU_HEIGHT / 2
 #define SECONDARY_BUTTON_SIZE 50 // taille des boutons secondaires (bouton de son, ia)
+#define LARGEUR_BOUTIQUE 3 // nombre de skins par ligne dans la boutique
  
 
 // rotation du sol
@@ -320,15 +321,15 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Music *skin_menu_music;
     
 
-    SDL_Rect mute_button_rect;  // rectangle pour le bouton de son
-    SDL_Texture *music_icon; // icône du bouton mute
-    SDL_Texture *music_mute_icon; // icône du bouton son
-    SDL_Rect paused_button_rect;  // rectangle pour le bouton de pause
-    SDL_Texture *paused_icon; // icône du bouton pause    
+    SDL_Rect mute_button_rect; 
+    SDL_Texture *music_icon; 
+    SDL_Texture *music_mute_icon; 
+    SDL_Rect paused_button_rect; 
+    SDL_Texture *paused_icon;    
     SDL_Rect doom_button_rect;
-    SDL_Texture *doom_button_icon; // icône du bouton doom
-    SDL_Rect skin_menu_button_rect;  // rectangle pour le bouton de skin
-    SDL_Texture *skin_menu_icon; // icône du bouton skin
+    SDL_Texture *doom_button_icon; 
+    SDL_Rect skin_menu_button_rect; 
+    SDL_Texture *skin_menu_icon; 
     SDL_Rect nouvelle_partie_rect;
     SDL_Texture *nouvelle_partie_icon;
     SDL_Texture *menu_backround;
@@ -337,7 +338,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *tableau1;
     SDL_Texture *tableau2;
     SDL_Rect tableau_rect2;
-    SDL_Rect tableau_rect[AMOUNT_OF_SKIN_SDL];  // rectangles pour les skins
+    SDL_Rect tableau_rect[AMOUNT_OF_SKIN_SDL];  
     SDL_Texture *music_on;
     SDL_Texture *music_off;
     SDL_Rect music_rect;
@@ -354,11 +355,13 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *fais_moi_mal;
     SDL_Rect fais_moi_mal_rect;
     SDL_Texture *skins[AMOUNT_OF_SKIN_SDL];
-    SDL_Rect skin_rects[AMOUNT_OF_SKIN_SDL];  // rectangles pour les skins
+    SDL_Rect skin_rects[AMOUNT_OF_SKIN_SDL]; 
     SDL_Texture *hover;
-    SDL_Rect hover_rect;  // rectangle pour le survol du bouton
-    SDL_Rect skin_price_rects[AMOUNT_OF_SKIN_SDL];  // rectangles pour les prix des skins
-    SDL_Rect total_money_rect;  // rectangle pour le nombre de pièces
+    SDL_Rect hover_rect; 
+    SDL_Rect skin_price_rects[AMOUNT_OF_SKIN_SDL];  
+    SDL_Rect total_money_rect;  
+    SDL_Texture *control;
+    SDL_Rect control_rect;  
 
     const Uint8* keystate;
 };

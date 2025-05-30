@@ -1,5 +1,7 @@
 #include "draw_interface.h"
 #include "main_sdl.h"
+#include <SDL2/SDL_render.h>
+#include <string.h>
 
 // Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur. Le rectangle change de taille
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
@@ -72,6 +74,7 @@ void render_title(struct Game *game, bool doom) {
         game->hardcore_rect.w = TITLE_SIZE;
         game->hardcore_rect.x = game->title_rect.x + game->title_rect.w - 75;  // centrer le texte (affichage initial
         game->hardcore_rect.y = SCREEN_HEIGHT / 2 - game->hardcore_rect.h / 2 + 20;
+        SDL_RenderCopy(game->renderer, game->control, NULL, &game->control_rect);
         SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);
         SDL_RenderCopy(game->renderer, game->subtitle_image, NULL, &game->subtitle_rect);  // sous titre
         if (doom) {
@@ -100,7 +103,6 @@ void render_interface(struct Game *game, int current_score_max, int best_score, 
 
     // affiche le titre
     render_title(game, doom);  // affiche le titre du jeu
-
 
     // Afficher l'icône dans le bouton
     if (game->music_icon && game->music_mute_icon) {
@@ -164,4 +166,8 @@ void initialize_interface(struct Game *game) {
     game->home_interface_icon_rect.h = BUTTON_SIZE;
     game->home_interface_icon_rect.w = BUTTON_SIZE;
     
+    game->control_rect.w = RECTANGLE_WIDTH/4;
+    game->control_rect.h = SCREEN_HEIGHT / 8;
+    game->control_rect.x = SCREEN_WIDTH / 2 - game->control_rect.w / 2;
+    game->control_rect.y = (SCREEN_HEIGHT - RECTANGLE_HEIGHT)/2 +  RECTANGLE_HEIGHT + 10 ; 
 }

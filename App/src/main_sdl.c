@@ -439,6 +439,11 @@ bool load_media(struct Game *game) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône hover : %s\n", IMG_GetError());
         return true;
     }
+    game->control = IMG_LoadTexture(game->renderer, "bin/images/interface/deplacement.png");
+    if (!game->control) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône control : %s\n", IMG_GetError());
+        return true;
+    }
 
     SDL_Surface *temp_surface = IMG_Load("bin/images/sprite_iso/tileset_sprite_en_mvt.png");
     // Convert the surface to a texture

@@ -802,6 +802,7 @@ START:                                // initialisation du terminal
                     my >= game.home_interface_icon_rect.y && my <= game.home_interface_icon_rect.y + game.home_interface_icon_rect.h) {
                     // Aller au menu principal
                     main_menu = true;
+                    paused = false;  // on quitte le jeu
                     auto_save_sdl(current_score, coin_collected);
                     game_running = false; 
                 }

@@ -270,7 +270,9 @@ void test_unlock_skin(struct Game *game, int chosen) {
             money -= SKIN_PRICE(chosen);  // on enlève le prix du skin
             save_sdl(MODE_COINS, money);  // on enregistre le nombre de pièces collectées
             change_skin(game, chosen);  // on change le skin du sprite principal
-            play_sound_once(game->xp_sound);  // on joue le son de déblocage du skin
+            if (chosen > 0){
+                play_sound_once(game->xp_sound);  // on joue le son de déblocage du skin
+            }
         } else {
             play_sound(game->xp_error_sound);  // on joue le son d'erreur
         }
