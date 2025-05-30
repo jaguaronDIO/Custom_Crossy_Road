@@ -621,10 +621,10 @@ START:                                // initialisation du terminal
                   }
                   if (mx >= game.ia_rect.x && mx <= game.ia_rect.x + game.ia_rect.w &&
                     my >= game.ia_rect.y && my <= game.ia_rect.y + game.ia_rect.h) {
-                    if (ia) {
-                      ia = 0;  // IA activée
+                    if (ai) {
+                      ai = 0;  // IA activée
                     } else {
-                      ia = 1;  // IA désactivée
+                      ai = 1;  // IA désactivée
                     }
                   }
                 break;
@@ -633,7 +633,7 @@ START:                                // initialisation du terminal
             }
           }
         }
-        render_main_menu(&game, mute, doom, pos_souris, ia);
+        render_main_menu(&game, mute, doom, pos_souris, ai);
       }
       else if(skin_menu){
         initialize_skin_menu(&game);
@@ -666,6 +666,7 @@ START:                                // initialisation du terminal
                 case SDL_SCANCODE_RETURN:
                   main_menu = true;
                   skin_menu = false;
+                  state_music_skin_menu = false;  // on arrête la musique du menu des skins
                 default:
                   break;
                 }
