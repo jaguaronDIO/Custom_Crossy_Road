@@ -417,7 +417,7 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_sco
     int ch;
 
     char* skins[] = { "Skin 1 🐔", "Skin 2 🦑", "Skin 3 🦐", "Skin 4 🦎", "Skin 5 🐠"};
-    int skin_prices[] = { 0, 1, 2, 3, 4};
+    int skin_prices[] = { 0, 25, 50, 75, 100};
 
     keypad(stdscr, TRUE);
     noecho();
