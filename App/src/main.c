@@ -562,7 +562,6 @@ START:                                // initialisation du terminal
                   break;
                 
                 case SDL_SCANCODE_ESCAPE:
-                  game_cleanup(&game);
                   sdl_is_running = false;
                   break;
                 case SDL_SCANCODE_RETURN:

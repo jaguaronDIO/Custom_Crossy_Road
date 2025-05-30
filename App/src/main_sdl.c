@@ -158,6 +158,7 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     Mix_FreeMusic(game->doom_music);
     Mix_FreeMusic(game->menu_music);
     Mix_FreeMusic(game->game_music);
+    Mix_FreeMusic(game->skin_menu_music);
     Mix_FreeChunk(game->bell_sound);
     Mix_FreeChunk(game->bell_tram_sound);
     Mix_FreeChunk(game->klaxon_sound);

@@ -205,7 +205,7 @@ typedef struct {
 
 
 // Pour les skins
-#define UNIT_PRICE 2
+#define UNIT_PRICE 25
 #define SKIN_PRICE(i) i*UNIT_PRICE
 #define AMOUNT_OF_SKIN_SDL 6  // nombre de skins disponibles
 #define SKIN_CKICKEN 0
