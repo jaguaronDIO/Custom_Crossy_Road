@@ -111,13 +111,14 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     mvprintw(start_y + 6, right_x, "x : quitter");
 
 
-    if (current_score > best_score) {
-        mvprintw(start_y + 10, right_x, "Score: %d", current_score);
-        mvprintw(start_y + 11, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
-    } else {
-        mvprintw(start_y + 10, right_x, "Meilleur Score: %d", best_score);
-        mvprintw(start_y + 11, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
+    if (current_score<0){
+      mvprintw(start_y + 10, right_x, "Score: 0");
+    } else{
+      mvprintw(start_y + 10, right_x, "Score: %d", current_score);
     }
+    mvprintw(start_y + 11, right_x, "Meilleur Score (hors IA): %d", best_score);
+    mvprintw(start_y + 12, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
+    
 
     refresh();
 }
@@ -198,7 +199,6 @@ int is_equal(char array1[], char array2[], int length) {
 // ----------------
 
 
-// Active l'écran alternatif (plein écran terminal)
 void enable_alternate_screen(void) {
   // Active l'écran alternatif et place le curseur en haut à gauche
   if (isatty(STDOUT_FILENO)) {
@@ -207,7 +207,6 @@ void enable_alternate_screen(void) {
   }
 }
 
-// Désactive l'écran alternatif
 void disable_alternate_screen(void) {
   if (isatty(STDOUT_FILENO)) {
       printf("\033[?1049l");
@@ -215,14 +214,12 @@ void disable_alternate_screen(void) {
   }
 }
 
-// Vérifie si une commande existe dans le PATH
 int command_exists(const char *cmd) {
   char buffer[256];
   snprintf(buffer, sizeof(buffer), "command -v '%s' >/dev/null 2>&1", cmd);
   return system(buffer) == 0;
 }
 
-// Récupère la taille du terminal (lignes, colonnes)
 void get_terminal_size(int *rows, int *cols) {
   struct winsize w;
   if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0 && w.ws_row > 0 && w.ws_col > 0) {
@@ -234,7 +231,6 @@ void get_terminal_size(int *rows, int *cols) {
   }
 }
 
-// Détecte si le terminal est probablement en plein écran
 int is_probably_fullscreen(void) {
   int rows, cols;
   get_terminal_size(&rows, &cols);
@@ -244,7 +240,6 @@ int is_probably_fullscreen(void) {
 
 void try_fullscreen(void) {
   if (is_probably_fullscreen()) {
-      printf("[Info] Terminal en plein écran.\n");
       return;
   }
 #if defined(__APPLE__)
@@ -280,7 +275,7 @@ void exit_fullscreen(void) {
   #else
       printf("[Info] Sortie plein écran automatique non supportée sur cette plateforme.\n");
   #endif
-  }
+}
 
 void leave_game(void){
   // Quitte le mode terminal et le plein écran

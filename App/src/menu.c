@@ -79,7 +79,7 @@ char print_death_screen(int best_score, int current_score, int start_game) {
     }
 }
 
-int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_score) {
+int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_score,int player_mode) {
     int ch;
     int mode_selection = 0;  // 0 = Humain, 1 = IA
     int skin_selection = 0;  // 0 = Skin 1, 1 = Skin 2, 2 = Skin 3
@@ -144,7 +144,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_s
         char* line3 = "🏪 Appuyez sur 'b' pour la boutique 🏪";
         char* line4 = "★ Appuyez sur 'r' pour revenir au choix du support ★";
         char* line5 = "❌ Appuyez sur 'x' pour quitter ❌";
-        char* line6 = "Meilleur score  :  ";
+        char* line6 = "Meilleur score (hors IA) :  ";
 
         mvprintw(start_y + logo_height + 4, (cols - strlen(line1)) / 2, "%s", line1);
         mvprintw(start_y + logo_height + 5, (cols - strlen(line2)) / 2, "%s", line2);
@@ -155,7 +155,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_s
 
 
         char coin_line[100];
-        snprintf(coin_line, sizeof(coin_line), "💰 Pièces possédées : %d", *coins);        
+        snprintf(coin_line, sizeof(coin_line), "💰 Pièces possédées : %d 💰", *coins);        
         mvprintw(start_y + logo_height + 10, (cols - strlen(coin_line)) / 2, "%s", coin_line);
 
 
@@ -233,7 +233,7 @@ int print_start_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN], int* best_s
         } else if (ch == 'r') {
             return 1000;                // retour au menu de sélection
         } else if (ch == 'b') {
-            print_shop_menu(coins, possessed_skin,best_score);
+            print_shop_menu(coins, possessed_skin,best_score,player_mode);
         }
     }
 }                                                                              
@@ -408,7 +408,7 @@ int print_mode_menu(void) {
     return mode_sdl;
 }
 
-int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score) {
+int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score, int player_mode) {
     int skin_selection = 0;
     int ch;
 

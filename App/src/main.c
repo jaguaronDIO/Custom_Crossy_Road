@@ -12,11 +12,12 @@ int current_score_max = 0;  // Score maximum actuel
 int best_score = 0;  // Meilleur score
 int money = 0;  // Nombre de pièces
 int mode_sdl = 0;  // Mode SDL (0 pour terminal, 1 pour SDL)
-
+ 
 // pour mode terminal
 int game_over = 0;  // Variable pour savoir si le jeu est terminé
 int exit_game = 0;  // Variable pour savoir si le jeu doit quitter
 int start_game = 0;  // Variable pour savoir si le jeu doit commencer
+int ia_best_score = 0;  // Meilleur score de l'IA
 
 // pour mode sdl
 bool mute = false;  // Variable pour savoir si le son est coupé ou non
@@ -94,7 +95,7 @@ START:                                // initialisation du terminal
     possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
     int coin_collected = 0;
 
-    load_or_init_data("log.txt");        // actualise les valeurs des skins_possédés et des pièces                            
+    load_or_init_data("log.txt", possessed_skin, &coin_collected, &best_score);        // actualise les valeurs des skins_possédés et des pièces                            
 
 
     clear();
@@ -109,7 +110,7 @@ START:                                // initialisation du terminal
       gettimeofday(&current_time, NULL);
 
     while (!start_game) {
-        int menu_value = print_start_menu(&coin_collected, possessed_skin,&best_score);
+        int menu_value = print_start_menu(&coin_collected, possessed_skin,&best_score,player_mode);
 
         if (menu_value/1000==1){goto START;}
         
@@ -240,14 +241,30 @@ START:                                // initialisation du terminal
               coin_map[x][y]=0;
             }
 
-          if (ch == 'z') {
-            current_score++;
-            if (current_score > best_score) {
-              best_score = current_score;
+          if (player_mode==0){
+              if (ch == 'z') {
+                current_score++;
+              if (current_score > best_score) {
+                best_score = current_score;
+              }
+            }
+            else if (ch == 's') {
+              current_score--;
             }
           }
-          else if (ch == 's') {
-            current_score--;
+
+
+          else if (player_mode ==1) {
+              if (ch == 'z') {
+                current_score++;
+              if (current_score > ia_best_score) {
+                ia_best_score = current_score;
+              }
+            }
+            else if (ch == 's') {
+              current_score--;
+            }           
+          
           }
         }
         if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
@@ -255,19 +272,19 @@ START:                                // initialisation du terminal
         }
 
         // gestion de la difficulté
-        if (best_score > 250) {
+        if (best_score > 250 || ia_best_score>250) {
           background_speed = 1;
         }
-        else if (best_score > 200) {
+        else if (best_score > 200 || ia_best_score>200) {
           difficulty = 2;
         }
-        else if (best_score > 150) {
+        else if (best_score > 150 || ia_best_score>150) {
           background_speed = 2;
         }
-        else if (best_score > 100) {
+        else if (best_score > 100 || ia_best_score>100) {
           difficulty = 1;
         }
-        else if (best_score > 50) {
+        else if (best_score > 50 || ia_best_score>50) {
           background_speed = 3;
         }
 
