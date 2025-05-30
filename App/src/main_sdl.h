@@ -204,21 +204,22 @@ typedef struct {
 
 
 // Pour les skins
-#define SKIN_CKICKEN 1
-#define SKIN_AXOLOTL 2
-#define SKIN_FOX 3
-#define SKIN_PARROT 4
-#define SKIN_BEE 5
-#define SKIN_FROG 6
-#define SKIN_DOOM_GUY 7
+#define AMOUNT_OF_SKIN_SDL 6  // nombre de skins disponibles
+#define SKIN_CKICKEN 0
+#define SKIN_AXOLOTL 1
+#define SKIN_FOX 2
+#define SKIN_PARROT 3
+#define SKIN_BEE 4
+#define SKIN_FROG 5
+#define SKIN_DOOM_GUY 6
 
 #define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset principal
+#define SPRITESET_PATH_1 "bin/images/sprite_iso/spriteset_1.png"  // chemin vers un autre spriteset
 #define SPRITESET_PATH_2 "bin/images/sprite_iso/spriteset_2.png"  // chemin vers un autre spriteset
 #define SPRITESET_PATH_3 "bin/images/sprite_iso/spriteset_3.png"  // chemin vers un autre spriteset
 #define SPRITESET_PATH_4 "bin/images/sprite_iso/spriteset_4.png"  // chemin vers un autre spriteset
 #define SPRITESET_PATH_5 "bin/images/sprite_iso/spriteset_5.png"  // chemin vers un autre spriteset
 #define SPRITESET_PATH_6 "bin/images/sprite_iso/spriteset_6.png"  // chemin vers un autre spriteset
-#define SPRITESET_PATH_7 "bin/images/sprite_iso/spriteset_7.png"  // chemin vers un autre spriteset
 // ---------------------------------------------------
 
 
@@ -349,6 +350,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *hover;
     SDL_Rect hover_rect;  // rectangle pour le survol du bouton
     SDL_Rect skin_price_rects[6];  // rectangles pour les prix des skins
+    SDL_Texture *skins[6];
 
     const Uint8* keystate;
 };

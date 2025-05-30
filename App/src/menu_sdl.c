@@ -73,9 +73,8 @@ void render_skin_menu(struct Game *game, int chosen) {
     SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);  // on affiche le titre
     SDL_RenderCopy(game->renderer, game->home_menu_icon, NULL, &game->home_menu_icon_rect);
     SDL_Rect character = {0, SPRITESET_HEIGHT, SPRITESET_WIDTH, SPRITESET_HEIGHT};
-    for (int i = 0; i < game->current_ind_max_animation; i++) {  // on affiche le sprite principal
-        change_skin(game, i);
-        SDL_RenderCopy(game->renderer, game->spriteset_image, &character, &game->skin_rects[i]);
+    for (int i = 0; i < AMOUNT_OF_SKIN_SDL; i++) {  // on affiche le sprite principal
+        SDL_RenderCopy(game->renderer, game->skins[i], &character, &game->skin_rects[i]);
     }    
     SDL_RenderCopy(game->renderer, game->tableau, NULL, &game->tableau_rect[chosen]);  // on affiche le bouton nouvelle partie
     

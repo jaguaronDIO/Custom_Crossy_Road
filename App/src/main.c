@@ -683,18 +683,19 @@ START:                                // initialisation du terminal
                   break;
                 
                 case SDL_SCANCODE_RIGHT:
-                  chosen = (chosen+1)%(AMOUNT_OF_SKIN+1);
+                  chosen = (chosen+1)%(AMOUNT_OF_SKIN_SDL);
                   break;
                 case SDL_SCANCODE_LEFT:
-                  chosen = (AMOUNT_OF_SKIN + chosen)%(AMOUNT_OF_SKIN+1);
+                  chosen = (AMOUNT_OF_SKIN_SDL + chosen -1)%(AMOUNT_OF_SKIN+1);
                   break;
                 case SDL_SCANCODE_UP:
-                  chosen = (AMOUNT_OF_SKIN + chosen - 3)%(AMOUNT_OF_SKIN+1);  // on remonte au premier bouton
+                  chosen = (AMOUNT_OF_SKIN_SDL + chosen - 3)%(AMOUNT_OF_SKIN+1);  // on remonte au premier bouton
                   break;
                 case SDL_SCANCODE_DOWN:
-                  chosen = (chosen + 3)%(AMOUNT_OF_SKIN+1);  // on descend au bouton suivant
+                  chosen = (chosen + 3)%(AMOUNT_OF_SKIN_SDL);  // on descend au bouton suivant
                   break;
                 case SDL_SCANCODE_RETURN:
+                  change_skin(&game, chosen);
                   main_menu = true;
                   skin_menu = false;
                   state_music_skin_menu = false;  // on arrête la musique du menu des skins
@@ -712,7 +713,6 @@ START:                                // initialisation du terminal
                       my >= game.skin_rects[i].y && my <= game.skin_rects[i].y + game.skin_rects[i].h) {
                     chosen = i;
                     change_skin(&game, chosen);
-                    save_sdl(MODE_SKIN, chosen);  // sauvegarder le skin choisi
                   }
               }
               if (mx >= game.home_menu_icon_rect.x && mx <= game.home_menu_icon_rect.x + game.home_menu_icon_rect.w &&

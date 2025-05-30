@@ -1,5 +1,6 @@
 #include "main_sdl.h"
 #include "main_aux.h"
+#include <SDL2/SDL_image.h>
 #include <SDL2/SDL_mixer.h>
 #include <SDL2/SDL_surface.h>
   
@@ -50,26 +51,26 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
     SDL_Surface *surface = NULL;
     if (skin == 0) {
         surface = IMG_Load(SPRITESET_PATH);
-        game->current_skin = 0;
+        game->current_skin = SKIN_CKICKEN;
     }
     else if (skin == 1) {
-        surface = IMG_Load(SPRITESET_PATH_2);
-        game->current_skin = 1;
+        surface = IMG_Load(SPRITESET_PATH_1);
+        game->current_skin = SKIN_AXOLOTL;
     } else if (skin == 2) {
-        surface = IMG_Load(SPRITESET_PATH_3);
-        game->current_skin = 2;
+        surface = IMG_Load(SPRITESET_PATH_2);
+        game->current_skin = SKIN_FOX;
     } else if (skin ==3) {
-        surface = IMG_Load(SPRITESET_PATH_4);
-        game->current_skin = 3;
+        surface = IMG_Load(SPRITESET_PATH_3);
+        game->current_skin = SKIN_PARROT;
     } else if (skin == 4) {
-        surface = IMG_Load(SPRITESET_PATH_5);
-        game->current_skin = 4;
+        surface = IMG_Load(SPRITESET_PATH_4);
+        game->current_skin = SKIN_BEE;
     } else if (skin == 5) {
-        surface = IMG_Load(SPRITESET_PATH_6);
-        game->current_skin = 5;
+        surface = IMG_Load(SPRITESET_PATH_5);
+        game->current_skin = SKIN_FROG;
     } else if (skin == 6) {
-        surface = IMG_Load(SPRITESET_PATH_7);
-        game->current_skin = 6;
+        surface = IMG_Load(SPRITESET_PATH_6);
+        game->current_skin = SKIN_DOOM_GUY;
     }
     game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, surface);
     game->current_ind_max_animation = IND_MAX_ANIMATION;
@@ -139,6 +140,10 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     SDL_DestroyTexture(game->ia_off);
     SDL_DestroyTexture(game->skin_menu_doom);
     SDL_DestroyTexture(game->hover);
+    for (int i = 0; i < AMOUNT_OF_SKIN_SDL; i++) {
+        SDL_DestroyTexture(game->skins[i]);
+    }
+
 
 
     SDL_DestroyRenderer(game->renderer);
@@ -251,7 +256,15 @@ bool sdl_initialize(struct Game *game) {  // Initialisation des éléments de sd
 
 bool load_media(struct Game *game) {
     // images ----------------------------------------------------------------
-    game->tileset = IMG_LoadTexture(game->renderer, TILESET_PATH);
+
+    game->skins[0] = IMG_LoadTexture(game->renderer, SPRITESET_PATH);
+    game->skins[1] = IMG_LoadTexture(game->renderer, SPRITESET_PATH_1);
+    game->skins[2] = IMG_LoadTexture(game->renderer, SPRITESET_PATH_2);
+    game->skins[3] = IMG_LoadTexture(game->renderer, SPRITESET_PATH_3);
+    game->skins[4] = IMG_LoadTexture(game->renderer, SPRITESET_PATH_4);
+    game->skins[5] = IMG_LoadTexture(game->renderer, SPRITESET_PATH_5);
+
+        game->tileset = IMG_LoadTexture(game->renderer, TILESET_PATH);
     if (!game->tileset) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return true;
