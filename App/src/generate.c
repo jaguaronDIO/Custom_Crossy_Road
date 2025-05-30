@@ -20,7 +20,7 @@ void generate_forest(char *line){
             ITH_STATIC_ELEMENT(line, i) = '#'; // la case est une herbe
         }
     }
-} 
+}  
 
 void generate_waterlily(char *line){
     // génère une ligne statique pour le game_state avec de l'eau et des nénuphars
@@ -100,18 +100,11 @@ void generate_train(char* line, char direction, int global_speed){
     TRAIN_SPEED(line) = global_speed; // vitesse du train
 }
 
-void generate_line(char* line, int proba_road, int proba_river, int proba_train, int proba_forest){
+void generate_line(char* line, int proba_road, int proba_river, int proba_train, int proba_forest, char direction){
     // génère complètement aléaoirement une ligne pour le game_state
     // les différentes proba correspondent aux probabiltés qu'une ligne de ce type soit générée
     // elles sont comprises entre 0 et 100 et ce qu'il reste de leur addition retirée à 100 est la proba_waterlily
     int randint = rand()%2;
-    char direction;
-    if (randint == 0){
-        direction = 'd';
-    }
-    else {
-        direction = 'g';
-    }
     randint = rand()%3;
     int speed = 15 - 3*randint;
     int global_speed = 0;
@@ -150,56 +143,76 @@ void generate_line(char* line, int proba_road, int proba_river, int proba_train,
     }
 }
 
-void generate_new_line(char* under_line, char* line, int difficulty){
+void generate_new_line(char* under_line, char* line, int difficulty, bool static_mode){
     // crée une nouvelle ligne en prenant en compte celle d'en dessous
     // et place éventuellement une pièce sur une ligne de forêt
+    char direction = 'd'; // direction par défaut
+    if (IS_DYNAMIC(under_line)) { // on prend la direction inverse
+        if (IS_ROAD(under_line) && ROAD_DIRECTION(under_line) == 'd') {
+            direction = 'g'; 
+        }
+        else if (IS_RIVER(under_line) && RIVER_DIRECTION(under_line) == 'd') {
+            direction = 'g'; 
+        }
+        else if (IS_TRAIN(under_line) && TRAIN_DIRECTION(under_line) == 'd') {
+            direction = 'g'; 
+        }
+    }
 
+    if (static_mode) {
+        generate_forest(line); // si on est en mode statique, on génère une ligne de forêt
+        ITH_STATIC_ELEMENT(line, 5) = '#'; // on garanti qu'il y a de l'herbe au milieu
+        LINE_STATE(line) = 's'; // la ligne est statique
+        return;
+    }
+
+    // génération normale
     if (difficulty == 0) {
         if (IS_FOREST(under_line)) {
-            generate_line(line, 35, 4, 4, 50);
+            generate_line(line, 35, 4, 4, 50, direction);
         }
         else if (IS_ROAD(under_line)) {
-            generate_line(line, 40, 4, 4, 45);
+            generate_line(line, 40, 4, 4, 45, direction);
         }
         else if (IS_TRAIN(under_line)) {
-            generate_line(line, 35, 4, 14, 40);
+            generate_line(line, 35, 4, 14, 40, direction);
         }
         else {
-            generate_line(line, 5, 20, 5, 30);
+            generate_line(line, 5, 20, 5, 30, direction);
         }
     }
     else if (difficulty == 1) {
         if (IS_FOREST(under_line)) {
-            generate_line(line, 50, 6, 6, 35);
+            generate_line(line, 50, 6, 6, 35, direction);
         }
         else if (IS_ROAD(under_line)) {
-            generate_line(line, 45, 6, 6, 40);
+            generate_line(line, 45, 6, 6, 40, direction);
         }
         else if (IS_TRAIN(under_line)) {
-            generate_line(line, 40, 4, 18, 35);
+            generate_line(line, 40, 4, 18, 35, direction);
         }
         else {
-            generate_line(line, 30, 40, 5, 5);
+            generate_line(line, 30, 40, 5, 5, direction);
         }
     }
     else if (difficulty == 2) {
         if (IS_FOREST(under_line)) {
-            generate_line(line, 80, 4, 4, 10);
+            generate_line(line, 80, 4, 4, 10, direction);
         }
         else if (IS_ROAD(under_line)) {
-            generate_line(line, 90, 4, 3, 2);
+            generate_line(line, 90, 4, 3, 2, direction);
         }
         else if (IS_TRAIN(under_line)) {
-            generate_line(line, 30, 15, 50, 4);
+            generate_line(line, 30, 15, 50, 4, direction);
         }
         else{
-            generate_line(line, 10, 80, 5, 1);
+            generate_line(line, 10, 80, 5, 1, direction);
         }
     }
 
 }
 
-void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength], int difficulty,char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
+void generate_start_board(int xlength, int ylength, char game_state[xlength][ylength], int difficulty, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]){
     // génère le game_state de départ
     for (int i = xlength-1; i >= 0; i = i-1 ) {
         if (i >= 4) {
@@ -213,7 +226,7 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
 
         }
         else {
-            generate_new_line(game_state[i+1], game_state[i], difficulty);
+            generate_new_line(game_state[i+1], game_state[i], difficulty, false);
         }
     }
 

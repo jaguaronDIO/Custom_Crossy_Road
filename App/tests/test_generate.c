@@ -1,8 +1,10 @@
-#include "../src/generate.h"
-#include <stdio.h>
-#include <assert.h>
-#include "../src/array.h"
 #include "test_generate.h"
+
+
+
+
+
+
 
 void test_generate_forest(void) {
   char line[11];
@@ -12,7 +14,7 @@ void test_generate_forest(void) {
   for (int i = 1; i < 11; i++) {
     assert(line[i] == '|' || line[i] == '#' || line[i] == 'o');
   }
-}
+} 
 
 void test_generate_waterlily(void) {
   char line[11];
@@ -75,7 +77,7 @@ void test_generate_train(void) {
   generate_train(line, direction, speed);
 
   assert(line[0] == 'd' && line[1] == 't' && line[2] == direction &&
-         line[3] >= 0 && line[3] <= 20 && // Timer valide
+         line[3] >= 0 &&                  // Timer valide (plus que 20 sinon la ligne change)
          line[4] == -1 &&                 // Position initiale
          line[5] == speed);               // Vitesse
 }
@@ -97,9 +99,9 @@ void test_generate_line(char line[11]) {
 
 void test_generate_new_line(void) {
   char under_line[11];
-  generate_line(under_line, 20, 20, 20, 20);
+  generate_line(under_line, 20, 20, 20, 20, 'd'); 
   char line[11];
-  generate_new_line(under_line, line, 1);
+  generate_new_line(under_line, line, 1, false);
   test_generate_line(line);
 }
 
@@ -107,8 +109,9 @@ void test_generate_start_board(void) {
   int xlength = 10;
   int ylength = 11;
   char game_state[xlength][ylength];
+  int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS] = {{0}};
 
-  generate_start_board(xlength, ylength, game_state, 1);
+  generate_start_board(xlength, ylength, game_state, 1, coin_map);
   char first_line[] = {'s', '|', '#', '#', '#', '#', '#', '#', '#', '#', '|'};
 
   for (int i = 0; i < 10; i++) {
@@ -141,7 +144,7 @@ void test_generate(void) {
   printf("OK\n");
   printf("- Test de generate_line : ");
   char line[11];
-  generate_line(line, 20, 20, 20, 20);
+  generate_line(line, 20, 20, 20, 20,'d');
   test_generate_line(line);
   printf("OK\n");
   printf("- Test de generate_new_line : ");

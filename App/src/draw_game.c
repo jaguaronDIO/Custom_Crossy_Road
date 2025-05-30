@@ -1,4 +1,5 @@
 #include "draw_game.h"
+#include "create_print.h"
 #include "generate.h"
 #include "main_loop.h"
 #include "main_sdl.h"
@@ -51,7 +52,7 @@ void render_ground(struct Game *game, int *tiles, int y_offset, int x_offset) {
 }
 
 // Fonction pour afficher le sprite statique d'une case
-void render_static_sprite(struct Game *game, int line, int col, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]) {
+void render_static_sprite(struct Game *game, int line, int col, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     int ind_gs_j = col - THRESHOLD + 1;  // indice de la matrice game_state correspond à la case. + 1 car on enlève la première colonne pour le game_state qui dit uniquement si ligne statique ou dynamique.
 
     if (game_state[line][ind_gs_j] == 'o') {  // rocher
@@ -83,6 +84,17 @@ void render_static_sprite(struct Game *game, int line, int col, char game_state[
         tree_rect.y = (line * TILE_MOD_HEIGHT) - (TREE_HEIGHT - TILE_MOD_HEIGHT);
         SDL_RenderCopyEx(game->renderer, game->tree, NULL, &tree_rect, COUNTER_ROTATION_SPRITE, NULL, SDL_FLIP_NONE);
     }
+
+    // Pour les pièces
+    if (coin_map[line][col - THRESHOLD]) {  // si il y a une pièce
+        SDL_Rect coin_rect = game->coin_rect;
+        coin_rect.w = COIN_WIDTH;
+        coin_rect.h = COIN_HEIGHT;
+        coin_rect.x = (col * TILE_MOD_WIDTH) - ((COIN_WIDTH - TILE_MOD_WIDTH) / 2);
+        coin_rect.y = (line * TILE_MOD_HEIGHT) - ((COIN_HEIGHT - TILE_MOD_HEIGHT) / 2);
+    
+        SDL_RenderCopy(game->renderer, game->coin_image, NULL, &coin_rect);
+    }
 }
 
 void render_main_sprite(struct Game *game) {
@@ -108,69 +120,27 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
     // en fonction de la vitesse de l'objet, du temps écoulé depuis qu'il est à cette position dans le game state et la direction
     // dans laquelle il va.
     if (IS_TRAIN(game_line)) {
+        dest_rect.x = 50000;  // train en dehors de l'écran
         src_rect.x = TRAIN_POS;
         src_rect.w = TRAIN_LENGHT;
-        dest_rect.w = MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
-        dest_rect.h = TILE_MOD_HEIGHT * 2;
-        dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
+        dest_rect.w = 2*MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
+        dest_rect.h = TILE_MOD_HEIGHT * 2 * 2;
+        dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP - TILE_MOD_HEIGHT;
 
-        int timer = TRAIN_TIMER(game_line);
+        //int timer = TRAIN_TIMER(game_line);
         int train_offset = 2*speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line, background_speed);  // offset vitesse train. x2 car le train bouge de 2 cases par 2 en y
 
         if (TRAIN_DIRECTION(game_line) == 'd') {
-             if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
-                // Pré-affichage du train à gauche, hors de la fenêtre
-                // Le train commence à -dest_rect.w (hors écran) et arrive à 0 (entrée de la fenêtre)
-                float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
-                dest_rect.x = RECTANGLE_TOP_LEFT_X - dest_rect.w + (int)(ratio * dest_rect.w) + train_offset;
-                dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
-
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
-
-                return; // On ne fait rien d'autre sur cette ligne (éviter double affichage)
-            }
 
             if (TRAIN_HEAD_POSITION(game_line) != -1) {  // le train est sur la ligne
                 // Nouveau train : on réinitialise la position de sortie
-                train_exit_pos_line[i_line] = -1;
-                dest_rect.x = (TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH + train_offset;
-            } else {  // le train n'est pas sur la ligne ou doit sortir
-                if (train_exit_pos_line[i_line] == -1) {  // le train n'est pas encore sorti
-                    train_exit_pos_line[i_line] = RECTANGLE_BOTTOM_RIGHT_X;  // position actuelle
-                } else {
-                    train_exit_pos_line[i_line] += train_offset;  // le train continue à avancer
-                }
-                dest_rect.x = train_exit_pos_line[i_line];
+                dest_rect.x = (TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH + train_offset - 2*MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
             }
          } else {  // si le train va vers la gauche
-            if ((timer > 0 && timer <= PRE_DRAW_TRAIN) || (timer == 0 && TRAIN_HEAD_POSITION(game_line) == -1)) {
-                // Pré-affichage du train à droite
-                float ratio = (float)(PRE_DRAW_TRAIN - timer) / PRE_DRAW_TRAIN;
-                dest_rect.x = RECTANGLE_BOTTOM_RIGHT_X + dest_rect.w - (int)(ratio * dest_rect.w) - train_offset;
-
-                dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP;
-
-                SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + TRAIN_ROTATION, NULL, SDL_FLIP_NONE);
-
-                return;
-            }
 
             if (TRAIN_HEAD_POSITION(game_line) != -1) {
                 // Nouveau train : on réinitialise la position de sortie
-                train_exit_pos_line[i_line] = -1;
                 dest_rect.x = (MATRIX_WIDTH_ACCESS-1 - TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH - train_offset;
-             } else {
-                if (train_exit_pos_line[i_line] == -1) {
-                    train_exit_pos_line[i_line] = RECTANGLE_TOP_LEFT_X - dest_rect.w;  // position actuelle
-                } else {
-                    train_exit_pos_line[i_line] -= train_offset;
-                }
-                
-                dest_rect.x = train_exit_pos_line[i_line];
-            }
-
-            if (timer > PRE_DRAW_TRAIN) {
-                dest_rect.w = 0;  // on ne veut pas afficher le train 
             }
         }
 
@@ -198,18 +168,45 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         int iter;
         for (int i = RIVER_TRUNK_NUMBER(game_line) - 1; i >= 0 ; i--){
             if (RIVER_DIRECTION(game_line) == 'd'){
-                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i) + 1;  // indice dans la ligne où il y a un morceau de bûche
+                iter = RIVER_ITH_TRUNK_POSITION(game_line, i) - RIVER_ITH_TRUNK_SIZE(game_line, i);  // indice dans la ligne où il y a un morceau de bûche
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
+                    dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + TILE_MOD_WIDTH/2;
                     
-                    dest_rect.x = (iter + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) - 3*(TILE_WIDTH/2 - SPRITE_WIDTH/2);
-                
+
+                    // Calcul de la transparence
+                    Uint8 alpha = 255;
+                    int pos_log = iter + 1;
+                    if (pos_log >= MATRIX_WIDTH_ACCESS - 1) {  // disparition en fondu
+                        if (pos_log >= MATRIX_WIDTH_ACCESS) {
+                            alpha = 0;
+                        } else {
+                            int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
+                            alpha = (Uint8)(255 - sp);
+                            if (alpha < 0) {alpha = 0;}
+                        }
+                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
+                    }
+                    if (pos_log <= -THRESHOLD + 1) {  // apparition en fondu
+                        if (pos_log <= -THRESHOLD) {
+                            alpha = 0;
+                        } else {
+                            int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
+                            alpha = (Uint8)(50 + sp);
+                            if (alpha > 255) {alpha = 255;}
+                        }
+                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
+                    }
+
+                    // affichage normal
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
+                    // Réinitialiser l'alpha pour les autres morceaux
+                    SDL_SetTextureAlphaMod(game->spriteset, 255);
+                    
                     if (x == i_line) {
                         game->on_trunk = true;  // le joueur est sur un tronc
-                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH   + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) - 2*(TILE_WIDTH/2 - SPRITE_WIDTH/2); 
-
+                        game->offset_trunk = (y + THRESHOLD)*TILE_MOD_WIDTH + speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) - SPRITE_WIDTH/4; 
                     }
 
                     iter ++;  // on incrémente l'indice pour le prochain morceau de bûche
@@ -220,13 +217,41 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                 for (int j = RIVER_ITH_TRUNK_SIZE(game_line, i) - 1; j >= 0 ; j--){
                     dest_rect.y = i_line * TILE_MOD_HEIGHT;
                     
-                    dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + (TILE_WIDTH/2 - SPRITE_WIDTH/2);
+                    dest_rect.x = (MATRIX_WIDTH_ACCESS - 1 - iter + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + TILE_MOD_WIDTH/2;
+
+                    // Calcul de la transparence pour les bûches de gauche
+                    Uint8 alpha = 255;
+                    int pos_log = MATRIX_WIDTH_ACCESS - iter;
+                    if (pos_log <= 1) {  // disparition en fondu
+                        if (pos_log <= 0) {
+                            alpha = 0;
+                        } else {
+                            int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
+                            alpha = (Uint8)(255 - sp);
+                            if (alpha < 0) {alpha = 0;}
+                        }
+                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
+                    }
+                    if (pos_log >= MATRIX_WIDTH_ACCESS) {  // apparition en fondu
+                        if (pos_log >= MATRIX_WIDTH_ACCESS + 1) {
+                            alpha = 0;
+                        } else {
+                            int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
+                            alpha = (Uint8)(50 + sp);
+                            if (alpha > 255) {alpha = 255;}
+                        }
+                        SDL_SetTextureAlphaMod(game->spriteset, alpha);
+                    }
 
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, -ROTATION_GROUND + LOG_ROTATION, NULL, SDL_FLIP_NONE);
 
+                    // Réinitialiser l'alpha pour les autres morceaux
+                    SDL_SetTextureAlphaMod(game->spriteset, 255);
+
+
                     if (x == i_line) {
                         game->on_trunk = true;  // le joueur est sur un tronc
-                        game->offset_trunk = (y+THRESHOLD)*TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + 2*(TILE_WIDTH/2 - SPRITE_WIDTH/2); 
+                        game->offset_trunk = (y + THRESHOLD)*TILE_MOD_WIDTH - speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed) + SPRITE_WIDTH; 
                     }
 
                     iter --;
@@ -335,6 +360,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].save[ind].x_save = MATRIX_WIDTH_ACCESS - 2;
                     }
                 } else {
+                    dest_rect.x -= TILE_MOD_WIDTH/2; // pour recentrer la voiture sur la case
                     // Rendu des voitures normales
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                     
@@ -377,7 +403,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     save_exit_rects[i_line].save[k].rect.x = (save_exit_rects[i_line].save[k].x_save + THRESHOLD) * TILE_MOD_WIDTH + speed_sprite(ROAD_SPEED(game_line), i_line, clock_line, background_speed);
 
                     // Vérifier si la voiture est complètement hors de l'écran ou entre dans la zone jouable
-                    if (save_exit_rects[i_line].save[k].rect.x > RECTANGLE_BOTTOM_RIGHT_X + TILE_MOD_WIDTH || save_exit_rects[i_line].save[k].x_save == 0) {
+                    if (save_exit_rects[i_line].save[k].rect.x > RECTANGLE_BOTTOM_RIGHT_X + TILE_MOD_WIDTH || (save_exit_rects[i_line].save[k].x_save < 9 && save_exit_rects[i_line].save[k].x_save >= 0)) {
                         // Supprimer complètement la voiture de la structure
                         for (int m = k; m < save_exit_rects[i_line].count - 1; m++) {
                             save_exit_rects[i_line].save[m] = save_exit_rects[i_line].save[m + 1]; // Décaler les voitures suivantes
@@ -385,9 +411,15 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].count--; // Réduire le compteur
                         k--; // Réajuster l'indice après suppression
                     } else {
+                        save_exit_rects[i_line].save[k].rect.x -= TILE_MOD_WIDTH/2; // pour recentrer la voiture sur la case
                         // Rendu de la voiture
                         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);;
-
+                        
+                        if (condition_check) {
+                            if (check_collision_with_player(game, &save_exit_rects[i_line].save[k].rect) == true) {
+                                game->dead = true;  // le joueur est mort
+                            }
+                        }
                     }
                 }
             }
@@ -481,6 +513,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].save[ind].x_save = 1;
                     }
                 } else {
+                    dest_rect.x += TILE_MOD_WIDTH/2; // pour recentrer la voiture sur la case
                     // Rendu de la voiture
                     SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &dest_rect, rotation, NULL, SDL_FLIP_NONE);
                     
@@ -523,7 +556,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                     save_exit_rects[i_line].save[k].rect.x = (save_exit_rects[i_line].save[k].x_save + THRESHOLD) * TILE_MOD_WIDTH - speed_sprite(ROAD_SPEED(game_line), i_line, clock_line, background_speed);
 
                     // Vérifier si la voiture est complètement hors de l'écran ou entre dans la zone jouable
-                    if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X + - 5*TILE_MOD_WIDTH || save_exit_rects[i_line].save[k].x_save == 9) {
+                    if (save_exit_rects[i_line].save[k].rect.x < RECTANGLE_TOP_LEFT_X + - 5*TILE_MOD_WIDTH || (save_exit_rects[i_line].save[k].x_save <= 9 && save_exit_rects[i_line].save[k].x_save > 0)) {
                         // Supprimer complètement la voiture de la structure
                         for (int m = k; m < save_exit_rects[i_line].count - 1; m++) {
                             save_exit_rects[i_line].save[m] = save_exit_rects[i_line].save[m + 1]; // Décaler les voitures suivantes
@@ -531,13 +564,15 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         save_exit_rects[i_line].count--; // Réduire le compteur
                         k--; // Réajuster l'indice après suppression
                     } else {
+                        save_exit_rects[i_line].save[k].rect.x += TILE_MOD_WIDTH/2; // pour recentrer la voiture sur la case
                         // Rendu de la voiture
                         SDL_RenderCopyEx(game->renderer, game->spriteset, &src_rect, &save_exit_rects[i_line].save[k].rect, rotation, NULL, SDL_FLIP_NONE);
                         
-                        // Affichage de la hitbox de la voiture
-                        // SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255);
-                        // SDL_RenderDrawRect(game->renderer, &save_exit_rects[i_line].save[k].rect);
-                        // render_rect_sprites_debug(game->renderer, game, 0);
+                        if (condition_check) {
+                            if (check_collision_with_player(game, &save_exit_rects[i_line].save[k].rect) == true) {
+                                game->dead = true;  // le joueur est mort
+                            }
+                        }
 
                     }
                 }
@@ -563,7 +598,7 @@ void render_light(struct Game *game, int i_line, int timer) {
 }
 
 
-void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed) {
+void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int x_offset, char game_state[GS_HEIGHT][GS_WIDTH], int clock_line[GS_HEIGHT], int train_exit_pos_line[GS_HEIGHT], SaveRectList save_exit_rects[GS_HEIGHT], int background_speed, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     // Création d'une texture temporaire transparente
     SDL_Texture *sprite_texture = SDL_CreateTexture(
         game->renderer, 
@@ -588,6 +623,10 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
     game->on_trunk = false;  // réinitialisation de la variable on_trunk
     game->offset_trunk = 0;  // réinitialisation de la variable offset_trunk
 
+    // Gestion des buches à l'aide de la p_matrix
+    char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+    create_print_game_state(GS_HEIGHT, GS_WIDTH, game_state, p_matrix);
+
     // Dessiner les sprites sur la texture temporaire
     // Ordre d'affichage : commencer par les éléments du haut puis finir avec ceux du bas et faire de gauche à droite sur une ligne
     // Rappel : le seuil (threshold) est le nombre de cases sur chaque côtés où le joueur ne peut pas aller
@@ -596,7 +635,7 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
             for (int j = 0; j < MATRIX_WIDTH; j++) {
             // Sprite statique sur la case
             if (j >= THRESHOLD && j < MATRIX_WIDTH - THRESHOLD) {
-                render_static_sprite(game, i, j, game_state);
+                render_static_sprite(game, i, j, game_state, coin_map);
             }
             }
         } else if (IS_DYNAMIC(game_state[i])) {  // Sprite dynamique sur la ligne
@@ -606,9 +645,15 @@ void render_sprites_and_collide(struct Game *game, int *tiles, int y_offset, int
                 int timer = TRAIN_TIMER(game_state[i]);
                 render_light(game, i, timer);
             }
+            if (IS_RIVER(game_state[i])) {
+                if (p_matrix[x][y] == '~' && !game->is_moving) {
+                    game->dead = true;
+                    play_sound_once(game->plouf_sound);
+                }
+            }
         }
 
-        if (x == i) {  // si le joueur est sur la ligne
+        if (x == i && !game->dead) {  // si le joueur est sur la ligne
             render_main_sprite(game);  // afficher le sprite principal (après obstacles dynamiques pour qu'il soit au dessus des bûches)
         }
     }

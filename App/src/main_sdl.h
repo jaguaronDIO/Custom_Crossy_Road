@@ -4,6 +4,8 @@
 // Inclusion des librairies externes
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+#include <SDL2/SDL_rect.h>
+#include <SDL2/SDL_render.h>
 #include <SDL2/SDL_ttf.h>
 #include <SDL2/SDL_mixer.h>
 #include <SDL2/SDL_surface.h>
@@ -34,12 +36,14 @@ extern bool game_running;        // état du jeu
 extern bool init;                // pour le premier affichage
 extern bool paused;              // pour le texte de pause
 extern bool death;              // pour le texte de mort
+extern int money;              // pour le nombre de pièces
 
 // Valeurs par défaut pour les images, sons et polices
 #define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
 #define TITLE_SIZE 150
 #define SUBTITLE_SIZE 40
+#define NUMBER_WIDTH 15
 #define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
 
 // ---------------------------------------------------
@@ -63,7 +67,7 @@ extern bool death;              // pour le texte de mort
 // conseillé (taille pour 100) : 1450 et 620
 #define RECTANGLE_WIDTH 1450 // Mettre SCREEN_WIDTH pour désactiver ####
 #define RECTANGLE_HEIGHT 620  // Mettre SCREEN_HEIGHT pour désactiver ####
-// pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION))
+// pour éviter que le sol bouge à vers la gauche quand on remonte le sol. Conseillé : 5. Formule : int(1/tan(ROTATION_GROUND))
 #define MAGIC_COOLDOWN 5
 
 // Récupération des points du rectangle de la fenêtre de jeu
@@ -94,10 +98,7 @@ extern bool death;              // pour le texte de mort
 #define SPRITESET_HEIGHT 96
 #define IND_MAX_ANIMATION 6  // nombre d'images de l'animation du sprite principal
 #define IND_MAX_ANIMATION_2 4  // nombre d'images de l'animation pour skin 2
-#define COOLDOWN_ANIMATION 2  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
-#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset principal
-#define SPRITESET_PATH_2 "bin/images/sprite_iso/spriteset_2.png"  // chemin vers un autre spriteset
-#define SPRITESET_PATH_3 "bin/images/sprite_iso/spriteset_3.png"  // chemin vers un autre spriteset
+#define COOLDOWN_ANIMATION 3  // temps d'attente entre chaque image de l'animation (xSDL_Delay)
 #define SPRITE_SLIDE_VEL 10 // en combien d'étapes le sprite glisse d'une case à l'autre
 
 // Taille pour les autres sprites
@@ -111,6 +112,8 @@ extern bool death;              // pour le texte de mort
 #define LIGHT_HEIGHT 100
 #define LIGHT_IMAGE_W 400
 #define LIGHT_IMAGE_H 1000
+#define COIN_WIDTH 50
+#define COIN_HEIGHT 50
 
 
 // Valeurs pour les sprites en mouvement
@@ -151,6 +154,7 @@ extern bool death;              // pour le texte de mort
 #define TRAM_LEFT_ROTATION -5
 
 #define LOG_ROTATION -21
+#define EMERGING_LOG_SIZE 128
 
 // Autre paramètres
 #define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
@@ -170,12 +174,57 @@ typedef struct {
     int count;
 } SaveRectList;
 
-// ---------------------------------------------------
+// paramètres pour les menus
+#define BUTTON_MENU_HEIGHT 150
+#define BUTTON_MENU_WIDTH 250
+#define DECALAGE_CADRE 30
+#define CADRE_WIDTH 300
+#define CADRE_HEIGHT 300
+#define DECALAGE 125
+#define NB_DECALAGE 3
+#define OFFSET_ROAD_MENU 50
+#define BUTTON_MENU_X (SCREEN_WIDTH / 2 - BUTTON_MENU_WIDTH / 2) - (NB_DECALAGE * (DECALAGE + BUTTON_MENU_WIDTH))/2
+#define BUTTON_MENU_Y_TOP SCREEN_HEIGHT / 2 - BUTTON_MENU_HEIGHT + OFFSET_ROAD_MENU
+#define BUTTON_MENU_Y_BOTTOM (SCREEN_HEIGHT / 2) + OFFSET_ROAD_MENU + TILE_MOD_HEIGHT;
+#define HOVER_OFFSET_X BUTTON_MENU_WIDTH / 5
+#define HOVER_OFFSET_Y BUTTON_MENU_HEIGHT / 2
+#define SECONDARY_BUTTON_SIZE 50 // taille des boutons secondaires (bouton de son, ia)
+#define LARGEUR_BOUTIQUE 3 // nombre de skins par ligne dans la boutique
+ 
 
 // rotation du sol
 #define ROTATION_GROUND 12.0  // selon des expérimentations, il faut mettre 12.0
 #define COUNTER_ROTATION_SPRITE -6 // Pour que les sprites soient orientés de 12 - 6 = 6°.
 #define SMOOTHING_VEL 3  // clock a atteindre pour que la vitesse soit lissée
+
+// ---------------------------------------------------
+
+// Pour le jeu
+#define STAGE_DIFFICULTY_MEDIUM 100
+#define STAGE_DIFFICULTY_HARD 200
+#define GAP_LINES_BETWEEN_STAGE MATRIX_HEIGHT_ACCESS - 3  // nombre de lignes entre chaque difficulté
+
+
+// Pour les skins
+#define UNIT_PRICE 25
+#define SKIN_PRICE(i) i*UNIT_PRICE
+#define AMOUNT_OF_SKIN_SDL 6  // nombre de skins disponibles
+#define SKIN_CKICKEN 0
+#define SKIN_AXOLOTL 1
+#define SKIN_FOX 2
+#define SKIN_PARROT 3
+#define SKIN_BEE 4
+#define SKIN_FROG 5
+#define SKIN_DOOM_GUY 6
+
+#define SPRITESET_PATH "bin/images/sprite_iso/spriteset.png"  // chemin vers le spriteset principal
+#define SPRITESET_PATH_1 "bin/images/sprite_iso/spriteset_1.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_2 "bin/images/sprite_iso/spriteset_2.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_3 "bin/images/sprite_iso/spriteset_3.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_4 "bin/images/sprite_iso/spriteset_4.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_5 "bin/images/sprite_iso/spriteset_5.png"  // chemin vers un autre spriteset
+#define SPRITESET_PATH_6 "bin/images/sprite_iso/spriteset_6.png"  // chemin vers un autre spriteset
+// ---------------------------------------------------
 
 
 struct Game {  // définition de la structure principale /!\ certain sont des pointeurs et d'autres non
@@ -195,8 +244,11 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     int move_steps; // nombre d'étapes de l'animation
     int move_progress; // progression actuelle de l'animation
     int target_x, target_y; // position cible
+    // pour le mouvement du joueur sur une rivière
     bool on_trunk; // joueur sur un tronc
     int offset_trunk; // décalage du joueur par rapport au tronc
+    // autre
+    int current_skin;  // skin actuel du sprite principal
 
 
     // SDL
@@ -238,6 +290,9 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *sprite_egg_image;
     SDL_Rect sprite_egg_rect;
 
+    SDL_Texture *coin_image;
+    SDL_Rect coin_rect;
+
     Mix_Chunk *bell_sound;
     Mix_Chunk *bell_tram_sound;
     Mix_Chunk *klaxon_sound;
@@ -245,17 +300,68 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Chunk *plouf_sound;
     Mix_Chunk *dead_sound;
     Mix_Chunk *cotcot_sound;
+    Mix_Chunk *fox_sound;
+    Mix_Chunk *fox_dead_sound;
+    Mix_Chunk *parrot_sound;
+    Mix_Chunk *parrot_dead_sound;
+    Mix_Chunk *bee_sound;
+    Mix_Chunk *bee_dead_sound;
+    Mix_Chunk *frog_sound;
+    Mix_Chunk *frog_dead_sound;
+    Mix_Chunk *doom_guy_sound;
+    Mix_Chunk *doom_guy_dead_sound;
+    Mix_Chunk *coin_sound;
+    Mix_Chunk *xp_sound;
+    Mix_Chunk *axolotl_sound;
+    Mix_Chunk *axolotl_dead_sound;
+    Mix_Chunk *xp_error_sound;
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;
+    Mix_Music *skin_menu_music;
+    
 
-    SDL_Rect mute_button_rect;  // rectangle pour le bouton de son
-    SDL_Texture *music_icon; // icône du bouton mute
-    SDL_Texture *music_mute_icon; // icône du bouton son
-    SDL_Rect paused_button_rect;  // rectangle pour le bouton de pause
-    SDL_Texture *paused_icon; // icône du bouton pause    
+    SDL_Rect mute_button_rect; 
+    SDL_Texture *music_icon; 
+    SDL_Texture *music_mute_icon; 
+    SDL_Rect paused_button_rect; 
+    SDL_Texture *paused_icon;    
     SDL_Rect doom_button_rect;
-    SDL_Texture *doom_button_icon; // icône du bouton doom
+    SDL_Texture *doom_button_icon; 
+    SDL_Rect skin_menu_button_rect; 
+    SDL_Texture *skin_menu_icon; 
+    SDL_Rect nouvelle_partie_rect;
+    SDL_Texture *nouvelle_partie_icon;
+    SDL_Texture *menu_backround;
+    SDL_Texture *hardcore;
+    SDL_Rect hardcore_rect;
+    SDL_Texture *tableau1;
+    SDL_Texture *tableau2;
+    SDL_Rect tableau_rect2;
+    SDL_Rect tableau_rect[AMOUNT_OF_SKIN_SDL];  
+    SDL_Texture *music_on;
+    SDL_Texture *music_off;
+    SDL_Rect music_rect;
+    SDL_Texture *ia_on;
+    SDL_Texture *ia_off;
+    SDL_Rect ia_rect;
+    SDL_Texture *skin_menu_backround;
+    SDL_Texture *home_interface_icon;
+    SDL_Rect home_interface_icon_rect;
+    SDL_Texture *home_menu_icon;
+    SDL_Rect home_menu_icon_rect;
+    SDL_Texture *skin_menu_doom;
+    SDL_Rect skin_menu_doom_rect;
+    SDL_Texture *fais_moi_mal;
+    SDL_Rect fais_moi_mal_rect;
+    SDL_Texture *skins[AMOUNT_OF_SKIN_SDL];
+    SDL_Rect skin_rects[AMOUNT_OF_SKIN_SDL]; 
+    SDL_Texture *hover;
+    SDL_Rect hover_rect; 
+    SDL_Rect skin_price_rects[AMOUNT_OF_SKIN_SDL];  
+    SDL_Rect total_money_rect;  
+    SDL_Texture *control;
+    SDL_Rect control_rect;  
 
     const Uint8* keystate;
 };
@@ -263,7 +369,7 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
 
 void initialization(struct Game *game);
 void change_skin(struct Game *game, int skin);
-void game_cleanup(struct Game *game, int exit_status);
+void game_cleanup(struct Game *game);
 bool sdl_initialize(struct Game *game);
 bool load_media(struct Game *game);
 void initialize_screen_resolution(void);

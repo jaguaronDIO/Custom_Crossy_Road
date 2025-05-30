@@ -39,7 +39,7 @@
 #define TRAIN_HEAD_POSITION(train) (train[4])
 #define TRAIN_SPEED(train) (train[5])
 #define TRAIN_GENERATE_TIMER ((rand() % 20) + 80)
-#define TRAIN_GENERATE_TIMER_SDL ((rand() % 20) + 50)
+#define TRAIN_GENERATE_TIMER_SDL ((rand() % 20) + 35)
 
 void generate_forest(char *line);
 void generate_waterlily(char *line);
@@ -48,8 +48,8 @@ void generate_road(int speed, int car_size, int car_number, char direction,
 void generate_river(int speed, char direction, char *line);
 void generate_train(char *line, char direction, int speed);
 void generate_line(char *line, int proba_road, int proba_river, int proba_train,
-                   int proba_forest);
-void generate_new_line(char *under_line, char *line, int difficulty);
+                   int proba_forest, char direction);
+void generate_new_line(char *under_line, char *line, int difficulty, bool static_mode);
 void generate_start_board(int xlength, int ylength,
-                          char game_state[xlength][ylength],int difficulty,char coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
+                          char game_state[xlength][ylength],int difficulty, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
 #endif
