@@ -272,7 +272,7 @@ void test_unlock_skin(struct Game *game, int chosen) {
             change_skin(game, chosen);  // on change le skin du sprite principal
             play_sound_once(game->xp_sound);  // on joue le son de déblocage du skin
         } else {
-            play_sound_once(game->xp_error_sound);  // on joue le son d'erreur
+            play_sound(game->xp_error_sound);  // on joue le son d'erreur
         }
     } else {
         change_skin(game, chosen);  // on change le skin du sprite principal
