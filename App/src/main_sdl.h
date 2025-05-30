@@ -313,10 +313,12 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     Mix_Chunk *xp_sound;
     Mix_Chunk *axolotl_sound;
     Mix_Chunk *axolotl_dead_sound;
+    Mix_Chunk *xp_error_sound;
     Mix_Music *menu_music;
     Mix_Music *game_music;
     Mix_Music *doom_music;
     Mix_Music *skin_menu_music;
+    
 
     SDL_Rect mute_button_rect;  // rectangle pour le bouton de son
     SDL_Texture *music_icon; // icône du bouton mute

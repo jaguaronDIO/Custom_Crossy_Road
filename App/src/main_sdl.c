@@ -180,7 +180,7 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     Mix_FreeChunk(game->frog_dead_sound);
     Mix_FreeChunk(game->doom_guy_sound);
     Mix_FreeChunk(game->doom_guy_dead_sound);
-
+    Mix_FreeChunk(game->xp_error_sound);
     Mix_HaltMusic();
     Mix_HaltChannel(-1);  // -1 = tous
     Mix_CloseAudio();
@@ -525,6 +525,11 @@ bool load_media(struct Game *game) {
     // sons ----------------------------------------------------------------
     game->bell_sound = Mix_LoadWAV("bin/sounds/bell_sound.ogg");
     if (!game->bell_sound) {
+        fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
+        return true;
+    }
+    game->xp_error_sound = Mix_LoadWAV("bin/sounds/xp_error.ogg");
+    if (!game->xp_error_sound) {
         fprintf(stderr, "Error loading Chunk (sounds): %s\n", Mix_GetError());
         return true;
     }
