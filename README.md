@@ -119,6 +119,7 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
 
 2. Profitez !
    N'hésitez pas à consulter la documentation.
+   Si la fenêtre du terminal n'est pas en plein écran, merci de la mettre en plein écran.
 
 ## Autre - pour un usage avancé
 
