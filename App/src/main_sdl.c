@@ -252,8 +252,6 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-
-
     game->rock = IMG_LoadTexture(game->renderer, "bin/images/sprite_iso/rock.png");
     if (!game->rock) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
@@ -325,6 +323,12 @@ bool load_media(struct Game *game) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône skin : %s\n", IMG_GetError());
         return true;
     }
+    
+    game->skin_menu_doom = IMG_LoadTexture(game->renderer, "bin/images/interface/menu_skin_doom.png");
+    if (!game->skin_menu_doom) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône skin menu : %s\n", IMG_GetError());
+        return true;
+    }
 
     game->nouvelle_partie_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/new_game_button.png");
     if (!game->nouvelle_partie_icon) {
@@ -368,15 +372,25 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->music_on = IMG_LoadTexture(game->renderer, "bin/images/interface/musique_on.png");
+    game->music_on = IMG_LoadTexture(game->renderer, "bin/images/interface/music_menu_on.png");
     if (!game->music_on) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône musique : %s\n", IMG_GetError());
         return true;
     }
 
-    game->music_off = IMG_LoadTexture(game->renderer, "bin/images/interface/musique_off.png");
+    game->music_off = IMG_LoadTexture(game->renderer, "bin/images/interface/music_menu_off.png");
     if (!game->music_off) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône musique : %s\n", IMG_GetError());
+        return true;
+    }
+    game->ia_on = IMG_LoadTexture(game->renderer, "bin/images/interface/ia_playing.png");
+    if (!game->ia_on) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône IA on : %s\n", IMG_GetError());
+        return true;
+    }
+    game->ia_off = IMG_LoadTexture(game->renderer, "bin/images/interface/human_playing.png");
+    if (!game->ia_off) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône IA off : %s\n", IMG_GetError());
         return true;
     }
 
@@ -395,6 +409,11 @@ bool load_media(struct Game *game) {
     game->home_menu_icon = IMG_LoadTexture(game->renderer, "bin/images/interface/home2.png");
     if (!game->home_menu_icon) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône home : %s\n", IMG_GetError());
+        return true;
+    }
+    game->hover = IMG_LoadTexture(game->renderer, "bin/images/interface/hover.png");
+    if (!game->hover) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône hover : %s\n", IMG_GetError());
         return true;
     }
 
@@ -537,6 +556,12 @@ bool load_media(struct Game *game) {
 
     game->menu_music = Mix_LoadMUS("bin/sounds/menu_music.ogg");
     if (!game->menu_music) {
+        fprintf(stderr, "Error loading Music : %s\n", Mix_GetError());
+        return true;
+    }
+
+    game->skin_menu_music = Mix_LoadMUS("bin/sounds/menu_skin_music.ogg");
+    if (!game->skin_menu_music) {
         fprintf(stderr, "Error loading Music : %s\n", Mix_GetError());
         return true;
     }
