@@ -472,13 +472,15 @@ START:                                // initialisation du terminal
       .keystate = SDL_GetKeyboardState(NULL),
       .outer_rect = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },  // rectangle pour le contour de la fenêtre entière
     };
+
+    sdl_is_running = true;  // pour savoir si le jeu est en cours d'exécution
+
     
     if (sdl_initialize(&game)) {
-        sdl_is_running = false;  // mettre à false pour indiquer que le jeu n'est plus en cours d'exécution
-
+      sdl_is_running = false;  // mettre à false pour indiquer que le jeu n'est plus en cours d'exécution
     }
     if (load_media(&game)) {
-        sdl_is_running = false;
+      sdl_is_running = false;
     }
 
     int clock_animation = 0;  // pour l'animation du sprite principal
@@ -512,7 +514,6 @@ START:                                // initialisation du terminal
     int mouseY;
     SDL_GetMouseState(&mouseX, &mouseY);
     // Boucle principale du jeu
-    sdl_is_running = true;  // pour savoir si le jeu est en cours d'exécution
     while (sdl_is_running) {
       if (main_menu){
         initialize_menu(&game);
@@ -633,6 +634,9 @@ START:                                // initialisation du terminal
             }
           }
         }
+        if (!sdl_is_running) {
+          break;  // sortir de la boucle principale si le jeu n'est plus en cours d'exécution
+        }
         render_main_menu(&game, mute, doom, pos_souris, ai);
       }
       else if(skin_menu){
@@ -701,6 +705,9 @@ START:                                // initialisation du terminal
           default:
             break;
           }
+        }
+        if (!sdl_is_running) {
+          break;  // sortir de la boucle principale si le jeu n'est plus en cours d'exécution
         }
         render_skin_menu(&game, chosen);
       }
@@ -783,6 +790,9 @@ START:                                // initialisation du terminal
         // ___________________________________________________
         // __________Application des évènements_______________
         // ___________________________________________________
+        if (!sdl_is_running) {
+          break;  // sortir de la boucle principale si le jeu n'est plus en cours d'exécution
+        }
         if (space) {  // si on a appuyé sur espace ou équivalent
           if (game_running) {  // début de la pause
             paused = true;
@@ -826,6 +836,7 @@ START:                                // initialisation du terminal
             difficulty = 2;  // si on est en mode doom, on met la difficulté à 2
             game.velocity_default = 3;  // vitesse de défilement par défaut au maximum !
             background_speed = 2;  // vitesse des sprites au maximum !
+            change_skin(&game, SKIN_DOOM_GUY);  // changement de skin pour ce mode :)
           }
           else {
             difficulty = 0;  // sinon on met la difficulté à 0
@@ -1031,7 +1042,7 @@ START:                                // initialisation du terminal
           SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
           game_running = false;
 
-          auto_save_sdl(best_score, coin_collected, game.current_skin);
+          auto_save_sdl(best_score, coin_collected);
           coin_collected = 0;  // on réinitialise le nombre de pièces collectées
 
           Mix_PauseMusic();
@@ -1042,7 +1053,7 @@ START:                                // initialisation du terminal
           SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);           
           game_running = false;
 
-          auto_save_sdl(best_score, coin_collected, game.current_skin);
+          auto_save_sdl(best_score, coin_collected);
           coin_collected = 0;  // on réinitialise le nombre de pièces collectées
         }
 

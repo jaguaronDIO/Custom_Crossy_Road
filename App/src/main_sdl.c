@@ -93,15 +93,15 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
     }
 
     // Met à jour skin équipe
-    save_sdl(MODE_SKIN, game->current_skin);  // sauvegarde le skin actuel
+    if (game->current_skin != SKIN_DOOM_GUY) {
+        save_sdl(MODE_SKIN, game->current_skin);  // sauvegarde le skin actuel
+    }
 }
 
 
 void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui est initialisé
     // Détruire les textures et autres éléments chargés
     SDL_DestroyTexture(game->spriteset_image);
-    TTF_CloseFont(game->title_font);
-    TTF_CloseFont(game->subtitle_font);
     SDL_DestroyTexture(game->title_image);
     SDL_DestroyTexture(game->subtitle_image);
     SDL_DestroyTexture(game->pause_text_image);
@@ -168,6 +168,11 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     Mix_HaltChannel(-1);  // -1 = tous
     Mix_CloseAudio();
 
+
+    TTF_CloseFont(game->title_font);
+    TTF_CloseFont(game->subtitle_font);
+    game->subtitle_font = NULL;
+    game->title_font = NULL;
 
     // Quitter les éléments de SDL
     IMG_Quit();

@@ -154,7 +154,7 @@ void load_or_init_data(const char* filename) {
 // ----------------------------------------------------
 // Version SDL
 
-void auto_save_sdl(int score, int coin_collected, int current_skin) {
+void auto_save_sdl(int score, int coin_collected) {
     // Sauvegarde automatique des données du jeu
     int old_best_score = load_sdl(MODE_BEST_SCORE);  // on charge le meilleur score
     if (old_best_score < score) {
@@ -172,11 +172,12 @@ void save_sdl(int mode, int data) {
     // ligne 1 : meilleur score
     // ligne 2 : pièces collectées
     // ligne 3 : skin actuel
+    // ligne 4 : nb qui en binaire donne les skins possédés (bit 0 = non possédé, bit 1 = possédé)
 
-    int lignes[3] = {0, 0, 1};
+    int lignes[NB_LINES_MODE] = {0, 0, 1, 1};
     FILE *file = fopen("bin/save.txt", "r");
     if (file != NULL) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < NB_LINES_MODE; i++) {
             fscanf(file, "%d", &lignes[i]);
         }
         fclose(file);
@@ -188,6 +189,8 @@ void save_sdl(int mode, int data) {
         lignes[1] = data;
     } else if (mode == MODE_SKIN) {
         lignes[2] = data;
+    } else if (mode == MODE_LOCKER) {
+        lignes[3] = data;
     }
 
     file = fopen("bin/save.txt", "w");
@@ -195,7 +198,7 @@ void save_sdl(int mode, int data) {
         printf("Erreur création fichier\n");
         return;
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < NB_LINES_MODE; i++) {
         fprintf(file, "%d\n", lignes[i]);
     }
     fclose(file);
@@ -203,13 +206,13 @@ void save_sdl(int mode, int data) {
 
 
 int load_sdl(int mode) {
-    int lignes[3] = {0, 0, 1};
+    int lignes[NB_LINES_MODE] = {0, 0, 1, 1};
     FILE *file = fopen("bin/save.txt", "r");
     if (file == NULL) {
         printf("Erreur chargement fichier\n");
         return 0;
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < NB_LINES_MODE; i++) {
         fscanf(file, "%d", &lignes[i]);
     }
     fclose(file);
@@ -226,10 +229,30 @@ int load_sdl(int mode) {
         }
         return lignes[1];
     } else if (mode == MODE_SKIN) {
-    if (lignes[2] < 1) {
-        lignes[2] = 1;
-    }
-    return lignes[2];
+        if (lignes[2] < 1) {
+            lignes[2] = 1;
+        }
+        return lignes[2];
+    } else if (mode == MODE_LOCKER) {
+        if (lignes[3] < 1) {
+            lignes[3] = 1;
+        }
+        return lignes[3];
     }
     return 0;
+}
+
+bool has_skin_unlock(int skin) {
+    // skin : de 1 à 6
+    int locker = load_sdl(MODE_LOCKER);
+    if (skin < 1 || skin > 6) return false;
+    return (locker & (1 << (skin - 1))) != 0;
+}
+
+void unlock_skin(int skin) {
+    // skin : de 1 à 6
+    if (skin < 1 || skin > 6) return;
+    int locker = load_sdl(MODE_LOCKER);
+    locker |= (1 << (skin - 1));
+    save_sdl(MODE_LOCKER, locker);
 }
