@@ -154,13 +154,6 @@ void load_or_init_data(const char* filename, int possessed_skin[], int* coin_col
 }
 
 
-<<<<<<< HEAD
-=======
-
- 
-
-
->>>>>>> feature/fix_score_ia_terminal
 // ----------------------------------------------------
 // Version SDL
 
