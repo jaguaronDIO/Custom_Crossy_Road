@@ -14,6 +14,8 @@
 #define MODE_BEST_SCORE 1
 #define MODE_COINS 2
 #define MODE_SKIN 3
+#define MODE_LOCKER 4
+#define NB_LINES_MODE 4
 
 // version terminal
 #define AMOUNT_OF_SKIN 5
@@ -34,10 +36,12 @@ void player_on_trunk(int xlength, int ylength, char game_state[MATRIX_HEIGHT_ACC
 int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
 void try_generate_coin_line(int row_index, char* line, int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
 void clear_coin_map(int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]);
-void auto_save_sdl(int score, int coin_collected, int current_skin);
+void auto_save_sdl(int score, int coin_collected);
 void save_sdl(int mode, int data);
 int load_sdl(int mode);
 void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score);
 void load_or_init_data(const char* filename);
+bool has_skin_unlock(int skin);
+void unlock_skin(int skin);
 
 #endif
