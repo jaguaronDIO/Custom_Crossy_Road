@@ -686,16 +686,16 @@ START:                                // initialisation du terminal
                   chosen = (chosen+1)%(AMOUNT_OF_SKIN_SDL);
                   break;
                 case SDL_SCANCODE_LEFT:
-                  chosen = (AMOUNT_OF_SKIN_SDL + chosen -1)%(AMOUNT_OF_SKIN+1);
+                  chosen = (AMOUNT_OF_SKIN_SDL + chosen -1)%(AMOUNT_OF_SKIN_SDL);
                   break;
                 case SDL_SCANCODE_UP:
-                  chosen = (AMOUNT_OF_SKIN_SDL + chosen - 3)%(AMOUNT_OF_SKIN+1);  // on remonte au premier bouton
+                  chosen = (AMOUNT_OF_SKIN_SDL + chosen - 3)%(AMOUNT_OF_SKIN_SDL);  // on remonte au premier bouton
                   break;
                 case SDL_SCANCODE_DOWN:
                   chosen = (chosen + 3)%(AMOUNT_OF_SKIN_SDL);  // on descend au bouton suivant
                   break;
                 case SDL_SCANCODE_RETURN:
-                  change_skin(&game, chosen);
+                  test_unlock_skin(&game, chosen);  // on teste si le skin est débloqué
                   main_menu = true;
                   skin_menu = false;
                   state_music_skin_menu = false;  // on arrête la musique du menu des skins
@@ -708,12 +708,12 @@ START:                                // initialisation du terminal
                 int mx = event.button.x;
                 int my = event.button.y;
                 // Vérifier si le clic est dans la zone du bouton
-                for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
+                for (int i = 0; i < AMOUNT_OF_SKIN_SDL; i++) {
                   if (mx >= game.skin_rects[i].x && mx <= game.skin_rects[i].x + game.skin_rects[i].w &&
                       my >= game.skin_rects[i].y && my <= game.skin_rects[i].y + game.skin_rects[i].h) {
                     chosen = i;
-                    change_skin(&game, chosen);
-                  }
+                    test_unlock_skin(&game, chosen);
+                }
               }
               if (mx >= game.home_menu_icon_rect.x && mx <= game.home_menu_icon_rect.x + game.home_menu_icon_rect.w &&
                 my >= game.home_menu_icon_rect.y && my <= game.home_menu_icon_rect.y + game.home_menu_icon_rect.h) {
@@ -795,7 +795,7 @@ START:                                // initialisation du terminal
                   } else {
                     reset = true;
                     doom = true;
-                    // change_skin(&game, 6);
+                    change_skin(&game, SKIN_DOOM_GUY);
                   }
                 }
 
@@ -803,7 +803,7 @@ START:                                // initialisation du terminal
                     my >= game.home_interface_icon_rect.y && my <= game.home_interface_icon_rect.y + game.home_interface_icon_rect.h) {
                     // Aller au menu principal
                     main_menu = true;
-                    save_sdl(MODE_COINS, coin_collected);
+                    auto_save_sdl(current_score, coin_collected);
                     game_running = false; 
                 }
               }
@@ -891,7 +891,7 @@ START:                                // initialisation du terminal
 
           Mix_HaltMusic();  // on arrête la musique du jeu et on lance la musique de menu
           if (doom) {
-            change_skin(&game,1);  // changement de skin pour le mode doom
+            change_skin(&game,SKIN_DOOM_GUY);  // changement de skin pour le mode doom
             play_music(game.doom_music);
           } else {
             play_music(game.menu_music);
@@ -918,7 +918,7 @@ START:                                // initialisation du terminal
             check_if_move(&game, game_state, ai, ch);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
-            if (best_score > STAGE_DIFFICULTY_HARD && !doom) {
+            if (current_score_max > STAGE_DIFFICULTY_HARD && !doom) {
               difficulty = 2;
               if (cotcotcot == 1) {
                 play_sound_transition(&game);
@@ -926,7 +926,7 @@ START:                                // initialisation du terminal
                 background_speed = 2;
               }
             }
-            else if (best_score > STAGE_DIFFICULTY_MEDIUM && !doom) {
+            else if (current_score_max > STAGE_DIFFICULTY_MEDIUM && !doom) {
               difficulty = 1;
               if (cotcotcot == 0) {
                 play_sound_transition(&game);

@@ -1,9 +1,9 @@
-#include "dependencies.h"
 #include "main_sdl.h"
 #include "menu.h"
 #include <SDL2/SDL_render.h>
 #include <string.h>
 #include "menu_sdl.h"
+#include "main_aux.h"
 
 void initialize_menu(struct Game *game){
     // rectangles de texte
@@ -47,7 +47,7 @@ void initialize_skin_menu(struct Game *game){
     game->home_menu_icon_rect.h = BUTTON_SIZE*2;
     game->home_menu_icon_rect.w = BUTTON_SIZE*2;
 
-    for (int i = 0; i <= AMOUNT_OF_SKIN; i++) {
+    for (int i = 0; i < AMOUNT_OF_SKIN_SDL; i++) {
         game->tableau_rect[i].x = SCREEN_WIDTH / 2 - (3*CADRE_WIDTH + 2*DECALAGE_CADRE)/2 + (i%3)*(CADRE_WIDTH + DECALAGE_CADRE);
         game->tableau_rect[i].y = SCREEN_HEIGHT / 2 - 2*CADRE_HEIGHT/3;
         if (i >= 3) {
@@ -58,12 +58,17 @@ void initialize_skin_menu(struct Game *game){
         game->skin_price_rects[i].x = game->tableau_rect[i].x + (game->tableau_rect[i].w - 50)/2;  // centrer le prix du skin
     }
 
-    for (int i = 0; i <= AMOUNT_OF_SKIN; i++) {
+    for (int i = 0; i < AMOUNT_OF_SKIN_SDL; i++) {
         game->skin_rects[i].x = game->tableau_rect[i].x + DECALAGE_CADRE;
         game->skin_rects[i].y = game->tableau_rect[i].y + DECALAGE_CADRE;
         game->skin_rects[i].h = CADRE_HEIGHT - 2*DECALAGE_CADRE;
         game->skin_rects[i].w = CADRE_WIDTH - 2*DECALAGE_CADRE;
     }
+
+    game->total_money_rect.x = game->home_menu_icon_rect.x + game->home_menu_icon_rect.w + 3*BUTTON_SIZE;  // centrer le tableau d'affichage
+    game->total_money_rect.y = game->home_menu_icon_rect.y + BUTTON_SIZE/2;  // centrer le tableau d'affichage
+    game->total_money_rect.h = BUTTON_SIZE;
+    game->total_money_rect.w = BUTTON_SIZE;
 }
 
 void render_skin_menu(struct Game *game, int chosen) {
@@ -72,11 +77,13 @@ void render_skin_menu(struct Game *game, int chosen) {
     SDL_RenderCopy(game->renderer, game->skin_menu_backround, NULL, &game->outer_rect);
     SDL_RenderCopy(game->renderer, game->title_image, NULL, &game->title_rect);  // on affiche le titre
     SDL_RenderCopy(game->renderer, game->home_menu_icon, NULL, &game->home_menu_icon_rect);
+    SDL_RenderCopy(game->renderer, game->coin_image, NULL, &game->total_money_rect);
     SDL_Rect character = {0, SPRITESET_HEIGHT, SPRITESET_WIDTH, SPRITESET_HEIGHT};
     for (int i = 0; i < AMOUNT_OF_SKIN_SDL; i++) {  // on affiche le sprite principal
         SDL_RenderCopy(game->renderer, game->skins[i], &character, &game->skin_rects[i]);
-    }    
-    SDL_RenderCopy(game->renderer, game->tableau, NULL, &game->tableau_rect[chosen]);  // on affiche le bouton nouvelle partie
+    }   
+    SDL_RenderCopy(game->renderer, game->tableau2, NULL, &game->tableau_rect[load_sdl(MODE_SKIN)]);  // on affiche le bouton nouvelle partie
+    SDL_RenderCopy(game->renderer, game->tableau1, NULL, &game->tableau_rect[chosen]);  // on affiche le bouton nouvelle partie
     
       money = load_sdl(MODE_COINS);
       char Money[8];
@@ -87,27 +94,28 @@ void render_skin_menu(struct Game *game, int chosen) {
       }
         SDL_Surface *money_surface = TTF_RenderText_Solid(game->subtitle_font, Money, (SDL_Color){255, 255, 255});
         SDL_Texture *money_texture = SDL_CreateTextureFromSurface(game->renderer, money_surface);
-        SDL_Rect money_rect = {game->tableau_rect[1].x + DECALAGE , SCREEN_HEIGHT-100, money_surface->w, money_surface->h};
+        SDL_Rect money_rect = {game->total_money_rect.x - (strlen(Money)+2)*NUMBER_WIDTH, game->total_money_rect.y-10, money_surface->w, money_surface->h};
         SDL_RenderCopy(game->renderer, money_texture, NULL, &money_rect);
         SDL_FreeSurface(money_surface);
         SDL_DestroyTexture(money_texture);
 
         char skinprice[32];
-    for (int i = 1; i <= AMOUNT_OF_SKIN; i++) {
-        sprintf(skinprice, "%d", i*50);
+    for (int i = 1; i < AMOUNT_OF_SKIN_SDL; i++) {
+      if (!has_skin_unlock(i)){
+        sprintf(skinprice, "%d", SKIN_PRICE(i));  // on affiche le prix du skin
         SDL_Surface *skinprice_surface = TTF_RenderText_Solid(game->subtitle_font, skinprice, (SDL_Color){255, 255, 255});
         SDL_Texture *skinprice_texture = SDL_CreateTextureFromSurface(game->renderer, skinprice_surface);
         SDL_Rect skinprice_rect = {game->skin_rects[i].x + (game->skin_rects[i].w - skinprice_surface->w)/2, game->tableau_rect[i].y + game->tableau_rect[i].h, skinprice_surface->w, skinprice_surface->h};
         game->skin_price_rects[i].x = skinprice_rect.x + skinprice_rect.w +10 ;  // décaler le symbole argent a droite 
         game->skin_price_rects[i].y = skinprice_rect.y + skinprice_rect.h/2 - 25;  // centrer le symbole argent verticalement
-        game->skin_price_rects[i].w = 50;
-        game->skin_price_rects[i].h = 50;
+        game->skin_price_rects[i].w = SECONDARY_BUTTON_SIZE;
+        game->skin_price_rects[i].h = SECONDARY_BUTTON_SIZE;
         SDL_RenderCopy(game->renderer, skinprice_texture, NULL, &skinprice_rect); 
         SDL_RenderCopy(game->renderer, game->coin_image, NULL, &game->skin_price_rects[i]);
         SDL_FreeSurface(skinprice_surface);
         SDL_DestroyTexture(skinprice_texture);  
     }
-    
+  }
     SDL_RenderPresent(game->renderer);  // on affiche le rendu
 
 }

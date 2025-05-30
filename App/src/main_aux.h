@@ -41,10 +41,9 @@ void save_sdl(int mode, int data);
 int load_sdl(int mode);
 void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score);
 void load_or_init_data(const char* filename, int possessed_skin[], int* coins, int* best_score);
-
-
-
- 
+bool has_skin_unlock(int skin);
+void unlock_skin(int skin);
+void test_unlock_skin(struct Game *game, int chosen);
 
 
 #endif

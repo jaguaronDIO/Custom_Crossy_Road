@@ -73,7 +73,12 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
         game->current_skin = SKIN_DOOM_GUY;
     }
     game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, surface);
-    game->current_ind_max_animation = IND_MAX_ANIMATION;
+    if (skin == SKIN_AXOLOTL){
+        game->current_ind_max_animation = IND_MAX_ANIMATION_2;
+    }
+    else {
+        game->current_ind_max_animation = IND_MAX_ANIMATION;
+    }
     SDL_FreeSurface(surface);
 
     if (!game->spriteset_image) {
@@ -129,7 +134,7 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     SDL_DestroyTexture(game->menu_backround);
     SDL_DestroyTexture(game->nouvelle_partie_icon);
     SDL_DestroyTexture(game->hardcore);
-    SDL_DestroyTexture(game->tableau);
+    SDL_DestroyTexture(game->tableau1);
     SDL_DestroyTexture(game->fais_moi_mal);
     SDL_DestroyTexture(game->skin_menu_backround);
     SDL_DestroyTexture(game->home_menu_icon);
@@ -378,9 +383,14 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->tableau = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_1.png");
-    if (!game->tableau) {
+    game->tableau1 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_1.png");
+    if (!game->tableau1) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau1 : %s\n", IMG_GetError());
+        return true;
+    }
+    game->tableau2 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_2.png");
+    if (!game->tableau2) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau2 : %s\n", IMG_GetError());
         return true;
     }
 

@@ -1,4 +1,5 @@
 #include "main_aux.h"
+#include "dependencies.h"
 #include "main_sdl.h"
 
 
@@ -177,7 +178,7 @@ void save_sdl(int mode, int data) {
     // ligne 3 : skin actuel
     // ligne 4 : nb qui en binaire donne les skins possédés (bit 0 = non possédé, bit 1 = possédé)
 
-    int lignes[NB_LINES_MODE] = {0, 0, 1, 1};
+    int lignes[NB_LINES_MODE] = {0, 0, SKIN_CKICKEN, 0};
     FILE *file = fopen("bin/save.txt", "r");
     if (file != NULL) {
         for (int i = 0; i < NB_LINES_MODE; i++) {
@@ -209,7 +210,7 @@ void save_sdl(int mode, int data) {
 
 
 int load_sdl(int mode) {
-    int lignes[NB_LINES_MODE] = {0, 0, 1, 1};
+    int lignes[NB_LINES_MODE] = {0, 0, SKIN_CKICKEN, 0};
     FILE *file = fopen("bin/save.txt", "r");
     if (file == NULL) {
         printf("Erreur chargement fichier\n");
@@ -232,13 +233,13 @@ int load_sdl(int mode) {
         }
         return lignes[1];
     } else if (mode == MODE_SKIN) {
-        if (lignes[2] < 1) {
-            lignes[2] = 1;
+        if (lignes[2] < 0) {
+            lignes[2] = 0;
         }
         return lignes[2];
     } else if (mode == MODE_LOCKER) {
-        if (lignes[3] < 1) {
-            lignes[3] = 1;
+        if (lignes[3] < 0) {
+            lignes[3] = 0;
         }
         return lignes[3];
     }
@@ -258,4 +259,22 @@ void unlock_skin(int skin) {
     int locker = load_sdl(MODE_LOCKER);
     locker |= (1 << (skin - 1));
     save_sdl(MODE_LOCKER, locker);
+}
+
+void test_unlock_skin(struct Game *game, int chosen) {
+    // Vérifie si le skin est débloqué
+    int money = load_sdl(MODE_COINS);  // on charge le nombre de pièces collectées
+    if (!has_skin_unlock(chosen)){
+        if (money >= SKIN_PRICE(chosen)) {
+            unlock_skin(chosen);  // on débloque le skin
+            money -= SKIN_PRICE(chosen);  // on enlève le prix du skin
+            save_sdl(MODE_COINS, money);  // on enregistre le nombre de pièces collectées
+            change_skin(game, chosen);  // on change le skin du sprite principal
+            play_sound_once(game->xp_sound);  // on joue le son de déblocage du skin
+        } else {
+            // sprintf("Pas assez de pièces pour débloquer ce skin !\n");
+        }
+    } else {
+        change_skin(game, chosen);  // on change le skin du sprite principal
+    }
 }

@@ -43,6 +43,7 @@ extern int money;              // pour le nombre de pièces
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
 #define TITLE_SIZE 150
 #define SUBTITLE_SIZE 40
+#define NUMBER_WIDTH 15
 #define MIXER_FLAGS MIX_INIT_OGG  // constante gardant le type de fichier audio qui sera utilisé
 
 // ---------------------------------------------------
@@ -204,6 +205,8 @@ typedef struct {
 
 
 // Pour les skins
+#define UNIT_PRICE 2
+#define SKIN_PRICE(i) i*UNIT_PRICE
 #define AMOUNT_OF_SKIN_SDL 6  // nombre de skins disponibles
 #define SKIN_CKICKEN 0
 #define SKIN_AXOLOTL 1
@@ -329,8 +332,10 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *menu_backround;
     SDL_Texture *hardcore;
     SDL_Rect hardcore_rect;
-    SDL_Texture *tableau;
-    SDL_Rect tableau_rect[6];
+    SDL_Texture *tableau1;
+    SDL_Texture *tableau2;
+    SDL_Rect tableau_rect2;
+    SDL_Rect tableau_rect[AMOUNT_OF_SKIN_SDL];  // rectangles pour les skins
     SDL_Texture *music_on;
     SDL_Texture *music_off;
     SDL_Rect music_rect;
@@ -346,11 +351,12 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect skin_menu_doom_rect;
     SDL_Texture *fais_moi_mal;
     SDL_Rect fais_moi_mal_rect;
-    SDL_Rect skin_rects[6];  // rectangles pour les skins
+    SDL_Texture *skins[AMOUNT_OF_SKIN_SDL];
+    SDL_Rect skin_rects[AMOUNT_OF_SKIN_SDL];  // rectangles pour les skins
     SDL_Texture *hover;
     SDL_Rect hover_rect;  // rectangle pour le survol du bouton
-    SDL_Rect skin_price_rects[6];  // rectangles pour les prix des skins
-    SDL_Texture *skins[6];
+    SDL_Rect skin_price_rects[AMOUNT_OF_SKIN_SDL];  // rectangles pour les prix des skins
+    SDL_Rect total_money_rect;  // rectangle pour le nombre de pièces
 
     const Uint8* keystate;
 };
