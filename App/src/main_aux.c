@@ -110,9 +110,6 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MAT
       return 10;
 }
 
-
-
-
 void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score) {
     FILE* file = fopen(filename, "w");
     if (file == NULL) return;
@@ -123,7 +120,6 @@ void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SK
     fprintf(file, "%d", *best_score);
     fclose(file);
 }
-
 
 void load_or_init_data(const char* filename, int possessed_skin[], int* coin_collected, int* best_score) {
     FILE* file = fopen(filename, "r");

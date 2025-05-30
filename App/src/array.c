@@ -116,7 +116,7 @@ void print_game(int xlength, int ylength, char print_matrix[xlength][ylength], i
     } else{
       mvprintw(start_y + 10, right_x, "Score: %d", current_score);
     }
-    mvprintw(start_y + 11, right_x, "Meilleur Score: %d", best_score);
+    mvprintw(start_y + 11, right_x, "Meilleur Score (hors IA): %d", best_score);
     mvprintw(start_y + 12, right_x, "🪙 Total de pièces 🪙 : %d", coin_collected);
     
 
@@ -245,7 +245,6 @@ int is_probably_fullscreen(void) {
 
 void try_fullscreen(void) {
   if (is_probably_fullscreen()) {
-      printf("[Info] Terminal en plein écran.\n");
       return;
   }
 #if defined(__APPLE__)
