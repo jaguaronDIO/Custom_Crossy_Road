@@ -57,8 +57,6 @@ valgrind: $(BINARY)
 test: $(OBJS_test)
 	@mkdir -p bin
 	$(CC) $^ $(LDFLAGS) -o bin/test
-
-run_test: test
 	./bin/test
 
 # Recopier les ressources dans le dossier bin pour que l'exécutable puisse les trouver
