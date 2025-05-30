@@ -232,8 +232,8 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
                         }
                         SDL_SetTextureAlphaMod(game->spriteset, alpha);
                     }
-                    if (pos_log >= MATRIX_WIDTH_ACCESS - 1) {  // apparition en fondu
-                        if (pos_log >= MATRIX_WIDTH_ACCESS) {
+                    if (pos_log >= MATRIX_WIDTH_ACCESS) {  // apparition en fondu
+                        if (pos_log >= MATRIX_WIDTH_ACCESS + 1) {
                             alpha = 0;
                         } else {
                             int sp = speed_sprite(RIVER_SPEED(game_line), i_line, clock_line, background_speed);
