@@ -95,7 +95,7 @@ START:                                // initialisation du terminal
     possessed_skin[0] = 1;                        // Le premier skin est débloqué par défaut
     int coin_collected = 0;
 
-    load_or_init_data("log.txt", possessed_skin, &coin_collected, &best_score);        // actualise les valeurs des skins_possédés et des pièces                            
+    load_or_init_data("bin/log.txt", possessed_skin, &coin_collected, &best_score);        // actualise les valeurs des skins_possédés et des pièces                            
 
 
     clear();
@@ -158,7 +158,7 @@ START:                                // initialisation du terminal
               paused = 1; // Mettre le jeu en pause
               break;
             case 'x': // quitter le jeu
-              save_data("log.txt", &coin_collected, possessed_skin,&best_score);
+              save_data("bin/log.txt", &coin_collected, possessed_skin,&best_score);
               leave_game();
               return 0;
           }
@@ -188,7 +188,7 @@ START:                                // initialisation du terminal
               x++;
               break;
             case 'x':
-              save_data("log.txt", &coin_collected, possessed_skin,&best_score);
+              save_data("bin/log.txt", &coin_collected, possessed_skin,&best_score);
               leave_game();
               return 0;
           }
@@ -290,7 +290,7 @@ START:                                // initialisation du terminal
 
         if (game_over) {
 
-            save_data("log.txt", &coin_collected, possessed_skin,&best_score);
+            save_data("bin/log.txt", &coin_collected, possessed_skin,&best_score);
             char action = print_death_screen(best_score, current_score, start_game);
             
 
@@ -331,7 +331,7 @@ START:                                // initialisation du terminal
         }
 
         else if (x == MATRIX_HEIGHT_ACCESS && i == 0) { // l'écran à rattrapé le joueur
-          save_data("log.txt", &coin_collected, possessed_skin,&best_score);
+          save_data("bin/log.txt", &coin_collected, possessed_skin,&best_score);
           print_death_screen(best_score, current_score, start_game);
           if (exit_game) {
               break;
@@ -375,7 +375,7 @@ START:                                // initialisation du terminal
       }
       // ----------------
       if (paused) {
-        save_data("log.txt", &coin_collected, possessed_skin,&best_score);
+        save_data("bin/log.txt", &coin_collected, possessed_skin,&best_score);
         char choix_pause = print_pause_menu();
         if (choix_pause == 'x') {
           leave_game();
