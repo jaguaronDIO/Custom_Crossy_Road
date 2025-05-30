@@ -1,5 +1,7 @@
 #include "main_sdl.h"
 #include "main_aux.h"
+#include <SDL2/SDL_mixer.h>
+#include <SDL2/SDL_surface.h>
   
 void initialization(struct Game *game) {
     // initialisation des variables pour le mode SDL
@@ -45,47 +47,50 @@ void initialization(struct Game *game) {
 
 void change_skin(struct Game *game, int skin) {  // changer le skin du sprite principal
     SDL_DestroyTexture(game->spriteset_image);
-    if (skin == 1) {
-        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH));
-        game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (nb images animation)
+    SDL_Surface *surface = NULL;
+    if (skin == 0) {
+        surface = IMG_Load(SPRITESET_PATH);
+        game->current_skin = 0;
+    }
+    else if (skin == 1) {
+        surface = IMG_Load(SPRITESET_PATH_2);
         game->current_skin = 1;
     } else if (skin == 2) {
-        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_2));
-        game->current_ind_max_animation = IND_MAX_ANIMATION_2;  // pour l'animation du sprite principal (nb images animation)
+        surface = IMG_Load(SPRITESET_PATH_3);
         game->current_skin = 2;
-    } else if (skin == 3) {
-        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_3));
-        game->current_ind_max_animation = IND_MAX_ANIMATION;
+    } else if (skin ==3) {
+        surface = IMG_Load(SPRITESET_PATH_4);
         game->current_skin = 3;
     } else if (skin == 4) {
-        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_4));
-        game->current_ind_max_animation = IND_MAX_ANIMATION;
+        surface = IMG_Load(SPRITESET_PATH_5);
         game->current_skin = 4;
     } else if (skin == 5) {
-        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_5));
-        game->current_ind_max_animation = IND_MAX_ANIMATION;
+        surface = IMG_Load(SPRITESET_PATH_6);
         game->current_skin = 5;
     } else if (skin == 6) {
-        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_6));
-        game->current_ind_max_animation = IND_MAX_ANIMATION;
+        surface = IMG_Load(SPRITESET_PATH_7);
         game->current_skin = 6;
-    } else if (skin == 7) {
-        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load(SPRITESET_PATH_7));
-        game->current_ind_max_animation = IND_MAX_ANIMATION;
-        game->current_skin = 7;
     }
+    game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, surface);
+    game->current_ind_max_animation = IND_MAX_ANIMATION;
+    SDL_FreeSurface(surface);
 
     if (!game->spriteset_image) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+                game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, surface);
+        game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (nb images animation)SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
         return;
     }
 
     // Charger la texture pour l'image de mort (oeuf ou os)
+    
     if (game->current_skin == SKIN_CKICKEN) {
-        game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load("bin/images/sprite_iso/egg.png"));
+        surface = IMG_Load("bin/images/sprite_iso/egg.png");
+        game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, surface);
     } else {
-        game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, IMG_Load("bin/images/sprite_iso/bone.png"));
+        surface = IMG_Load("bin/images/sprite_iso/bone.png");
+        game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, surface);
     }
+    SDL_FreeSurface(surface);
 
     if (!game->sprite_egg_image) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture (sprite_egg_image) or bone : %s\n", IMG_GetError());
@@ -123,17 +128,18 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     SDL_DestroyTexture(game->menu_backround);
     SDL_DestroyTexture(game->nouvelle_partie_icon);
     SDL_DestroyTexture(game->hardcore);
-    SDL_DestroyTexture(game->skin_menu_icon);
-    SDL_DestroyTexture(game->tableau1);
-    SDL_DestroyTexture(game->tableau2);
-    SDL_DestroyTexture(game->tableau3);
+    SDL_DestroyTexture(game->tableau);
     SDL_DestroyTexture(game->fais_moi_mal);
     SDL_DestroyTexture(game->skin_menu_backround);
     SDL_DestroyTexture(game->home_menu_icon);
     SDL_DestroyTexture(game->home_interface_icon);
     SDL_DestroyTexture(game->music_on);
     SDL_DestroyTexture(game->music_off);
-    SDL_DestroyTexture(game->menu_backround);
+    SDL_DestroyTexture(game->ia_on);
+    SDL_DestroyTexture(game->ia_off);
+    SDL_DestroyTexture(game->skin_menu_doom);
+    SDL_DestroyTexture(game->hover);
+
 
     SDL_DestroyRenderer(game->renderer);
     SDL_DestroyWindow(game->window);
@@ -359,21 +365,9 @@ bool load_media(struct Game *game) {
         return true;
     }
 
-    game->tableau1 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_1.png");
-    if (!game->tableau1) {
+    game->tableau = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_1.png");
+    if (!game->tableau) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau1 : %s\n", IMG_GetError());
-        return true;
-    }
-
-    game->tableau2 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_2.png");
-    if (!game->tableau2) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau2 : %s\n", IMG_GetError());
-        return true;
-    }
-    
-    game->tableau3 = IMG_LoadTexture(game->renderer, "bin/images/interface/cadre_3.png");
-    if (!game->tableau3) {
-        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Erreur chargement icône tableau3 : %s\n", IMG_GetError());
         return true;
     }
 

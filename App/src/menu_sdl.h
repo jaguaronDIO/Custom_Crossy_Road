@@ -1,6 +1,8 @@
 #ifndef MENU_SDL_H
 #define MENU_SDL_H
 
+#include <SDL2/SDL_rect.h>
+
 void initialize_menu(struct Game *game);
 void initialize_skin_menu(struct Game *game);
 void render_skin_menu(struct Game *game, int chosen);

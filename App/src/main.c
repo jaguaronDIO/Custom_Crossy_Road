@@ -1,5 +1,7 @@
 #include "ai.h"
 #include "dependencies.h"
+#include "main_sdl.h"
+#include "menu.h"
 
 // Est changé automatiquement lors de l'initialisation
 int SCREEN_WIDTH = 100;
@@ -558,6 +560,7 @@ START:                                // initialisation du terminal
                 case SDL_SCANCODE_LEFT:
                   pos_souris = (3+pos_souris-1)%3;
                   break;
+                
                 case SDL_SCANCODE_ESCAPE:
                   game_cleanup(&game);
                   sdl_is_running = false;
@@ -627,6 +630,7 @@ START:                                // initialisation du terminal
                   if (mx >= game.fais_moi_mal_rect.x && mx <= game.fais_moi_mal_rect.x + game.fais_moi_mal_rect.w &&
                     my >= game.fais_moi_mal_rect.y && my <= game.fais_moi_mal_rect.y + game.fais_moi_mal_rect.h) {
                     doom = true;
+
                     main_menu = false;
                     game_running = true;
                     reset = true;  // pour réinitialiser le jeu
@@ -679,10 +683,16 @@ START:                                // initialisation du terminal
                   break;
                 
                 case SDL_SCANCODE_RIGHT:
-                  chosen = (chosen+1)%3;
+                  chosen = (chosen+1)%(AMOUNT_OF_SKIN+1);
                   break;
                 case SDL_SCANCODE_LEFT:
-                  chosen = (3+chosen-1)%3;
+                  chosen = (AMOUNT_OF_SKIN + chosen)%(AMOUNT_OF_SKIN+1);
+                  break;
+                case SDL_SCANCODE_UP:
+                  chosen = (AMOUNT_OF_SKIN + chosen - 3)%(AMOUNT_OF_SKIN+1);  // on remonte au premier bouton
+                  break;
+                case SDL_SCANCODE_DOWN:
+                  chosen = (chosen + 3)%(AMOUNT_OF_SKIN+1);  // on descend au bouton suivant
                   break;
                 case SDL_SCANCODE_RETURN:
                   main_menu = true;
@@ -697,17 +707,13 @@ START:                                // initialisation du terminal
                 int mx = event.button.x;
                 int my = event.button.y;
                 // Vérifier si le clic est dans la zone du bouton
-                if (mx >= game.tableau1_rect.x && mx <= game.tableau1_rect.x + game.tableau1_rect.w &&
-                  my >= game.tableau1_rect.y && my <= game.tableau1_rect.y + game.tableau1_rect.h) {
-                  chosen = 0;
-                }
-                if (mx >= game.tableau2_rect.x && mx <= game.tableau2_rect.x + game.tableau2_rect.w &&
-                  my >= game.tableau2_rect.y && my <= game.tableau2_rect.y + game.tableau2_rect.h) {
-                  chosen = 1;
-                }
-                if (mx >= game.tableau3_rect.x && mx <= game.tableau3_rect.x + game.tableau3_rect.w &&
-                  my >= game.tableau3_rect.y && my <= game.tableau3_rect.y + game.tableau3_rect.h) {
-                  chosen = 2;
+                for (int i = 0; i < AMOUNT_OF_SKIN; i++) {
+                  if (mx >= game.skin_rects[i].x && mx <= game.skin_rects[i].x + game.skin_rects[i].w &&
+                      my >= game.skin_rects[i].y && my <= game.skin_rects[i].y + game.skin_rects[i].h) {
+                    chosen = i;
+                    change_skin(&game, chosen);
+                    save_sdl(MODE_SKIN, chosen);  // sauvegarder le skin choisi
+                  }
               }
               if (mx >= game.home_menu_icon_rect.x && mx <= game.home_menu_icon_rect.x + game.home_menu_icon_rect.w &&
                 my >= game.home_menu_icon_rect.y && my <= game.home_menu_icon_rect.y + game.home_menu_icon_rect.h) {
@@ -789,6 +795,7 @@ START:                                // initialisation du terminal
                   } else {
                     reset = true;
                     doom = true;
+                    // change_skin(&game, 6);
                   }
                 }
 
@@ -796,6 +803,7 @@ START:                                // initialisation du terminal
                     my >= game.home_interface_icon_rect.y && my <= game.home_interface_icon_rect.y + game.home_interface_icon_rect.h) {
                     // Aller au menu principal
                     main_menu = true;
+                    save_sdl(MODE_COINS, coin_collected);
                     game_running = false; 
                 }
               }
@@ -883,6 +891,7 @@ START:                                // initialisation du terminal
 
           Mix_HaltMusic();  // on arrête la musique du jeu et on lance la musique de menu
           if (doom) {
+            change_skin(&game,1);  // changement de skin pour le mode doom
             play_music(game.doom_music);
           } else {
             play_music(game.menu_music);

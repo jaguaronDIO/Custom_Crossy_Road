@@ -13,8 +13,8 @@ OBJS_test = $(OBJS_without_main) $(patsubst %.c, obj/%.o, $(SRCS_test))
 
 # Compilation
 CC = clang
-# CFLAGS = -std=gnu11 -Wall -fno-omit-frame-pointer -pedantic -gdwarf-4 -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw # compilation sans optimisation (pour valgrind)
-CFLAGS = -std=gnu11 -Wall -fno-omit-frame-pointer -pedantic -O3 -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw # compilation avec optimisation
+CFLAGS = -std=gnu11 -Wall -fno-omit-frame-pointer -pedantic -gdwarf-4 -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw # compilation sans optimisation (pour valgrind)
+# CFLAGS = -std=gnu11 -Wall -fno-omit-frame-pointer -pedantic -O3 -D_XOPEN_SOURCE_EXTENDED -I/usr/local/include/ncursesw # compilation avec optimisation
 LDFLAGS = -lm -v -I/usr/local/include/ncursesw -L/usr/local/lib -lncursesw
 # LDFLAGS = -lm -lncurses 
 

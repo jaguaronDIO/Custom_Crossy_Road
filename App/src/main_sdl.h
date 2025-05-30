@@ -328,12 +328,8 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Texture *menu_backround;
     SDL_Texture *hardcore;
     SDL_Rect hardcore_rect;
-    SDL_Texture *tableau1;
-    SDL_Rect tableau1_rect;
-    SDL_Texture *tableau2;
-    SDL_Rect tableau2_rect;
-    SDL_Texture *tableau3;
-    SDL_Rect tableau3_rect;
+    SDL_Texture *tableau;
+    SDL_Rect tableau_rect[6];
     SDL_Texture *music_on;
     SDL_Texture *music_off;
     SDL_Rect music_rect;
@@ -349,11 +345,10 @@ struct Game {  // définition de la structure principale /!\ certain sont des po
     SDL_Rect skin_menu_doom_rect;
     SDL_Texture *fais_moi_mal;
     SDL_Rect fais_moi_mal_rect;
-    SDL_Rect skin1_rect;
-    SDL_Rect skin2_rect;
-    SDL_Rect skin3_rect;
+    SDL_Rect skin_rects[6];  // rectangles pour les skins
     SDL_Texture *hover;
     SDL_Rect hover_rect;  // rectangle pour le survol du bouton
+    SDL_Rect skin_price_rects[6];  // rectangles pour les prix des skins
 
     const Uint8* keystate;
 };
