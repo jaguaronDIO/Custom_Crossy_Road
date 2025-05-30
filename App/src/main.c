@@ -1,10 +1,5 @@
+#include "ai.h"
 #include "dependencies.h"
-#include <SDL2/SDL_events.h>
-#include <SDL2/SDL_mouse.h>
-#include <SDL2/SDL_rect.h>
-#include <SDL2/SDL_render.h>
-#include <SDL2/SDL_scancode.h>
-#include <stdbool.h>
 
 // Est changé automatiquement lors de l'initialisation
 int SCREEN_WIDTH = 100;
@@ -457,6 +452,14 @@ START:                                // initialisation du terminal
       .axolotl_dead_sound = NULL,
       .fox_sound = NULL,
       .fox_dead_sound = NULL,
+      .parrot_sound = NULL,
+      .parrot_dead_sound = NULL,
+      .bee_sound = NULL,
+      .bee_dead_sound = NULL,
+      .frog_sound = NULL,
+      .frog_dead_sound = NULL,
+      .doom_guy_sound = NULL,
+      .doom_guy_dead_sound = NULL,
 
       // interface
       .mute_button_rect = {0, 0, 0, 0},
@@ -471,12 +474,10 @@ START:                                // initialisation du terminal
     };
     
     if (sdl_initialize(&game)) {
-        game_cleanup(&game);
         sdl_is_running = false;  // mettre à false pour indiquer que le jeu n'est plus en cours d'exécution
 
     }
     if (load_media(&game)) {
-        game_cleanup(&game);
         sdl_is_running = false;
     }
 
@@ -499,6 +500,10 @@ START:                                // initialisation du terminal
     bool skin_menu = false;  // pour savoir si on doit afficher le menu des skins
     bool main_menu = true;
     int chosen = 0;
+    char ch;
+    int ai = 0; // pour savoir si l'IA est activée ou pas
+    char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS];
+    int converted_i;
 
     bool state_music_menu = false;  // pour savoir si on doit jouer la musique du menu
     bool state_music_skin_menu = false;  // pour savoir si on doit jouer la musique du menu des skins
@@ -525,7 +530,6 @@ START:                                // initialisation du terminal
         while(SDL_PollEvent(&event)) {  
             switch (event.type) {
               case SDL_QUIT:  // action de fermer la fenêtre
-                game_cleanup(&game);
                 sdl_is_running = false;
               
               case SDL_KEYDOWN:  // action de presser une touche
@@ -645,13 +649,11 @@ START:                                // initialisation du terminal
         while(SDL_PollEvent(&event)) {  
           switch (event.type){
             case SDL_QUIT:  // action de fermer la fenêtre
-              game_cleanup(&game);
               sdl_is_running = false;
             
             case SDL_KEYDOWN:  // action de presser une touche
               switch (event.key.keysym.scancode) {
                 case SDL_SCANCODE_ESCAPE:
-                  game_cleanup(&game);
                   sdl_is_running = false;
                   break;
                 
@@ -715,13 +717,11 @@ START:                                // initialisation du terminal
         while(SDL_PollEvent(&event)) {
           switch (event.type) {
             case SDL_QUIT:  // action de fermer la fenêtre
-              game_cleanup(&game);
               sdl_is_running = false;
             
             case SDL_KEYDOWN:  // action de presser une touche
                 switch (event.key.keysym.scancode) {
                   case SDL_SCANCODE_ESCAPE:
-                    game_cleanup(&game);
                     sdl_is_running = false;
                     break;
                   
@@ -818,7 +818,7 @@ START:                                // initialisation du terminal
           current_score_max = 0;  // réinitialisation du score max
           coin_collected = 0;  // réinitialisation du nombre de pièces collectées
 
-          change_skin(&game, 3);  // changement de skin (a adapter, temporaire)
+          change_skin(&game, load_sdl(MODE_SKIN));  // changement de skin
 
           cotcotcot = 0;
           if (doom) {
@@ -835,12 +835,7 @@ START:                                // initialisation du terminal
           generate_start_board(MATRIX_HEIGHT_ACCESS, GS_WIDTH, game_state, difficulty, coin_map);
           tiles = conversion(game_state);
 
-          int old_best_score = load_best_score();  // on charge le meilleur score
-          if (old_best_score < best_score) {
-            save_best_score(best_score); // on enregistre le meilleur score
-          } else {
-            best_score = old_best_score;  // on met à jour le meilleur score
-          }
+          best_score = load_sdl(MODE_BEST_SCORE);  // chargement des données du jeu
 
           clock_sprite = 0;
           for(int i=0; i<GS_HEIGHT; i++){
@@ -873,7 +868,16 @@ START:                                // initialisation du terminal
         // ____________________________________________________
         // Vérifie si le jeu est en cours
         if (game_running) {
-            check_if_move(&game, game_state);  // vérifie si le personnage doit/peut bouger (input clavier)
+            if (ai && clock_sprite % AI_SPEED == 0) {  // si c'est l'IA qui joue
+              create_print_game_state(GS_HEIGHT, GS_WIDTH, game_state, p_matrix);
+              follow_sdl_display(game_state, p_matrix);
+              converted_i = game.y_offset*60/TILE_MOD_HEIGHT;
+              ch = sdl_minimax(game_state, x, y, MAX_DEPTH, clock_sprite, background_speed, current_score, best_score, p_matrix, converted_i, difficulty, doom);
+            }
+            else {
+              ch = 'o'; // caractère pas utilisé pour quoi que ce soit
+            }
+            check_if_move(&game, game_state, ai, ch);  // vérifie si le personnage doit/peut bouger (input clavier)
          
             // gestion de la difficulté
             if (best_score > STAGE_DIFFICULTY_HARD && !doom) {
@@ -954,7 +958,7 @@ START:                                // initialisation du terminal
             adapt_main_sprite_display(&game);
             render_ground(&game, tiles, game.y_offset, game.x_offset);  // affiche le sol
             
-            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed, coin_map);  // affiche les sprites et regarde les collisions avec ceux-ci           
+            render_sprites_and_collide(&game, tiles, game.y_offset, game.x_offset, game_state, clock_line, train_exit_pos_line, save_exit_rects, background_speed, coin_map);  // affiche les sprites et regarde les collisions avec ceux-ci
             
             adapt_main_sprite_collision_after_display(&game);  // adapte le rectangle de collision du sprite principal
             check_collision_window(&game);  // vérifie si le sprite principal est en dehors de la fenêtre   
@@ -1025,34 +1029,36 @@ START:                                // initialisation du terminal
         if (paused) {
           SDL_RenderCopy(game.renderer, game.pause_text_image, NULL, &game.pause_rect);
           game_running = false;
+
+          auto_save_sdl(best_score, coin_collected, game.current_skin);
+          coin_collected = 0;  // on réinitialise le nombre de pièces collectées
+
           Mix_PauseMusic();
       }
 
         // Affichage du texte de mort
         if (death) {
-            SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);           
-            game_running = false;
-            int old_best_score = load_best_score();  // on charge le meilleur score
-            if (old_best_score < best_score) {
-              save_best_score(best_score); // on enregistre le meilleur score
-            } else {
-              best_score = old_best_score;  // on met à jour le meilleur score
-            }
+          SDL_RenderCopy(game.renderer, game.death_text_image, NULL, &game.death_rect);           
+          game_running = false;
+
+          auto_save_sdl(best_score, coin_collected, game.current_skin);
+          coin_collected = 0;  // on réinitialise le nombre de pièces collectées
         }
 
         if (init) {
-            game_running = false;  // on arrête le jeu juste après le premier affichage
+          game_running = false;  // on arrête le jeu juste après le premier affichage
         }
 
         if (!game_running) {
           // On met à jour l'interface (tous sauf fenêtre de jeu)
-            render_interface(&game, current_score_max, best_score, doom);  // affiche l'interface extérieur
-            SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
-            SDL_Delay(150);
+          render_interface(&game, current_score_max, best_score, doom);  // affiche l'interface extérieur
+          SDL_RenderPresent(game.renderer);  // affiche ce qui a été appliqué ----
+          SDL_Delay(150);
         }
       }
     }
     // fin de la boucle principale du jeu, on revient au menu principal
+    game_cleanup(&game);
     goto START;
   }
   return 0;

@@ -10,7 +10,7 @@
 void adapt_main_sprite_collision(struct Game *game);
 void adapt_main_sprite_display(struct Game *game);
 void initialize_move(struct Game *game, int dy, int dx);
-void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
+void check_if_move(struct Game *game, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int ai, char ch);
 void check_collision_window(struct Game *game);
 int* conversion(char game_state[MATRIX_HEIGHT][GS_WIDTH]);
 int check_move_sdl(struct Game *game, int new_x, int new_y,  char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH]);
