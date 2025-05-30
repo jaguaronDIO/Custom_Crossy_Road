@@ -479,7 +479,7 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_sco
             } else if (*coins >= skin_prices[skin_selection]) {
                 *coins -= skin_prices[skin_selection];
                 possessed_skin[skin_selection] = 1;
-                save_data("log.txt", coins, possessed_skin,best_score);
+                save_data("bin/log.txt", coins, possessed_skin,best_score);
 
                 char* msg = "Skin débloqué avec succès !";
                 mvprintw(rows - 4, (cols - strlen(msg)) / 2, "%s", msg);
@@ -492,7 +492,7 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_sco
                 napms(1000);
             }
         } else if (ch == 'x') {
-            save_data("log.txt", coins, possessed_skin,best_score);
+            save_data("bin/log.txt", coins, possessed_skin,best_score);
             break;  
         }
     }
