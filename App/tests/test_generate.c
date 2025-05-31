@@ -1,11 +1,6 @@
 #include "test_generate.h"
 
 
-
-
-
-
-
 void test_generate_forest(void) {
   char line[11];
   generate_forest(line);

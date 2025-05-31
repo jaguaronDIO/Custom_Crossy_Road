@@ -4,8 +4,6 @@
 #include "main_loop.h"
 #include "main_sdl.h"
 #include "sounds.h"
-#include <stdio.h>
-
 
 void render_ground(struct Game *game, int *tiles, int y_offset, int x_offset) {
     // Création d'une texture intermédiaire qui sera ensuite tournée selon la rotation

@@ -555,10 +555,10 @@ START:                                // initialisation du terminal
               case SDL_KEYDOWN:  // action de presser une touche
                 switch (event.key.keysym.scancode) {
                   case SDL_SCANCODE_RIGHT:
-                  pos_souris = (pos_souris+1)%3;
+                  pos_souris = (pos_souris+1)%SIZE_SHOP;
                   break;
                 case SDL_SCANCODE_LEFT:
-                  pos_souris = (3+pos_souris-1)%3;
+                  pos_souris = (SIZE_SHOP+pos_souris-1)%SIZE_SHOP;
                   break;
                 
                 case SDL_SCANCODE_ESCAPE:
@@ -688,10 +688,10 @@ START:                                // initialisation du terminal
                   chosen = (AMOUNT_OF_SKIN_SDL + chosen -1)%(AMOUNT_OF_SKIN_SDL);
                   break;
                 case SDL_SCANCODE_UP:
-                  chosen = (AMOUNT_OF_SKIN_SDL + chosen - 3)%(AMOUNT_OF_SKIN_SDL);  // on remonte au premier bouton
+                  chosen = (AMOUNT_OF_SKIN_SDL + chosen - SIZE_SHOP)%(AMOUNT_OF_SKIN_SDL);  // on remonte au premier bouton
                   break;
                 case SDL_SCANCODE_DOWN:
-                  chosen = (chosen + 3)%(AMOUNT_OF_SKIN_SDL);  // on descend au bouton suivant
+                  chosen = (chosen + SIZE_SHOP)%(AMOUNT_OF_SKIN_SDL);  // on descend au bouton suivant
                   break;
                 case SDL_SCANCODE_RETURN:
                   test_unlock_skin(&game, chosen);  // on teste si le skin est débloqué
@@ -977,7 +977,7 @@ START:                                // initialisation du terminal
             // gestion des pièces collectées
             if (coin_map[x][y]==1){
               coin_collected++;
-              play_sound_once(game.coin_sound);
+              play_sound(game.coin_sound);
               coin_map[x][y]=0;
             }
 
@@ -1102,7 +1102,3 @@ START:                                // initialisation du terminal
   return 0;
 }
 
-//sudo apt-get install libsdl2-dev
-// sudo apt-get install libsdl2-image-dev
-// sudo apt-get install libsdl2-ttf-dev
-// sudo apt-get install libsdl2-mixer-dev

@@ -206,7 +206,7 @@ void generate_new_line(char* under_line, char* line, int difficulty, bool static
             generate_line(line, 30, 15, 50, 4, direction);
         }
         else{
-            generate_line(line, 10, 80, 5, 1, direction);
+            generate_line(line, 20, 70, 5, 1, direction);
         }
     }
 
@@ -222,8 +222,6 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
                 ITH_STATIC_ELEMENT(game_state[i], j) = '#';
             }
             ITH_STATIC_ELEMENT(game_state[i], 9) = '|';
-            
-
         }
         else {
             generate_new_line(game_state[i+1], game_state[i], difficulty, false);
@@ -234,10 +232,3 @@ void generate_start_board(int xlength, int ylength, char game_state[xlength][yle
         try_generate_coin_line(i, game_state[i], coin_map);
     }
 }
-
-
-
-
-
-
-
