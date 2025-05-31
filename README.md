@@ -72,7 +72,7 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
 - **Langage(s) :** C
 - **Frameworks :** LibSDL 2
 - **Dépendances :**  
-  - Librairies :voir partie installation 
+  - Librairies : (voir partie installation)
 
 ## Installation
 
@@ -117,9 +117,11 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
     make run
     ```
 
-2. Profitez !
+2. Si la fenêtre du terminal n'est pas en plein écran, merci de la mettre en plein écran.
+
+3. Profitez !
    N'hésitez pas à consulter la documentation.
-   Si la fenêtre du terminal n'est pas en plein écran, merci de la mettre en plein écran.
+
 
 ## Autre - pour un usage avancé
 
@@ -140,4 +142,3 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
     ```bash
     make clean
     ```
-

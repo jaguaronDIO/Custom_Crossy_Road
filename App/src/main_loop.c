@@ -3,7 +3,6 @@
 #include "sounds.h"
 #include "generate.h"
 #include "draw_game.h"
-#include <SDL2/SDL_render.h>
 #include <stdbool.h>
 #include "create_print.h"
 
