@@ -256,8 +256,8 @@ void follow_sdl_display(char game_state[GS_HEIGHT][GS_WIDTH], char p_matrix[MATR
     int clock_diff = 3;
     int indices[MATRIX_WIDTH_ACCESS];
     for(int i = 0 ; i < GS_HEIGHT; i++){
-        set_zero_array(MATRIX_HEIGHT_ACCESS, indices); // on réinitialise le tableau d'indices à chaque toutr de boucle
-        if ( IS_ROAD(game_state[i]) && 
+        set_zero_array(MATRIX_HEIGHT_ACCESS, indices); // on réinitialise le tableau d'indices à chaque tour de boucle
+        if (IS_ROAD(game_state[i]) && 
         (CURRENT_SPEED(ROAD_SPEED(game_state[i])) >= SPEED(ROAD_SPEED(game_state[i])) - clock_diff)  ) {
             for (int j = 0 ; j<MATRIX_WIDTH_ACCESS; j++) {
                 if (p_matrix[i][j] == 'v') {
@@ -380,7 +380,7 @@ int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int 
     int current_score = 0;
     int new_x;
     int new_y;
-    int new_true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
+    int new_true_x; // position de l'IA une fois qu'elle à fini ses simulations (peut être en dehors de la map)
     int new_current_player_score;
     for (int j = 0; j < 5; j++) {
         // tour du joueur
@@ -403,16 +403,9 @@ int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int 
 
 
 
-
-
-
-
-
 char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, int max_depth, int clock, int background_speed, int current_player_score, int current_player_best_score, char p_matrix[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS], int i, int difficulty, int doom){
     int best_score = -1;
     int current_score = 0;
-    //int best_x = x;
-    //int best_y = y;
     int true_x; // position de l'IA une fois qu'elle à fini ses simualtions (peut être en dehors de la map)
     int new_x;
     int new_y;
@@ -430,8 +423,6 @@ char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, 
                 current_score = sdl_minimax_aux(game_state, new_x, new_y, 0, max_depth, clock, background_speed, new_current_player_score, current_player_best_score, p_matrix, i, difficulty, true_x, mem_matrix, doom);
                 if (current_score > best_score) {
                     best_score = current_score;
-                    //best_x = new_x;
-                    //best_y = new_y;
                     best_index = j;
                 }
             }

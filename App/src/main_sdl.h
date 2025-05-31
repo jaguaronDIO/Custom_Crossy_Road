@@ -189,7 +189,7 @@ typedef struct {
 #define HOVER_OFFSET_X BUTTON_MENU_WIDTH / 5
 #define HOVER_OFFSET_Y BUTTON_MENU_HEIGHT / 2
 #define SECONDARY_BUTTON_SIZE 50 // taille des boutons secondaires (bouton de son, ia)
-#define LARGEUR_BOUTIQUE 3 // nombre de skins par ligne dans la boutique
+#define SIZE_SHOP 3 // nombre de skins par ligne dans la boutique
  
 
 // rotation du sol
@@ -206,7 +206,7 @@ typedef struct {
 
 
 // Pour les skins
-#define UNIT_PRICE 25
+#define UNIT_PRICE 20
 #define SKIN_PRICE(i) i*UNIT_PRICE
 #define AMOUNT_OF_SKIN_SDL 6  // nombre de skins disponibles
 #define SKIN_CKICKEN 0

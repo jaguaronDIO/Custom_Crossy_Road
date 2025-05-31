@@ -1,9 +1,6 @@
 #include "menu.h"
 #include "array.h"
 #include "main_sdl.h"
-#include "array.h"
-
-
 #include "main_aux.h"
 
 
@@ -499,4 +496,3 @@ int print_shop_menu(int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_sco
     clear();
     return -1;
 }
-

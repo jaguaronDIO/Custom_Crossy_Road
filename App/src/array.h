@@ -27,7 +27,6 @@ void get_terminal_size(int *rows, int *cols);
 int is_probably_fullscreen(void);
 void try_fullscreen(void);
 void exit_fullscreen(void);
-
 void leave_game(void);
 
 #endif
