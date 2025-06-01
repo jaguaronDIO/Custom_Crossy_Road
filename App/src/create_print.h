@@ -10,4 +10,5 @@ void create_print_river(char* river, char* print_line);
 void place_train(char* train, char* print_line);
 void create_print_train(char* train, char* print_line);
 void create_print_game_state(int xlength, int ylength, char game_state[xlength][ylength], char print_matrix[xlength][xlength]);
+
 #endif

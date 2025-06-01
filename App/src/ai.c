@@ -388,7 +388,7 @@ int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int 
         new_true_x = true_x + possible_plays[j][0];
         new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
         new_y = y + possible_plays[j][1];
-        if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){// il n'y a pas de voiture quand on va à droite/gauche 
+        if (!((possible_plays[j][1] != 0) && (valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix_copy) != 10))){  // il n'y a pas de voiture quand on va à droite/gauche 
             current_score = sdl_minimax_aux(game_state_copy, new_x, new_y, depth+1, max_depth, clock, background_speed, new_current_player_score, player_best_score, p_matrix_copy, i, difficulty, new_true_x, mem_matrix, doom);
             if (current_score > best_score) {
                 best_score = current_score;
@@ -396,8 +396,6 @@ int sdl_minimax_aux(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int 
         }
     }
     return best_score;
-    
-    
 }
 
 
@@ -416,7 +414,7 @@ char sdl_minimax(char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int x, int y, 
         for (int j = 0; j < 5; j++) {
             new_x = x + possible_plays[j][0];
             new_y = y + possible_plays[j][1];
-            if (!((possible_plays[j][1] != 0)&&(valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){// il n'y a pas de voiture/eau quand on va à droite/gauche 
+            if (!((possible_plays[j][1] != 0) && (valid_move(new_x, new_y, MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, p_matrix) != 10))){  // il n'y a pas de voiture/eau quand on va à droite/gauche 
                 true_x = new_x;
                 new_current_player_score = current_player_score - possible_plays[j][0]; // calcul du score global du jeu (pas le score du minimax)
                 set_zero_3d_matrix(MATRIX_HEIGHT_ACCESS, MATRIX_WIDTH_ACCESS, max_depth, mem_matrix); // réinitialise la matrice de mémoisation
