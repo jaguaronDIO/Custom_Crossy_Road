@@ -1053,8 +1053,12 @@ START:                                // initialisation du terminal
 
                 // si on va changer de difficulté, on génère que des lignes statiques pour la transition
                 bool static_mode = false;
-                if (!doom && abs(current_score - STAGE_DIFFICULTY_MEDIUM) <= GAP_LINES_BETWEEN_STAGE || abs(current_score - STAGE_DIFFICULTY_HARD) <= GAP_LINES_BETWEEN_STAGE) {
-                  static_mode = true;  // on génère des lignes statiques
+                if (abs(current_score - STAGE_DIFFICULTY_MEDIUM) <= GAP_LINES_BETWEEN_STAGE || abs(current_score - STAGE_DIFFICULTY_HARD) <= GAP_LINES_BETWEEN_STAGE) {
+                  if (doom) {
+                    static_mode = false;  // on génère des lignes dynamiques car il n'y a pas le changement de difficulté
+                  } else {
+                    static_mode = true;  // on génère des lignes statiques
+                  }
                 }
 
                 // Recrée le sol avec une nouvelle matrice
