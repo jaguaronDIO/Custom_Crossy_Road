@@ -3,11 +3,12 @@
 #include "main_sdl.h"
 #include "menu.h"
 
+// --------------------------------------------------------
+// Déclaration et initialisation des variables globales
 // Est changé automatiquement lors de l'initialisation
 int SCREEN_WIDTH = 100;
 int SCREEN_HEIGHT = 100;
 
-// Déclaration et initialisation des variables globales
 int x = 0, y = 0;   // Position du joueur
 int current_score = 0;  // Score actuel
 int current_score_max = 0;  // Score maximum actuel
@@ -32,7 +33,7 @@ bool sdl_is_running = false;  // pour contrôler la boucle principale de sdl
 
 int possessed_skin[AMOUNT_OF_SKIN] = {0};     // seront actualisés avec log.txt au lancement en terminal
 int coin_collected = 0;                     // (best score aussi)
-
+// --------------------------------------------------------------
 
 int main(int argc, char *argv[]) {
   
@@ -532,8 +533,12 @@ START:                                // initialisation du terminal
     int mouseX;
     int mouseY;
     SDL_GetMouseState(&mouseX, &mouseY);
+
     // Boucle principale du jeu
     while (sdl_is_running) {
+      //_______________________________
+      // -------------Menus------------
+      //_______________________________
       if (main_menu){
         initialize_menu(&game);
 
@@ -543,8 +548,8 @@ START:                                // initialisation du terminal
           if (!mute){
             play_music(game.menu_music);  // jouer la musique du menu
             state_music_menu = true;  // mettre à jour le statut de la musique
+          }
         }
-      }
 
         SDL_Event event;
         while(SDL_PollEvent(&event)) {  
@@ -734,10 +739,10 @@ START:                                // initialisation du terminal
         render_skin_menu(&game, chosen);
       }
 
+      // ___________________________________________________
+      // __________GESTION PRINCIPALE DU JEU________________
+      // ___________________________________________________
       else {
-        // ___________________________________________________
-        // __________GESTION PRINCIPALE DU JEU________________
-        // ___________________________________________________
         initialize_interface(&game);  // initialisation de l'interface
         state_music_menu = false;
       // ___________________________________________________

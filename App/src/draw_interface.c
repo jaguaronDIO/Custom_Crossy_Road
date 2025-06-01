@@ -3,7 +3,7 @@
 #include <SDL2/SDL_render.h>
 #include <string.h>
 
-// Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur. Le rectangle change de taille
+// Permet de tracer un rectangle partant du bord de l'écran et creux d'une certaine hauteur et largeur.
 void DrawRectEmpty(SDL_Renderer *renderer, SDL_Rect rect, int h, int w) {
     int i = 0;
     while (SCREEN_HEIGHT - i > h) {
@@ -63,7 +63,7 @@ void render_score(struct Game *game, int current_score_max, int best_score) {
 }
 
 
-// afiche le titre du jeu (et le sous titre lors de l'initialisation)
+// affiche le titre du jeu (et le sous titre lors de l'initialisation)
 void render_title(struct Game *game, bool doom) {
     if (init) {
         game->title_rect.x = SCREEN_WIDTH / 2 - game->title_rect.w / 2;  // centrer le texte (affichage initial)

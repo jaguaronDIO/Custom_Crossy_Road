@@ -49,7 +49,7 @@ void render_ground(struct Game *game, int *tiles, int y_offset, int x_offset) {
     SDL_DestroyTexture(ground_texture);
 }
 
-// Fonction pour afficher le sprite statique d'une case
+// Fonction pour afficher le sprite statique sur une case
 void render_static_sprite(struct Game *game, int line, int col, char game_state[MATRIX_HEIGHT_ACCESS][GS_WIDTH], int coin_map[MATRIX_HEIGHT_ACCESS][MATRIX_WIDTH_ACCESS]) {
     int ind_gs_j = col - THRESHOLD + 1;  // indice de la matrice game_state correspond à la case. + 1 car on enlève la première colonne pour le game_state qui dit uniquement si ligne statique ou dynamique.
 
@@ -125,19 +125,18 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.h = TILE_MOD_HEIGHT * 2 * 2;
         dest_rect.y = i_line * TILE_MOD_HEIGHT - TRAIN_GAP - TILE_MOD_HEIGHT;
 
-        //int timer = TRAIN_TIMER(game_line);
         int train_offset = 2*speed_sprite(TRAIN_SPEED(game_line), i_line, clock_line, background_speed);  // offset vitesse train. x2 car le train bouge de 2 cases par 2 en y
 
         if (TRAIN_DIRECTION(game_line) == 'd') {
 
             if (TRAIN_HEAD_POSITION(game_line) != -1) {  // le train est sur la ligne
-                // Nouveau train : on réinitialise la position de sortie
+                // Nouveau train : on initialise la position de sortie
                 dest_rect.x = (TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH + train_offset - 2*MATRIX_WIDTH_ACCESS * TILE_MOD_WIDTH;
             }
          } else {  // si le train va vers la gauche
 
             if (TRAIN_HEAD_POSITION(game_line) != -1) {
-                // Nouveau train : on réinitialise la position de sortie
+                // Nouveau train : on initialise la position de sortie
                 dest_rect.x = (MATRIX_WIDTH_ACCESS-1 - TRAIN_HEAD_POSITION(game_line) + THRESHOLD) * TILE_MOD_WIDTH - train_offset;
             }
         }
@@ -259,7 +258,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
     }
     else if (IS_ROAD(game_line) && ROAD_CAR_NUMBER(game_line) != 0) {  // si c'est une ligne de route et qu'il y a au moins un véhicule
         int rotation = 0; // rotation des sprites pour matche la position de la map
-        int type = ROAD_CAR_SIZE(game_line); // type de véhicule
+        int type = ROAD_CAR_SIZE(game_line); // type de véhicule (1 = voiture, 2 = camion, 3 = bus ou tram ; correspond à la taille du véhicule)
         int ind;
         // Paramétrage des rectangles
         dest_rect.w = TILE_MOD_WIDTH*type;
@@ -267,6 +266,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
         dest_rect.y = i_line * TILE_MOD_HEIGHT; // on centre le sprite verticalement à la ligne
         SDL_Rect dest_rect2;  // pour la voiture qui entre dans l'écran, copie du rectangle aux bonnes dimensions
 
+        // Condition pour savoir si on doit vérifier les collisions
         bool condition_check = (x == i_line && !(game->is_moving && game->move_dy == -TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2));  // si le joueur est sur la route et ne se déplace pas vers le haut avec la moitié du déplacement déjà fait
         condition_check = condition_check || (x == i_line - 1 && game->is_moving && game->move_dy == TILE_MOD_HEIGHT && game->move_progress >= game->move_steps / 2);  // si le joueur est au dessus de la route et se déplace vers le bas avec la moitié du déplacement déjà fait
 
@@ -579,7 +579,7 @@ void render_dynamics_sprite_and_collisions(struct Game *game, char game_line[GS_
     }
 }
 
-// Fonction pour afficher le feu
+// Fonction pour afficher le bon feu (voie ferrée)
 void render_light(struct Game *game, int i_line, int timer) {
     SDL_Rect light_rect = game->lights_rect;
     light_rect.w = LIGHT_WIDTH;

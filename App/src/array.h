@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <unistd.h> 
 #include "string.h"
-#include <sys/ioctl.h> // Pour ioctl et TIOCGWINSZ
+#include <sys/ioctl.h> // Pour ioctl et TIOCGWINSZ, utilisé pour obtenir la taille du terminal
 
 
 void print_array(int length, char array[length]);

@@ -110,6 +110,7 @@ int valid_move(int new_x, int new_y, int xlength, int ylength, char p_matrix[MAT
 }
 
 // Enregistre les données du jeu dans un fichier
+// ----------------------------------------------------
 // Version terminal
 void save_data(const char* filename, int* coins, int possessed_skin[AMOUNT_OF_SKIN],int* best_score) {
     FILE* file = fopen(filename, "w");
@@ -247,15 +248,15 @@ int load_sdl(int mode) {
 }
 
 bool has_skin_unlock(int skin) {
-    // skin : de 1 à 6
+    // skin : de 1 à AMOUNT_OF_SKIN_SDL
     int locker = load_sdl(MODE_LOCKER);
-    if (skin < 1 || skin > 6) return false;
+    if (skin < 1 || skin > AMOUNT_OF_SKIN_SDL) return false;
     return (locker & (1 << (skin - 1))) != 0;
 }
 
 void unlock_skin(int skin) {
-    // skin : de 1 à 6
-    if (skin < 1 || skin > 6) return;
+    // skin : de 1 à AMOUNT_OF_SKIN_SDL
+    if (skin < 1 || skin > AMOUNT_OF_SKIN_SDL) return;
     int locker = load_sdl(MODE_LOCKER);
     locker |= (1 << (skin - 1));
     save_sdl(MODE_LOCKER, locker);
