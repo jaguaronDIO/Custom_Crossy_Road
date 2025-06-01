@@ -39,7 +39,7 @@ extern bool death;              // pour le texte de mort
 extern int money;              // pour le nombre de pièces
 
 // Valeurs par défaut pour les images, sons et polices
-#define TILESET_PATH "bin/images/tileset_128.png"  // mettre le bon tileset en fonction de la résolution voulue
+#define TILESET_PATH "bin/images/tileset_128.png"  // mettre le chemin du tileset (sol)
 #define IMAGE_FLAGS IMG_INIT_PNG // constante gardant le type d'image qui sera utilisé
 #define TITLE_SIZE 150
 #define SUBTITLE_SIZE 40
@@ -157,9 +157,8 @@ extern int money;              // pour le nombre de pièces
 #define EMERGING_LOG_SIZE 128
 
 // Autre paramètres
-#define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à aficher le train
+#define PRE_DRAW_TRAIN 3  // Temps du timer où il faut commencer à faire le son du train
 #define WARNING_TRAIN 10  // Temps du timer où il faut commencer à afficher le feu rouge
-
 #define REDUCE_COLLISION 15 // pour réduire la taille de la collision du sprite principal
 
 typedef struct {
@@ -208,7 +207,7 @@ typedef struct {
 // Pour les skins
 #define UNIT_PRICE 20
 #define SKIN_PRICE(i) i*UNIT_PRICE
-#define AMOUNT_OF_SKIN_SDL 6  // nombre de skins disponibles
+#define AMOUNT_OF_SKIN_SDL 6  // nombre de skins disponibles à l'achat
 #define SKIN_CKICKEN 0
 #define SKIN_AXOLOTL 1
 #define SKIN_FOX 2

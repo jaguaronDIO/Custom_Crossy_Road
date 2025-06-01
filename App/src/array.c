@@ -37,9 +37,9 @@ void print_matrixw(int xlength, int ylength, char matrix[xlength][ylength], int 
 
     
     if (current_score > best_score){
-        mvprintw(10, 100, "Score: %d", current_score);
-    }else{
-        mvprintw(10, 100, "Meilleur Score: %d", best_score);
+      mvprintw(10, 100, "Score: %d", current_score);
+    } else{
+      mvprintw(10, 100, "Meilleur Score: %d", best_score);
     }
 }
 

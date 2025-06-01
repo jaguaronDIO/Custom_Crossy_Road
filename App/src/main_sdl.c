@@ -73,7 +73,7 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
         game->current_skin = SKIN_DOOM_GUY;
     }
     game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, surface);
-    if (skin == SKIN_AXOLOTL){
+    if (skin == SKIN_AXOLOTL){  // l'axolotl a une animation différente (moins d'étapes)
         game->current_ind_max_animation = IND_MAX_ANIMATION_2;
     }
     else {
@@ -82,13 +82,13 @@ void change_skin(struct Game *game, int skin) {  // changer le skin du sprite pr
     SDL_FreeSurface(surface);
 
     if (!game->spriteset_image) {
-                game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, surface);
-        game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (nb images animation)SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture: %s\n", IMG_GetError());
+        game->spriteset_image = SDL_CreateTextureFromSurface(game->renderer, surface);
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Error creating/loading Texture (spriteset_image) : %s\n", IMG_GetError());
+        game->current_ind_max_animation = IND_MAX_ANIMATION;  // pour l'animation du sprite principal (nb images animation)
         return;
     }
 
     // Charger la texture pour l'image de mort (oeuf ou os)
-    
     if (game->current_skin == SKIN_CKICKEN) {
         surface = IMG_Load("bin/images/sprite_iso/egg.png");
         game->sprite_egg_image = SDL_CreateTextureFromSurface(game->renderer, surface);
@@ -148,7 +148,6 @@ void game_cleanup(struct Game *game) {  // bien quitter/détruire tout ce qui es
     for (int i = 0; i < AMOUNT_OF_SKIN_SDL; i++) {
         SDL_DestroyTexture(game->skins[i]);
     }
-
 
 
     SDL_DestroyRenderer(game->renderer);

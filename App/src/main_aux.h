@@ -15,7 +15,7 @@
 #define MODE_COINS 2
 #define MODE_SKIN 3
 #define MODE_LOCKER 4
-#define NB_LINES_MODE 4
+#define NB_LINES_MODE 4  // doit avoir la valeur du plus grand mode
 
 // version terminal
 #define AMOUNT_OF_SKIN 5
