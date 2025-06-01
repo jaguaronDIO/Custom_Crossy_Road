@@ -26,7 +26,7 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
 
 ## Description du projet
 
-- **Sujet :** Réaliser le jeu Crossy Road sous forme d'application web.
+- **Sujet :** Réaliser le jeu Crossy Road sous forme d'application grâce au langage C.
 - **Objectifs :** Implémentation de structures de base et d'algorithmes avancés et application pratique des connaissances en programmation C.
 - **Technologies utilisées :** C, LibSDL, Ncurses
 
@@ -82,7 +82,6 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
 1. Clonez ce dépôt :
    ```bash
    git clone https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/ppii-s6/ppii-s6-grp-9
-   cd ppii-s6-grp-9
    ```
 
 2. Installer les dépendances suivantes :
@@ -97,8 +96,9 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
     ```
 
 
-4. Allez dans le dossier `App`
+4. Allez dans le dossier `App` du projet
     ```bash
+    cd ppii-s6-grp-9
     cd App
     ```
     
@@ -125,7 +125,7 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
 
 ## Autre - pour un usage avancé
 
-1.  Exécuter les tests sur les structures de données et fonctions de base :
+1.  Exécuter les tests sur les structures de données et sur les fonctions de base :
 
     ```bash
     make test
