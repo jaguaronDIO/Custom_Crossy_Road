@@ -1053,7 +1053,7 @@ START:                                // initialisation du terminal
 
                 // si on va changer de difficulté, on génère que des lignes statiques pour la transition
                 bool static_mode = false;
-                if (abs(current_score - STAGE_DIFFICULTY_MEDIUM) <= GAP_LINES_BETWEEN_STAGE || abs(current_score - STAGE_DIFFICULTY_HARD) <= GAP_LINES_BETWEEN_STAGE) {
+                if (!doom && abs(current_score - STAGE_DIFFICULTY_MEDIUM) <= GAP_LINES_BETWEEN_STAGE || abs(current_score - STAGE_DIFFICULTY_HARD) <= GAP_LINES_BETWEEN_STAGE) {
                   static_mode = true;  // on génère des lignes statiques
                 }
 
