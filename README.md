@@ -8,6 +8,7 @@
 5. [Installation](#installation)
 6. [Exécution](#exécution)
 7. [Autre](#autre---pour-un-usage-avancé)
+8. [Documents](#documents-disponibles)
 
 ---
 
