@@ -7,6 +7,7 @@
 4. [Prérequis](#prérequis)
 5. [Installation](#installation)
 6. [Exécution](#exécution)
+7. [Autre](#autre---pour-un-usage-avancé)
 
 ---
 
@@ -142,3 +143,7 @@ Bienvenue dans le projet **PPII - Semestre S6**. Ce projet est réalisé dans le
     ```bash
     make clean
     ```
+
+## Documents disponibles
+Vous retrouverez tous les documents de gestion de projet et la documentation technique dans le dossier Documents
+![Documents](arborescence_documents.png)
